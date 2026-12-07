@@ -1,0 +1,26 @@
+{
+  "type": "copied_components",
+  "flowstreamid": "fIk6zbk1cH61f",
+  "items": [
+    {
+      "id": "imwxbm8f6",
+      "component": "print",
+      "name": "print",
+      "config": {},
+      "inputs": [
+        {
+          "id": "input",
+          "name": "Input"
+        }
+      ],
+      "outputs": null,
+      "connections": {},
+      "template": null,
+      "html": "<header><i class='ti ti-print'></i>Print<button class='exec button' data-exec='FUNC.trigger'>Clear</button></header>\n<main><ui-component name=\"objecttree\" path='!flow.status.imwxbm8f6' config='exec:FUNC.printjson_click' class='selectable'></ui-component></main>\n<footer>Data Logger</footer>\n",
+      "x": 824.47265625,
+      "y": 475.48828125,
+      "$inputs": false,
+      "$outputs": false
+    }
+  ]
+}
