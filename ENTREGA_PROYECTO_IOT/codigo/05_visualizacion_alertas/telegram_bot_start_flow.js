@@ -1,10 +1,6 @@
-/**
- * Total.js FLOW — Receptor del comando /start en Bot de Telegram (@IoT_26_grupo_03_bot)
- * Extraído del chat del Grupo 03 (03/12/2026, MSG #179).
- *
- * Conectar a la salida de `Telegram: Receive` (puerto `/start` o `Message`).
- * Guarda el `chat_id` en memoria global para que el evaluador de alertas
- * pueda enviar notificaciones sin hardcodear el identificador manualmente.
+/*
+ * Total.js FLOW - Registro dinamico de operador mediante /start (@IoT_26_grupo_03_bot)
+ * Almacena el identificador de sesion en global.telegramChatIdGrupo03 sin valores fijos en codigo.
  */
 
 const text = String(
@@ -19,13 +15,10 @@ const chatId =
     (data.chat && data.chat.id) ||
     (data.message && data.message.chat && data.message.chat.id);
 
-// Solo continúa si el usuario escribe /start (o /start@IoT_26_grupo_03_bot en un grupo)
-if (text.startsWith('/start')) {
-    if (chatId) {
-        global.telegramChatIdGrupo03 = chatId;
-    }
+if (text.startsWith('/start') && chatId) {
+    global.telegramChatIdGrupo03 = chatId;
     send(1, {
         chatid: chatId,
-        text: '✅ Bot de Vigilancia Ambiental Forestal (Grupo 03) activado. Recibirás alertas en este chat.'
+        text: '[GRUPO 03] Bot de vigilancia ambiental forestal vinculado. Alertas activas en este chat.'
     });
 }

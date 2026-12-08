@@ -1,6 +1,5 @@
-/**
- * Fase 02 (Prueba unitaria): Conectividad Wi-Fi + PubSubClient + ArduinoJson
- * Extraído del chat del Grupo 03 (22/10/2026) con credenciales anonimizadas.
+/*
+ * Fase 02 (Prueba unitaria): Verificacion de enlace Wi-Fi y sesion MQTT en iot/grupo_03/pfa/test.
  */
 
 #include <Arduino.h>
@@ -8,38 +7,40 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
-// --------- Credenciales (sustituir por las del laboratorio) ----------
-const char* WIFI_SSID     = "TU_WIFI_SSID";
-const char* WIFI_PASSWORD = "TU_WIFI_PASSWORD";
+#if __has_include("../06_firmware_final_integrado/secrets.h")
+  #include "../06_firmware_final_integrado/secrets.h"
+#else
+  #include "../06_firmware_final_integrado/secrets.example.h"
+#endif
 
-// --------- Broker MQTT ----------
-const char*    MQTT_HOST  = "mqtt.iot.etsisi.upm.es";
-const uint16_t MQTT_PORT  = 1883;
-const char*    GROUP_NAME = "grupo_03";
+const char*    WIFI_SSID     = SECRET_WIFI_SSID;
+const char*    WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
+const char*    MQTT_HOST     = SECRET_MQTT_HOST;
+const uint16_t MQTT_PORT     = SECRET_MQTT_PORT;
+const char*    GROUP_NAME    = SECRET_GROUP_NAME;
 
-WiFiClient wifiClient;
+WiFiClient   wifiClient;
 PubSubClient mqttClient(wifiClient);
 
-const unsigned long REFRESH_PERIOD = 1000;
+constexpr unsigned long REFRESH_PERIOD = 1000;
 unsigned long lastRefresh = 0;
-unsigned int contador = 0;
+unsigned int  contador    = 0;
 
 void initWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   while (WiFi.status() != WL_CONNECTED) {
-    Serial.println("Conectándose a la red Wi-Fi...");
     delay(1000);
   }
-  Serial.println("Wi-Fi conectado. IP: " + WiFi.localIP().toString());
+  Serial.println("[WIFI] IP: " + WiFi.localIP().toString());
 }
 
 void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
-  Serial.println("Mensaje recibido en: " + String(topic));
+  Serial.print("[MQTT RX] ");
+  Serial.println(topic);
   JsonDocument json;
-  DeserializationError err = deserializeJson(json, payload, length);
-  if (!err) {
+  if (!deserializeJson(json, payload, length)) {
     serializeJson(json, Serial);
     Serial.println();
   }
@@ -52,9 +53,7 @@ void initMqtt() {
 
   String clientId = String(GROUP_NAME) + "-test-" + WiFi.macAddress();
   while (!mqttClient.connected()) {
-    Serial.println("Conectando al broker MQTT...");
     if (mqttClient.connect(clientId.c_str())) {
-      Serial.println("Conectado a " + String(MQTT_HOST));
       mqttClient.subscribe((String("iot/") + GROUP_NAME + "/pfa/test").c_str());
     } else {
       delay(1000);

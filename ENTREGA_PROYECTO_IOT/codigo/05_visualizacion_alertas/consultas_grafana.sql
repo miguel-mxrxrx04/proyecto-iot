@@ -1,38 +1,35 @@
--- ============================================================================
--- Fase 05 (Reto 3): Consultas SQL de los Paneles de Grafana (Grupo 03)
--- Nota: Cumplen la normativa de H5 (orden temporal, rango del datapicker y LIMIT <= 60)
--- ============================================================================
+-- Consultas SQL de los paneles operativo y analitico de Grafana (Grupo 03)
+-- Todas las consultas aplican filtro temporal de Grafana y cota maxima LIMIT 60.
 
--- 1. Estado actual del puesto de observación (Panel Stat)
+-- Panel Stat: estado cualitativo actual del nodo
 SELECT COALESCE(state, 'SIN ESTADO') AS "Estado"
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
 ORDER BY timestamp DESC
 LIMIT 1;
 
--- 2. Histórico de Temperatura y Humedad (últimos 60 registros en orden ascendente)
+-- Panel Time Series: evolucion cronologica de temperatura y humedad
 SELECT * FROM (
     SELECT timestamp AS "time",
            temperature AS "Temperatura",
            humidity AS "Humedad"
-    FROM telemetries
+    FROM public.telemetries
     WHERE $__timeFilter(timestamp)
     ORDER BY timestamp DESC
     LIMIT 60
 ) sub
 ORDER BY "time" ASC;
 
--- 3. Índice de Riesgo de Incendio de Angström (Panel Gauge analítico)
---    I = (Humedad / 20) + ((27 - Temperatura) / 10)
---    (Valores < 2.0 indican riesgo muy alto/extremo de ignición)
+-- Panel Gauge / Time Series: Indice de Riesgo de Incendio de Angstrom
+-- Valores inferiores a 2.0 indican condiciones extremas de ignicion.
 SELECT timestamp,
        ROUND(((humidity / 20.0) + ((27.0 - temperature) / 10.0))::numeric, 2) AS indice_angstrom
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
 ORDER BY timestamp DESC
 LIMIT 60;
 
--- 4. Ubicación y estado térmico del nodo forestal (Panel Geomap)
+-- Panel Geomap: posicionamiento y telemetria instantanea del puesto
 SELECT timestamp,
        device_id,
        latitude,
@@ -40,42 +37,42 @@ SELECT timestamp,
        temperature,
        humidity,
        COALESCE(state, 'SIN ESTADO') AS state
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
 ORDER BY timestamp DESC
 LIMIT 1;
 
--- 5. Radiación Solar: Luz Visible vs. IR y Ratio de Anomalía Térmica
+-- Panel Time Series: radiacion visible, infrarroja y ratio IR/iluminancia
 SELECT timestamp,
        illuminance,
        ir,
        ROUND((ir / NULLIF(illuminance, 0))::numeric, 2) AS ratio_ir_luz
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
 ORDER BY timestamp DESC
 LIMIT 60;
 
--- 6. Evolución de la Presión Atmosférica (últimos 60 registros)
+-- Panel Time Series: evolucion barometrica en hPa
 SELECT * FROM (
     SELECT timestamp AS "time",
-           atmospheric_pressure AS "Presión"
-    FROM telemetries
+           atmospheric_pressure AS "Presion"
+    FROM public.telemetries
     WHERE $__timeFilter(timestamp)
     ORDER BY timestamp DESC
     LIMIT 60
 ) sub
 ORDER BY "time" ASC;
 
--- 7. Correlación Temperatura vs. Humedad (Panel XY Chart)
+-- Panel XY Chart: dispersion termohigrometrica
 SELECT temperature, humidity
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
 ORDER BY timestamp DESC
 LIMIT 60;
 
--- 8. Historial de Estados Cualitativos — Reto 4 (Panel State Timeline)
+-- Panel State Timeline: historial de transiciones cualitativas
 SELECT timestamp, state
-FROM telemetries
+FROM public.telemetries
 WHERE $__timeFilter(timestamp)
   AND state IS NOT NULL
 ORDER BY timestamp DESC

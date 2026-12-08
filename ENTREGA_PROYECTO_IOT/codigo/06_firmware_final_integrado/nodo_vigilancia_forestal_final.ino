@@ -1,22 +1,11 @@
-/**
- * ============================================================================
- * PROYECTO FIN DE ASIGNATURA — VIGILANCIA AMBIENTAL FORESTAL (GRUPO 03)
- * Fase 06: Firmware Final Integrado (ESP32-S3-DevKitC-1-N32R16V)
- * ============================================================================
- * Requisitos cubiertos:
- *   - R1: Adquisición periódica I2C de Grove BME680 (0x76) y Sunlight v2.0 (0x53)
- *   - R2: Interfaz local en Grove LCD RGB 16x2 con semáforo de 3 estados + histéresis
- *   - R3: Diagnóstico completo por consola serie (115200 baudios)
- *   - R4: Conectividad Wi-Fi STA y MQTT no bloqueante con reconexión y LWT
- *   - R5: Telemetría JSON estandarizada con marca temporal ISO 8601 (SNTP ROA)
+/*
+ * Vigilancia Ambiental Forestal - Grupo 03 (grupo_03)
+ * Firmware integrado para ESP32-S3-DevKitC-1-N32R16V
  *
- * Mejoras de ingeniería integradas frente a los prototipos del chat:
- *   1. Reconexión Wi-Fi y MQTT 100% no bloqueante (el LCD sigue operando offline).
- *   2. Buffer PubSubClient ampliado a 512 bytes (evita fallos silenciosos > 256 B).
- *   3. Client ID único por dirección MAC y mensaje LWT de desconexión abrupta.
- *   4. Umbrales alineados con Total.js FLOW e histéresis para evitar parpadeo.
- *   5. Validación de lecturas I2C (evita publicar ceros o NaN si se suelta un cable).
- * ============================================================================
+ * Bus I2C (SDA = GPIO 8, SCL = GPIO 9):
+ *   - Grove BME680 (0x76)
+ *   - Grove Sunlight Sensor v2.0 Si115X (0x53)
+ *   - Grove LCD RGB Backlight 16x2 (0x3E texto / 0x62 RGB)
  */
 
 #include <Arduino.h>
@@ -24,27 +13,23 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
+#include <math.h>
 #include <time.h>
 
 #include <rgb_lcd.h>
 #include <seeed_bme680.h>
 #include <Si115X.h>
 
-// Carga segura de credenciales (crear secrets.h a partir de secrets.h.example)
 #if __has_include("secrets.h")
   #include "secrets.h"
 #else
-  #define SECRET_WIFI_SSID     "TU_WIFI_SSID"
-  #define SECRET_WIFI_PASSWORD "TU_WIFI_PASSWORD"
-  #define SECRET_MQTT_HOST     "mqtt.iot.etsisi.upm.es"
-  #define SECRET_MQTT_PORT     1883
-  #define SECRET_GROUP_NAME    "grupo_03"
+  #include "secrets.example.h"
 #endif
 
-// ==================== CONFIGURACIÓN HARDWARE Y RED ====================
 constexpr uint8_t  I2C_SDA_PIN        = 8;
 constexpr uint8_t  I2C_SCL_PIN        = 9;
 constexpr uint8_t  BME680_I2C_ADDR    = 0x76;
+constexpr uint8_t  SI115X_I2C_ADDR    = 0x53;
 
 const char*    WIFI_SSID     = SECRET_WIFI_SSID;
 const char*    WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
@@ -52,24 +37,35 @@ const char*    MQTT_HOST     = SECRET_MQTT_HOST;
 const uint16_t MQTT_PORT     = SECRET_MQTT_PORT;
 const char*    GROUP_NAME    = SECRET_GROUP_NAME;
 
-// Coordenadas del puesto de observación (Madrid)
 constexpr float LATITUDE  = 40.416775f;
 constexpr float LONGITUDE = -3.703790f;
 
-// Tópicos oficiales (Estandarización común, Memoria PFA pág. 7)
 const String TOPIC_TELEMETRY = String("iot/") + GROUP_NAME + "/pfa/telemetry";
 const String TOPIC_TEST      = String("iot/") + GROUP_NAME + "/pfa/test";
 const String TOPIC_EVENT     = String("iot/") + GROUP_NAME + "/pfa/event";
 
-// Temporizadores no bloqueantes (ms)
-constexpr unsigned long TELEMETRY_PERIOD_MS  = 5000;  // Envío cada 5 s (ajustable)
-constexpr unsigned long WIFI_RETRY_MS        = 10000; // Reintento Wi-Fi cada 10 s
-constexpr unsigned long MQTT_RETRY_MS        = 5000;  // Reintento MQTT cada 5 s
+constexpr unsigned long TELEMETRY_PERIOD_MS = 5000;
+constexpr unsigned long WIFI_RETRY_MS       = 10000;
+constexpr unsigned long MQTT_RETRY_MS       = 5000;
 
-// Histéresis térmica (evita oscilación continua en frontera de umbral)
-constexpr float HYST_TEMP_C = 1.0f;
+// Banda muerta en transiciones descendentes identica a regla_evaluador_estados_flow.js
+constexpr float HYST_TEMP_C  = 1.5f;
+constexpr float HYST_HUM_PCT = 4.0f;
 
-// ==================== OBJETOS GLOBALES ====================
+// Cola circular Store-and-Forward en SRAM (~24 KB) para absorber cortes de red sin bloqueo
+constexpr size_t MAX_QUEUE         = 64;
+constexpr size_t PAYLOAD_MAX_BYTES = 384;
+constexpr size_t DRAIN_BATCH_MAX   = 8;
+
+struct TramaOffline {
+  char payload[PAYLOAD_MAX_BYTES];
+};
+
+TramaOffline colaOffline[MAX_QUEUE];
+size_t qHead  = 0;
+size_t qTail  = 0;
+size_t qCount = 0;
+
 WiFiClient   wifiClient;
 PubSubClient mqttClient(wifiClient);
 
@@ -77,7 +73,12 @@ rgb_lcd      lcd;
 Seeed_BME680 bme680(BME680_I2C_ADDR);
 Si115X       si1151;
 
-enum EstadoNodo : uint8_t { ESTADO_NORMAL = 0, ESTADO_PRECAUCION = 1, ESTADO_ALERTA = 2 };
+enum EstadoNodo : uint8_t {
+  ESTADO_NORMAL     = 0,
+  ESTADO_PRECAUCION = 1,
+  ESTADO_ALERTA     = 2
+};
+
 EstadoNodo estadoActual = ESTADO_NORMAL;
 
 bool bmeOk      = false;
@@ -89,28 +90,62 @@ unsigned long lastWifiRetryMs = 0;
 unsigned long lastMqttRetryMs = 0;
 String        mqttClientId;
 
-// ==================== FUNCIONES AUXILIARES ====================
+bool dispositivoI2CPresente(uint8_t addr) {
+  Wire.beginTransmission(addr);
+  return (Wire.endTransmission() == 0);
+}
+
+void encolarOffline(const char* jsonPayload) {
+  strncpy(colaOffline[qTail].payload, jsonPayload, PAYLOAD_MAX_BYTES - 1);
+  colaOffline[qTail].payload[PAYLOAD_MAX_BYTES - 1] = '\0';
+  qTail = (qTail + 1) % MAX_QUEUE;
+  if (qCount < MAX_QUEUE) {
+    qCount++;
+  } else {
+    // Si la cola se llena durante un corte prolongado, se descarta la muestra mas antigua
+    qHead = (qHead + 1) % MAX_QUEUE;
+  }
+}
+
+void drenarColaOffline() {
+  size_t enviados = 0;
+  while (qCount > 0 && enviados < DRAIN_BATCH_MAX && mqttClient.connected()) {
+    if (mqttClient.publish(TOPIC_TELEMETRY.c_str(), colaOffline[qHead].payload)) {
+      qHead = (qHead + 1) % MAX_QUEUE;
+      qCount--;
+      enviados++;
+      mqttClient.loop();
+    } else {
+      break;
+    }
+  }
+  if (enviados > 0) {
+    Serial.printf("[QUEUE] Reenviadas %u tramas pendientes (restantes=%u)\n",
+                  (unsigned)enviados, (unsigned)qCount);
+  }
+}
 
 void iniciarSNTP() {
   if (sntpInited) return;
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "hora.roa.es", "minuto.roa.es");
   sntpInited = true;
-  Serial.println("[SNTP] Sincronización horaria solicitada a hora.roa.es");
+  Serial.println("[SNTP] Sincronizacion configurada contra hora.roa.es");
 }
 
 String getIsoTime() {
   struct tm timeinfo;
-  if (!getLocalTime(&timeinfo, 200)) {
+  // Timeout acotado a 50 ms para no penalizar la cadencia local cuando no hay sincronizacion NTP
+  if (!getLocalTime(&timeinfo, 50)) {
     return "1970-01-01 00:00:00+00";
   }
   char buf[25];
   strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S%z", &timeinfo);
-  buf[22] = '\0'; // Formato exacto "YYYY-MM-DD HH:MM:SS+01"
+  buf[22] = '\0';
   return String(buf);
 }
 
 void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
-  Serial.printf("[MQTT RX] Topic: %s | Bytes: %u | Payload: ", topic, length);
+  Serial.printf("[MQTT RX] %s (%u B): ", topic, length);
   JsonDocument doc;
   if (!deserializeJson(doc, payload, length)) {
     serializeJson(doc, Serial);
@@ -121,61 +156,72 @@ void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
 }
 
 void gestionarConectividadNoBloqueante(unsigned long now) {
-  // 1. Mantener enlace Wi-Fi sin bloquear el LCD local
   if (WiFi.status() != WL_CONNECTED) {
     if (now - lastWifiRetryMs >= WIFI_RETRY_MS || lastWifiRetryMs == 0) {
       lastWifiRetryMs = now;
-      Serial.println("[WIFI] Intentando conexión a " + String(WIFI_SSID) + "...");
-      WiFi.mode(WIFI_STA);
+      Serial.printf("[WIFI] Reconectando a %s\n", WIFI_SSID);
+      WiFi.disconnect();
       WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     }
     return;
   }
 
-  // Iniciar SNTP en cuanto haya conexión Wi-Fi
   if (!sntpInited) {
-    Serial.println("[WIFI] Conectado. IP: " + WiFi.localIP().toString());
+    Serial.printf("[WIFI] Enlace activo. IP=%s\n", WiFi.localIP().toString().c_str());
     iniciarSNTP();
   }
 
-  // 2. Mantener sesión MQTT con Client ID único y LWT
   if (!mqttClient.connected()) {
     if (now - lastMqttRetryMs >= MQTT_RETRY_MS || lastMqttRetryMs == 0) {
       lastMqttRetryMs = now;
-      const char* lwtPayload = "{\"device_id\":\"grupo_03\",\"state\":\"OFFLINE\",\"reason\":\"LWT_desconexion_abrupta\"}";
-      Serial.printf("[MQTT] Conectando a %s:%u como %s...\n", MQTT_HOST, MQTT_PORT, mqttClientId.c_str());
+      char lwtPayload[128];
+      snprintf(lwtPayload, sizeof(lwtPayload),
+               "{\"device_id\":\"%s\",\"state\":\"OFFLINE\",\"reason\":\"LWT_desconexion_abrupta\"}",
+               GROUP_NAME);
+
+      Serial.printf("[MQTT] Conectando a %s:%u (id=%s)\n",
+                    MQTT_HOST, MQTT_PORT, mqttClientId.c_str());
       if (mqttClient.connect(mqttClientId.c_str(), nullptr, nullptr,
                              TOPIC_EVENT.c_str(), 1, false, lwtPayload)) {
-        Serial.println("[MQTT] Conectado correctamente.");
+        Serial.println("[MQTT] Sesion establecida");
         mqttClient.subscribe(TOPIC_TEST.c_str());
+        drenarColaOffline();
       } else {
-        Serial.printf("[MQTT] Fallo conexión (rc=%d). Próximo intento en %lu ms\n",
+        Serial.printf("[MQTT] Error rc=%d. Reintento en %lu ms\n",
                       mqttClient.state(), MQTT_RETRY_MS);
       }
     }
   } else {
     mqttClient.loop();
+    if (qCount > 0) {
+      drenarColaOffline();
+    }
   }
 }
 
 EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres, uint16_t vis, uint16_t ir,
                                       char* outL1, size_t lenL1, char* outL2, size_t lenL2) {
-  // Histéresis para bajar desde ALERTA o PRECAUCION
-  float umbralTempRojo  = (estadoActual == ESTADO_ALERTA)     ? (38.0f - HYST_TEMP_C) : 38.0f;
-  float umbralTempAmbar = (estadoActual >= ESTADO_PRECAUCION) ? (30.0f - HYST_TEMP_C) : 30.0f;
+  const bool enAlerta       = (estadoActual == ESTADO_ALERTA);
+  const bool enAvisoOAlerta = (estadoActual != ESTADO_NORMAL);
 
-  // Nivel 2: ALERTA (Rojo) — Alineado con regla_evaluador_estados_flow.js
-  if (temp >= 32.0f && hum <= 30.0f) {
+  const float tCombAlerta = enAlerta ? (32.0f - HYST_TEMP_C)  : 32.0f;
+  const float hCombAlerta = enAlerta ? (30.0f + HYST_HUM_PCT) : 30.0f;
+  const float tMaxAlerta  = enAlerta ? (38.0f - HYST_TEMP_C)  : 38.0f;
+  const float tMinAlerta  = enAlerta ? (5.0f  + HYST_TEMP_C)  : 5.0f;
+  const float hMaxAlerta  = enAlerta ? (85.0f - HYST_HUM_PCT) : 85.0f;
+  const float hMinAlerta  = enAlerta ? (15.0f + HYST_HUM_PCT) : 15.0f;
+
+  if (temp >= tCombAlerta && hum <= hCombAlerta) {
     snprintf(outL1, lenL1, "%-16s", "ALERTA INCENDIO");
     snprintf(outL2, lenL2, "T:%.1fC H:%.0f%%    ", temp, hum);
     return ESTADO_ALERTA;
   }
-  if (temp > umbralTempRojo || temp < 5.0f) {
+  if (temp > tMaxAlerta || temp < tMinAlerta) {
     snprintf(outL1, lenL1, "%-16s", "EXTREMO: TEMP");
     snprintf(outL2, lenL2, "%.1f C          ", temp);
     return ESTADO_ALERTA;
   }
-  if (hum > 85.0f || hum < 15.0f) {
+  if (hum > hMaxAlerta || hum < hMinAlerta) {
     snprintf(outL1, lenL1, "%-16s", "EXTREMO: HUMEDAD");
     snprintf(outL2, lenL2, "%.1f %%          ", hum);
     return ESTADO_ALERTA;
@@ -196,13 +242,19 @@ EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres, uint16_
     return ESTADO_ALERTA;
   }
 
-  // Nivel 1: PRECAUCION (Amarillo)
-  if ((temp >= 28.0f && hum <= 40.0f) || temp > umbralTempAmbar || temp < 10.0f) {
+  const float tCombPrec = enAvisoOAlerta ? (28.0f - HYST_TEMP_C)  : 28.0f;
+  const float hCombPrec = enAvisoOAlerta ? (40.0f + HYST_HUM_PCT) : 40.0f;
+  const float tMaxPrec  = enAvisoOAlerta ? (30.0f - HYST_TEMP_C)  : 30.0f;
+  const float tMinPrec  = enAvisoOAlerta ? (10.0f + HYST_TEMP_C)  : 10.0f;
+  const float hMaxPrec  = enAvisoOAlerta ? (70.0f - HYST_HUM_PCT) : 70.0f;
+  const float hMinPrec  = enAvisoOAlerta ? (25.0f + HYST_HUM_PCT) : 25.0f;
+
+  if ((temp >= tCombPrec && hum <= hCombPrec) || temp > tMaxPrec || temp < tMinPrec) {
     snprintf(outL1, lenL1, "%-16s", "AVISO: TEMPERAT.");
     snprintf(outL2, lenL2, "T:%.1fC H:%.0f%%    ", temp, hum);
     return ESTADO_PRECAUCION;
   }
-  if (hum > 70.0f || hum < 25.0f) {
+  if (hum > hMaxPrec || hum < hMinPrec) {
     snprintf(outL1, lenL1, "%-16s", "AVISO: HUMEDAD");
     snprintf(outL2, lenL2, "%.1f %%          ", hum);
     return ESTADO_PRECAUCION;
@@ -218,16 +270,15 @@ EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres, uint16_
     return ESTADO_PRECAUCION;
   }
 
-  // Nivel 0: NORMAL (Verde)
   snprintf(outL1, lenL1, "%-16s", "ESTADO: NORMAL");
   snprintf(outL2, lenL2, "T:%.1fC H:%.0f%%    ", temp, hum);
   return ESTADO_NORMAL;
 }
 
 void actualizarLCD(EstadoNodo estado, const char* l1, const char* l2) {
-  if (estado == ESTADO_ALERTA)          lcd.setRGB(255, 0, 0);   // Rojo
-  else if (estado == ESTADO_PRECAUCION) lcd.setRGB(255, 180, 0); // Amarillo
-  else                                  lcd.setRGB(0, 255, 0);   // Verde
+  if (estado == ESTADO_ALERTA)          lcd.setRGB(255, 0, 0);
+  else if (estado == ESTADO_PRECAUCION) lcd.setRGB(255, 180, 0);
+  else                                  lcd.setRGB(0, 255, 0);
 
   lcd.setCursor(0, 0);
   lcd.print(l1);
@@ -236,70 +287,83 @@ void actualizarLCD(EstadoNodo estado, const char* l1, const char* l2) {
 }
 
 void procesarYEnviarTelemetria() {
-  // Reintento silencioso si el sensor no inicializó al arranque
-  if (!bmeOk) bmeOk = bme680.init();
-  if (!sunlightOk) sunlightOk = si1151.Begin();
+  const bool bmePresente      = dispositivoI2CPresente(BME680_I2C_ADDR);
+  const bool sunlightPresente = dispositivoI2CPresente(SI115X_I2C_ADDR);
 
-  if (!bmeOk || bme680.read_sensor_data()) {
-    Serial.println("[ERROR I2C] Fallo de lectura en Grove BME680.");
-    lcd.setRGB(0, 0, 255); // Azul = fallo de sensor
+  if (bmePresente && !bmeOk)           bmeOk      = bme680.init();
+  if (sunlightPresente && !sunlightOk) sunlightOk = si1151.Begin();
+  if (!bmePresente)                    bmeOk      = false;
+  if (!sunlightPresente)               sunlightOk = false;
+
+  if (!bmeOk || !sunlightOk || bme680.read_sensor_data() != 0) {
+    Serial.printf("[I2C ERROR] Fallo en bus I2C (BME680=%d, Si115X=%d)\n", bmeOk, sunlightOk);
+    lcd.setRGB(0, 0, 255);
     lcd.setCursor(0, 0); lcd.print("ERROR SENSOR I2C");
-    lcd.setCursor(0, 1); lcd.print("Revisar BME680  ");
+    lcd.setCursor(0, 1); lcd.print(!bmeOk ? "Revisar 0x76    " : "Revisar 0x53    ");
     return;
   }
 
-  float temp = bme680.sensor_result_value.temperature;
-  float hum  = bme680.sensor_result_value.humidity;
-  float pres = bme680.sensor_result_value.pressure / 100.0f; // hPa
-  uint16_t vis = sunlightOk ? si1151.ReadVisible() : 0;
-  uint16_t ir  = sunlightOk ? si1151.ReadIR()      : 0;
+  const float rawTemp = bme680.sensor_result_value.temperature;
+  const float rawHum  = bme680.sensor_result_value.humidity;
+  const float rawPres = bme680.sensor_result_value.pressure / 100.0f;
+  const uint16_t vis  = si1151.ReadVisible();
+  const uint16_t ir   = si1151.ReadIR();
 
-  if (isnan(temp) || isnan(hum) || isnan(pres) || pres <= 10.0f) {
-    Serial.println("[WARN] Lectura inválida descartada (NaN o presión nula).");
+  // Descarte de tramas corruptas o lecturas saturadas por desconexion en caliente
+  if (isnan(rawTemp) || isnan(rawHum) || isnan(rawPres) ||
+      rawTemp < -40.0f || rawTemp > 85.0f ||
+      rawHum < 0.0f || rawHum > 100.0f ||
+      rawPres < 300.0f || rawPres > 1600.0f ||
+      vis == 0xFFFF || ir == 0xFFFF) {
+    Serial.println("[I2C WARN] Lectura fuera de rango fisico o NaN descartada");
     return;
   }
 
-  // 1. Interfaz local LCD RGB (siempre activa, incluso sin Wi-Fi)
+  // Redondeo previo a 0.1 para evaluar identicos valores numericos en Edge y en Total.js FLOW
+  const float temp = roundf(rawTemp * 10.0f) / 10.0f;
+  const float hum  = roundf(rawHum  * 10.0f) / 10.0f;
+  const float pres = roundf(rawPres * 10.0f) / 10.0f;
+
   char l1[17], l2[17];
-  estadoActual = evaluarEstadoConHisteresis(temp, hum, pres, vis, ir, l1, sizeof(l1), l2, sizeof(l2));
+  estadoActual = evaluarEstadoConHisteresis(temp, hum, pres, vis, ir,
+                                            l1, sizeof(l1), l2, sizeof(l2));
   actualizarLCD(estadoActual, l1, l2);
 
-  // 2. Construcción de JSON conforme al estándar común (Memoria PFA pág. 7)
   JsonDocument json;
   json["device_id"]           = GROUP_NAME;
   json["timestamp"]           = getIsoTime();
   json["latitude"]            = LATITUDE;
   json["longitude"]           = LONGITUDE;
-  json["temperature"]         = round(temp * 10.0f) / 10.0f;
-  json["humidity"]            = round(hum * 10.0f) / 10.0f;
-  json["atmosphericPressure"] = round(pres * 10.0f) / 10.0f;
+  json["temperature"]         = temp;
+  json["humidity"]            = hum;
+  json["atmosphericPressure"] = pres;
   json["illuminance"]         = vis;
   json["ir"]                  = ir;
 
-  char payload[384];
+  char payload[PAYLOAD_MAX_BYTES];
   size_t n = serializeJson(json, payload, sizeof(payload));
-
-  // 3. Diagnóstico serie (R3)
   Serial.printf("[TELEMETRIA] (%u B) %s\n", (unsigned)n, payload);
 
-  // 4. Publicación MQTT si hay enlace activo (R4, R5)
-  if (mqttClient.connected()) {
-    bool ok = mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload);
-    if (!ok) {
-      Serial.println("[MQTT ERROR] Falló publish() (revisar tamaño de buffer o enlace).");
+  // Si existen tramas pendientes en cola se respeta orden FIFO estricto antes de emitir la actual
+  if (mqttClient.connected() && qCount == 0) {
+    if (!mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload)) {
+      encolarOffline(payload);
+      Serial.printf("[QUEUE] Fallo publish(); trama almacenada en cola (%u/%u)\n",
+                    (unsigned)qCount, (unsigned)MAX_QUEUE);
     }
   } else {
-    Serial.println("[OFFLINE] Sin conexión MQTT; lectura mostrada solo en LCD local.");
+    encolarOffline(payload);
+    if (mqttClient.connected()) {
+      drenarColaOffline();
+    } else {
+      Serial.printf("[OFFLINE] Sin sesion MQTT; trama encolada (%u/%u)\n",
+                    (unsigned)qCount, (unsigned)MAX_QUEUE);
+    }
   }
 }
 
-// ==================== SETUP Y LOOP ====================
-
 void setup() {
   Serial.begin(115200);
-  delay(300);
-  Serial.println("\n=== Nodo Vigilancia Ambiental Forestal (Grupo 03) ===");
-
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   lcd.begin(16, 2);
@@ -310,22 +374,28 @@ void setup() {
   lcd.setCursor(0, 1);
   lcd.print("Iniciando I2C...");
 
-  bmeOk      = bme680.init();
-  sunlightOk = si1151.Begin();
-  Serial.printf("[I2C] BME680=%s | Sunlight=%s\n", bmeOk ? "OK" : "ERROR", sunlightOk ? "OK" : "ERROR");
+  bmeOk      = dispositivoI2CPresente(BME680_I2C_ADDR) && bme680.init();
+  sunlightOk = dispositivoI2CPresente(SI115X_I2C_ADDR) && si1151.Begin();
+  Serial.printf("[I2C] SDA=%u SCL=%u | BME680(0x76)=%s | Si115X(0x53)=%s\n",
+                I2C_SDA_PIN, I2C_SCL_PIN,
+                bmeOk ? "OK" : "ERROR",
+                sunlightOk ? "OK" : "ERROR");
 
-  // Client ID único basado en MAC para evitar expulsiones mutuas en el broker
+  // Inicializar modo STA antes de leer la MAC garantiza un Client ID no nulo en ESP32-S3
+  WiFi.mode(WIFI_STA);
   mqttClientId = String(GROUP_NAME) + "-" + WiFi.macAddress();
+
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
-  mqttClient.setBufferSize(512); // Indispensable para payloads JSON > 256 bytes
+  // Ampliacion sobre los 256 B por defecto de PubSubClient para alojar JSON (~240 B) + cabecera MQTT
+  mqttClient.setBufferSize(512);
 
-  WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  lastWifiRetryMs = millis();
 }
 
 void loop() {
-  unsigned long now = millis();
+  const unsigned long now = millis();
 
   gestionarConectividadNoBloqueante(now);
 

@@ -1,6 +1,7 @@
-/**
- * Plantilla de credenciales — Renombrar a `secrets.h` antes de compilar.
- * No subir `secrets.h` con contraseñas reales al entregar la práctica.
+/*
+ * Plantilla de configuracion de red e identificacion del nodo (Grupo 03).
+ * Copiar como secrets.h en este directorio antes de compilar.
+ * Excluir secrets.h de entregas y control de versiones.
  */
 #ifndef SECRETS_H
 #define SECRETS_H
@@ -11,4 +12,4 @@
 #define SECRET_MQTT_PORT     1883
 #define SECRET_GROUP_NAME    "grupo_03"
 
-#endif // SECRETS_H
+#endif
