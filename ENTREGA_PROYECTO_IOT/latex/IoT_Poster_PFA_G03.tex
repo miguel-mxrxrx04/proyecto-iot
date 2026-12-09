@@ -19,21 +19,21 @@
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 
-% Paleta institucional sobria ETSISI-UPM
-\definecolor{upmNavy}{HTML}{0B2545}
-\definecolor{upmBlue}{HTML}{134074}
+% Paleta de ingenieria unificada (#1B365D, #2E6F40, #D97706, #B91C1C)
+\definecolor{upmNavy}{HTML}{1B365D}
+\definecolor{upmBlue}{HTML}{1B365D}
 \definecolor{upmAccent}{HTML}{D97706}
-\definecolor{forestTeal}{HTML}{1B6B5A}
+\definecolor{forestTeal}{HTML}{2E6F40}
 \definecolor{posterBg}{HTML}{EEF2F6}
 \definecolor{cardBg}{HTML}{FFFFFF}
 \definecolor{cardBorder}{HTML}{CBD5E1}
 \definecolor{slateDark}{HTML}{0F172A}
 \definecolor{slateMuted}{HTML}{475569}
 \definecolor{rowAlt}{HTML}{F8FAFC}
-\definecolor{stNormal}{HTML}{15803D}
+\definecolor{stNormal}{HTML}{2E6F40}
 \definecolor{stPrec}{HTML}{D97706}
 \definecolor{stAlert}{HTML}{B91C1C}
-\definecolor{procPurple}{HTML}{3F378B}
+\definecolor{procPurple}{HTML}{1B365D}
 
 \newcommand{\pfont}[2]{\fontsize{#1}{#2}\selectfont}
 
@@ -118,7 +118,7 @@
     {\pfont{21}{25}\bfseries 2. ARQUITECTURA F\'ISICA Y L\'OGICA DE CUATRO CAPAS};
 
 \node[anchor=north] at (39.1, 72.35) {
-    \includegraphics[width=36.3cm]{/home/miguelspc/Escritorio/proyecto-iot/ENTREGA_PROYECTO_IOT/latex/IoT_Imagen_PFA_G03.pdf}
+    \includegraphics[width=36.3cm]{../figuras/fig_arquitectura_4capas.pdf}
 };
 
 \filldraw[fill=rowAlt, draw=cardBorder, line width=0.9pt, rounded corners=5pt]
@@ -394,7 +394,7 @@
     \end{itemize}
 
     \vspace{4pt}
-    \textbf{Conclusi\'on:} La arquitectura satisface al 100\,\% los requisitos \texttt{R1}--\texttt{R10}, manteniendo coherencia estricta entre el firmware \texttt{ESP32-S3}, \texttt{Total.js FLOW}, la hipertabla \texttt{TimescaleDB} y los paneles anal\'iticos de \texttt{Grafana}.\par
+    \textbf{Balance funcional:} La implementaci\'on cubre la totalidad de los requisitos \texttt{R1}--\texttt{R10}, manteniendo coherencia estricta entre el firmware \texttt{ESP32-S3}, \texttt{Total.js FLOW}, la hipertabla \texttt{TimescaleDB} y los paneles anal\'iticos de \texttt{Grafana}.\par
 };
 
 % ==================== PIE INSTITUCIONAL ====================

@@ -1,11 +1,11 @@
 /*
- * Total.js FLOW - Evaluador de estados ambientales y politica anti-saturacion (Grupo 03)
+ * Total.js FLOW - Evaluador de estados y politica anti-saturacion (Grupo 03)
  *
- * Entradas: MQTT Subscriber suscrito a iot/grupo_03/pfa/telemetry
+ * Entrada: MQTT Subscriber suscrito a iot/grupo_03/pfa/telemetry
  * Salidas (Number of outputs = 3):
  *   1 -> SQL query (INSERT de 11 columnas en public.telemetries)
  *   2 -> MQTT Publisher (eventos de transicion en iot/grupo_03/pfa/event)
- *   3 -> Telegram: Send (notificacion al operador registrado mediante /start)
+ *   3 -> Telegram: Send (notificacion al operador vinculado mediante /start)
  */
 
 const COOLDOWN_MS = 60000;
@@ -46,7 +46,7 @@ const estadoAnterior = global.alertaGrupo03.ultimoEstado;
 const enAlerta       = (estadoAnterior === 'ALERTA');
 const enAvisoOAlerta = (estadoAnterior !== 'NORMAL');
 
-// Banda muerta en transiciones descendentes identica a nodo_vigilancia_forestal_final.ino
+// Banda muerta descendente identica a nodo_vigilancia_forestal_final.ino
 const tCombAlerta = enAlerta ? (32.0 - HYST_T) : 32.0;
 const hCombAlerta = enAlerta ? (30.0 + HYST_H) : 30.0;
 const tMaxAlerta  = enAlerta ? (38.0 - HYST_T) : 38.0;
@@ -58,7 +58,7 @@ let state = 'NORMAL';
 const motivos = [];
 
 if (temp >= tCombAlerta && hum <= hCombAlerta) {
-    motivos.push('Riesgo extremo de incendio (T=' + temp + ' C, H=' + hum + ' %)');
+    motivos.push('Riesgo incendio (T=' + temp + ' C, H=' + hum + ' %)');
 }
 if (temp > tMaxAlerta || temp < tMinAlerta) {
     motivos.push('Temperatura critica: ' + temp + ' C');
@@ -110,7 +110,9 @@ if (motivos.length > 0) {
     }
 }
 
-const reason = motivos.length > 0 ? motivos.join(' | ') : 'Condiciones ambientales estables';
+const reason = motivos.length > 0
+    ? motivos.join(' | ')
+    : 'Condiciones ambientales estables';
 
 send(1, {
     timestamp:           msg.timestamp,

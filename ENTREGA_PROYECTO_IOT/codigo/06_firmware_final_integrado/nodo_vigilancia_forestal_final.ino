@@ -26,10 +26,10 @@
   #include "secrets.example.h"
 #endif
 
-constexpr uint8_t  I2C_SDA_PIN        = 8;
-constexpr uint8_t  I2C_SCL_PIN        = 9;
-constexpr uint8_t  BME680_I2C_ADDR    = 0x76;
-constexpr uint8_t  SI115X_I2C_ADDR    = 0x53;
+constexpr uint8_t I2C_SDA_PIN     = 8;
+constexpr uint8_t I2C_SCL_PIN     = 9;
+constexpr uint8_t BME680_I2C_ADDR = 0x76;
+constexpr uint8_t SI115X_I2C_ADDR = 0x53;
 
 const char*    WIFI_SSID     = SECRET_WIFI_SSID;
 const char*    WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
@@ -48,11 +48,11 @@ constexpr unsigned long TELEMETRY_PERIOD_MS = 5000;
 constexpr unsigned long WIFI_RETRY_MS       = 10000;
 constexpr unsigned long MQTT_RETRY_MS       = 5000;
 
-// Banda muerta en transiciones descendentes identica a regla_evaluador_estados_flow.js
+// Banda muerta descendente identica a regla_evaluador_estados_flow.js
 constexpr float HYST_TEMP_C  = 1.5f;
 constexpr float HYST_HUM_PCT = 4.0f;
 
-// Cola circular Store-and-Forward en SRAM (~24 KB) para absorber cortes de red sin bloqueo
+// Cola circular Store-and-Forward en SRAM (~24 KB) para microcortes de red
 constexpr size_t MAX_QUEUE         = 64;
 constexpr size_t PAYLOAD_MAX_BYTES = 384;
 constexpr size_t DRAIN_BATCH_MAX   = 8;
@@ -102,7 +102,7 @@ void encolarOffline(const char* jsonPayload) {
   if (qCount < MAX_QUEUE) {
     qCount++;
   } else {
-    // Si la cola se llena durante un corte prolongado, se descarta la muestra mas antigua
+    // Ante corte prolongado se sobrescribe la muestra mas antigua
     qHead = (qHead + 1) % MAX_QUEUE;
   }
 }
@@ -120,7 +120,7 @@ void drenarColaOffline() {
     }
   }
   if (enviados > 0) {
-    Serial.printf("[QUEUE] Reenviadas %u tramas pendientes (restantes=%u)\n",
+    Serial.printf("[QUEUE] Reenviadas %u tramas (pendientes=%u)\n",
                   (unsigned)enviados, (unsigned)qCount);
   }
 }
@@ -129,19 +129,21 @@ void iniciarSNTP() {
   if (sntpInited) return;
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "hora.roa.es", "minuto.roa.es");
   sntpInited = true;
-  Serial.println("[SNTP] Sincronizacion configurada contra hora.roa.es");
+  Serial.println("[SNTP] Sincronizacion solicitada a hora.roa.es");
 }
 
-String getIsoTime() {
+bool obtenerMarcaIso8601(char* outBuf, size_t len) {
   struct tm timeinfo;
-  // Timeout acotado a 50 ms para no penalizar la cadencia local cuando no hay sincronizacion NTP
-  if (!getLocalTime(&timeinfo, 50)) {
-    return "1970-01-01 00:00:00+00";
+  // Timeout de 50 ms para no penalizar el refresco local si no hay NTP
+  if (!getLocalTime(&timeinfo, 50) || (timeinfo.tm_year + 1900) < 2026) {
+    snprintf(outBuf, len, "1970-01-01 00:00:00+00");
+    return false;
   }
-  char buf[25];
-  strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S%z", &timeinfo);
-  buf[22] = '\0';
-  return String(buf);
+  strftime(outBuf, len, "%Y-%m-%d %H:%M:%S%z", &timeinfo);
+  if (strlen(outBuf) >= 22) {
+    outBuf[22] = '\0';
+  }
+  return true;
 }
 
 void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
@@ -167,7 +169,7 @@ void gestionarConectividadNoBloqueante(unsigned long now) {
   }
 
   if (!sntpInited) {
-    Serial.printf("[WIFI] Enlace activo. IP=%s\n", WiFi.localIP().toString().c_str());
+    Serial.printf("[WIFI] Activo. IP=%s\n", WiFi.localIP().toString().c_str());
     iniciarSNTP();
   }
 
@@ -176,7 +178,8 @@ void gestionarConectividadNoBloqueante(unsigned long now) {
       lastMqttRetryMs = now;
       char lwtPayload[128];
       snprintf(lwtPayload, sizeof(lwtPayload),
-               "{\"device_id\":\"%s\",\"state\":\"OFFLINE\",\"reason\":\"LWT_desconexion_abrupta\"}",
+               "{\"device_id\":\"%s\",\"state\":\"OFFLINE\","
+               "\"reason\":\"LWT_desconexion_abrupta\"}",
                GROUP_NAME);
 
       Serial.printf("[MQTT] Conectando a %s:%u (id=%s)\n",
@@ -199,8 +202,10 @@ void gestionarConectividadNoBloqueante(unsigned long now) {
   }
 }
 
-EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres, uint16_t vis, uint16_t ir,
-                                      char* outL1, size_t lenL1, char* outL2, size_t lenL2) {
+EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres,
+                                      uint16_t vis, uint16_t ir,
+                                      char* outL1, size_t lenL1,
+                                      char* outL2, size_t lenL2) {
   const bool enAlerta       = (estadoActual == ESTADO_ALERTA);
   const bool enAvisoOAlerta = (estadoActual != ESTADO_NORMAL);
 
@@ -249,7 +254,8 @@ EstadoNodo evaluarEstadoConHisteresis(float temp, float hum, float pres, uint16_
   const float hMaxPrec  = enAvisoOAlerta ? (70.0f - HYST_HUM_PCT) : 70.0f;
   const float hMinPrec  = enAvisoOAlerta ? (25.0f + HYST_HUM_PCT) : 25.0f;
 
-  if ((temp >= tCombPrec && hum <= hCombPrec) || temp > tMaxPrec || temp < tMinPrec) {
+  if ((temp >= tCombPrec && hum <= hCombPrec) ||
+      temp > tMaxPrec || temp < tMinPrec) {
     snprintf(outL1, lenL1, "%-16s", "AVISO: TEMPERAT.");
     snprintf(outL2, lenL2, "T:%.1fC H:%.0f%%    ", temp, hum);
     return ESTADO_PRECAUCION;
@@ -296,10 +302,13 @@ void procesarYEnviarTelemetria() {
   if (!sunlightPresente)               sunlightOk = false;
 
   if (!bmeOk || !sunlightOk || bme680.read_sensor_data() != 0) {
-    Serial.printf("[I2C ERROR] Fallo en bus I2C (BME680=%d, Si115X=%d)\n", bmeOk, sunlightOk);
+    Serial.printf("[I2C ERROR] Fallo bus (0x76=%d, 0x53=%d)\n",
+                  bmeOk, sunlightOk);
     lcd.setRGB(0, 0, 255);
-    lcd.setCursor(0, 0); lcd.print("ERROR SENSOR I2C");
-    lcd.setCursor(0, 1); lcd.print(!bmeOk ? "Revisar 0x76    " : "Revisar 0x53    ");
+    lcd.setCursor(0, 0);
+    lcd.print("ERROR SENSOR I2C");
+    lcd.setCursor(0, 1);
+    lcd.print(!bmeOk ? "Revisar 0x76    " : "Revisar 0x53    ");
     return;
   }
 
@@ -309,17 +318,17 @@ void procesarYEnviarTelemetria() {
   const uint16_t vis  = si1151.ReadVisible();
   const uint16_t ir   = si1151.ReadIR();
 
-  // Descarte de tramas corruptas o lecturas saturadas por desconexion en caliente
+  // Rechazo de lecturas corruptas o saturadas por desconexion de cable Grove
   if (isnan(rawTemp) || isnan(rawHum) || isnan(rawPres) ||
       rawTemp < -40.0f || rawTemp > 85.0f ||
       rawHum < 0.0f || rawHum > 100.0f ||
       rawPres < 300.0f || rawPres > 1600.0f ||
       vis == 0xFFFF || ir == 0xFFFF) {
-    Serial.println("[I2C WARN] Lectura fuera de rango fisico o NaN descartada");
+    Serial.println("[I2C WARN] Lectura invalida o NaN descartada");
     return;
   }
 
-  // Redondeo previo a 0.1 para evaluar identicos valores numericos en Edge y en Total.js FLOW
+  // Redondeo previo a 0.1 para evaluar identica cifra en Edge y en Flow
   const float temp = roundf(rawTemp * 10.0f) / 10.0f;
   const float hum  = roundf(rawHum  * 10.0f) / 10.0f;
   const float pres = roundf(rawPres * 10.0f) / 10.0f;
@@ -329,9 +338,18 @@ void procesarYEnviarTelemetria() {
                                             l1, sizeof(l1), l2, sizeof(l2));
   actualizarLCD(estadoActual, l1, l2);
 
+  char isoTime[25];
+  const bool horaValida = obtenerMarcaIso8601(isoTime, sizeof(isoTime));
+  if (!horaValida) {
+    // Evita insertar marcas 1970-01-01 en TimescaleDB antes del primer sync NTP
+    Serial.printf("[LOCAL] T=%.1fC H=%.1f%% P=%.1fhPa Vis=%u IR=%u (esperando NTP)\n",
+                  temp, hum, pres, vis, ir);
+    return;
+  }
+
   JsonDocument json;
   json["device_id"]           = GROUP_NAME;
-  json["timestamp"]           = getIsoTime();
+  json["timestamp"]           = isoTime;
   json["latitude"]            = LATITUDE;
   json["longitude"]           = LONGITUDE;
   json["temperature"]         = temp;
@@ -344,11 +362,11 @@ void procesarYEnviarTelemetria() {
   size_t n = serializeJson(json, payload, sizeof(payload));
   Serial.printf("[TELEMETRIA] (%u B) %s\n", (unsigned)n, payload);
 
-  // Si existen tramas pendientes en cola se respeta orden FIFO estricto antes de emitir la actual
+  // Si restan tramas en cola se preserva estricto orden cronologico FIFO
   if (mqttClient.connected() && qCount == 0) {
     if (!mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload)) {
       encolarOffline(payload);
-      Serial.printf("[QUEUE] Fallo publish(); trama almacenada en cola (%u/%u)\n",
+      Serial.printf("[QUEUE] Fallo publish(); encolada (%u/%u)\n",
                     (unsigned)qCount, (unsigned)MAX_QUEUE);
     }
   } else {
@@ -356,7 +374,7 @@ void procesarYEnviarTelemetria() {
     if (mqttClient.connected()) {
       drenarColaOffline();
     } else {
-      Serial.printf("[OFFLINE] Sin sesion MQTT; trama encolada (%u/%u)\n",
+      Serial.printf("[OFFLINE] Sin MQTT; trama encolada (%u/%u)\n",
                     (unsigned)qCount, (unsigned)MAX_QUEUE);
     }
   }
@@ -376,18 +394,18 @@ void setup() {
 
   bmeOk      = dispositivoI2CPresente(BME680_I2C_ADDR) && bme680.init();
   sunlightOk = dispositivoI2CPresente(SI115X_I2C_ADDR) && si1151.Begin();
-  Serial.printf("[I2C] SDA=%u SCL=%u | BME680(0x76)=%s | Si115X(0x53)=%s\n",
+  Serial.printf("[I2C] SDA=%u SCL=%u | 0x76=%s | 0x53=%s\n",
                 I2C_SDA_PIN, I2C_SCL_PIN,
                 bmeOk ? "OK" : "ERROR",
                 sunlightOk ? "OK" : "ERROR");
 
-  // Inicializar modo STA antes de leer la MAC garantiza un Client ID no nulo en ESP32-S3
+  // Activar WIFI_STA antes de leer MAC evita direccion nula en ESP32-S3
   WiFi.mode(WIFI_STA);
   mqttClientId = String(GROUP_NAME) + "-" + WiFi.macAddress();
 
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
-  // Ampliacion sobre los 256 B por defecto de PubSubClient para alojar JSON (~240 B) + cabecera MQTT
+  // PubSubClient fija 256 B por defecto; insuficiente para JSON + topico MQTT
   mqttClient.setBufferSize(512);
 
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);

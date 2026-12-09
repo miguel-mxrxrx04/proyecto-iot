@@ -1,0 +1,259 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Paleta de ingenieria unificada (#1B365D, #2E6F40, #D97706, #B91C1C)
+\definecolor{navSlate}{HTML}{1B365D}
+\definecolor{forestGrn}{HTML}{2E6F40}
+\definecolor{warnAmber}{HTML}{D97706}
+\definecolor{critRed}{HTML}{B91C1C}
+\definecolor{edgeBg}{HTML}{F2F7F4}
+\definecolor{transBg}{HTML}{F1F5F9}
+\definecolor{procBg}{HTML}{F3F5F8}
+\definecolor{visBg}{HTML}{FCF7F0}
+\definecolor{cardBg}{HTML}{FFFFFF}
+\definecolor{slateText}{HTML}{1E293B}
+\definecolor{mutedText}{HTML}{475569}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Latex,
+    layerbox/.style={
+        rounded corners=6pt,
+        line width=1.2pt,
+        inner sep=0pt
+    },
+    layerhdr/.style={
+        rounded corners=4pt,
+        minimum height=0.84cm,
+        text=white,
+        font=\bfseries\small,
+        align=center
+    },
+    card/.style={
+        draw=#1,
+        fill=cardBg,
+        rounded corners=4pt,
+        line width=0.95pt,
+        text=slateText,
+        inner sep=6.5pt,
+        align=left
+    },
+    subpill/.style={
+        draw=#1,
+        fill=#1!9,
+        rounded corners=3pt,
+        line width=0.75pt,
+        inner sep=4.5pt,
+        text=slateText,
+        align=left,
+        font=\scriptsize
+    },
+    flowI2CBid/.style={<->, line width=1.3pt, draw=forestGrn},
+    flowMQTT/.style={->, line width=1.3pt, draw=navSlate},
+    flowSQL/.style={->, line width=1.3pt, draw=navSlate!85!black},
+    flowAlert/.style={->, line width=1.3pt, draw=critRed},
+    flowDash/.style={->, line width=1.1pt, dashed, draw=warnAmber!90!black},
+    lbl/.style={
+        fill=white,
+        draw=slateText!30,
+        rounded corners=2.5pt,
+        inner sep=2.5pt,
+        font=\scriptsize\bfseries,
+        text=slateText,
+        align=center
+    }
+]
+
+% ==================== CABECERA INSTITUCIONAL ====================
+\fill[navSlate, rounded corners=5pt] (0, 13.75) rectangle (32.6, 15.15);
+\node[anchor=west, text=white, font=\bfseries\large] at (0.5, 14.65)
+    {ARQUITECTURA F\'ISICA Y L\'OGICA DEL SISTEMA DE VIGILANCIA AMBIENTAL FORESTAL};
+\node[anchor=west, text=white!88, font=\footnotesize] at (0.5, 14.10)
+    {Adquisici\'on I2C aut\'onoma, cola circular Store-and-Forward, transporte MQTT, reglas con hist\'eresis, hipertabla TimescaleDB y alertas};
+
+\fill[forestGrn, rounded corners=3.5pt, draw=white!40, line width=0.6pt] (26.8, 13.98) rectangle (32.2, 14.92);
+\node[text=white, font=\bfseries\footnotesize, align=center] at (29.5, 14.60)
+    {ETSISI $\cdot$ UPM | IoT 2026/27};
+\node[text=white!92, font=\scriptsize\bfseries, align=center] at (29.5, 14.22)
+    {GRUPO 03 (\texttt{grupo\_03})};
+
+% ==================== FONDOS DE LAS 4 CAPAS ====================
+\filldraw[fill=edgeBg, draw=forestGrn, layerbox] (0.0, 1.10) rectangle (6.5, 13.40);
+\node[layerhdr, fill=forestGrn, minimum width=6.1cm] at (3.25, 12.82)
+    {1. CAPA F\'ISICA Y NODO EDGE};
+
+\filldraw[fill=transBg, draw=navSlate, layerbox] (8.7, 1.10) rectangle (15.2, 13.40);
+\node[layerhdr, fill=navSlate, minimum width=6.1cm] at (11.95, 12.82)
+    {2. CAPA DE TRANSPORTE};
+
+\filldraw[fill=procBg, draw=navSlate!90!black, layerbox] (17.4, 1.10) rectangle (23.9, 13.40);
+\node[layerhdr, fill=navSlate!90!black, minimum width=6.1cm] at (20.65, 12.82)
+    {3. PROCESAMIENTO Y DATOS};
+
+\filldraw[fill=visBg, draw=warnAmber!90!black, layerbox] (26.1, 1.10) rectangle (32.6, 13.40);
+\node[layerhdr, fill=warnAmber!90!black, minimum width=6.1cm] at (29.35, 12.82)
+    {4. VISUALIZACI\'ON Y ALERTAS};
+
+% ==================== CAPA 1: ELEMENTOS ====================
+\node[card=forestGrn, text width=5.65cm] (i2cbox) at (3.25, 9.78) {
+    {\bfseries\footnotesize Perif\'ericos en Bus I2C (\texttt{3.3 V})}\\[2pt]
+    {\scriptsize\color{mutedText}\textbf{Pines:} \texttt{SDA = GPIO 8} $\;|\;$ \texttt{SCL = GPIO 9}}\\[5pt]
+    \begin{tikzpicture}
+      \node[subpill=forestGrn, text width=5.3cm] at (0, 1.50)
+        {\textbf{Grove BME680} (\texttt{0x76})\\Temperatura ($^\circ$C), Humedad (\%), Presi\'on (hPa)};
+      \node[subpill=forestGrn, text width=5.3cm] at (0, 0.42)
+        {\textbf{Grove Sunlight v2.0 Si115X} (\texttt{0x53})\\Iluminancia visible (\texttt{lx}) y Radiaci\'on \texttt{IR}};
+      \node[subpill=forestGrn, text width=5.3cm] at (0, -0.66)
+        {\textbf{Grove LCD RGB 16$\times$2} (\texttt{0x3E} / \texttt{0x62})\\Sem\'aforo local aut\'onomo (Verde / \'Ambar / Rojo)};
+    \end{tikzpicture}
+};
+
+\node[card=forestGrn, text width=5.65cm] (esp32) at (3.25, 3.85) {
+    {\bfseries\footnotesize Controlador: \texttt{ESP32-S3-DevKitC-1}}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{N32R16V} (32 MB Flash / 16 MB OPI PSRAM)}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Validaci\'on I2C:} Sonda \texttt{0x76}/\texttt{0x53} y filtro \texttt{NaN}\\
+    $\bullet$ \textbf{Ejecuci\'on:} Bucle no bloqueante (\texttt{millis()})\\
+    $\bullet$ \textbf{Hist\'eresis Edge:} $\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$\\
+    $\bullet$ \textbf{Store-and-Forward:} Cola circular FIFO\\
+    \hspace*{0.22cm}(\texttt{MAX\_QUEUE = 64} tramas, reloj NTP v\'alido)\\
+    $\bullet$ \textbf{Credenciales:} Aisladas en \texttt{secrets.example.h}\par}
+};
+
+\draw[flowI2CBid] (i2cbox.south) -- node[lbl] {Bus I2C (\texttt{GPIO 8 / 9})} (esp32.north);
+
+% ==================== CAPA 2: ELEMENTOS ====================
+\node[card=navSlate, text width=5.65cm] (sntp) at (11.95, 11.00) {
+    {\bfseries\footnotesize Sincronizaci\'on Horaria SNTP}\\[3pt]
+    {\scriptsize\raggedright
+    $\bullet$ Servidores ROA: \texttt{hora.roa.es} / \texttt{minuto.roa.es}\\
+    $\bullet$ Zona POSIX: \texttt{CET-1CEST,M3.5.0,M10.5.0/3}\\
+    $\bullet$ Marca ISO 8601: \texttt{YYYY-MM-DD HH:MM:SS+01}\par}
+};
+
+\node[card=navSlate, text width=5.65cm] (mqtt) at (11.95, 7.25) {
+    {\bfseries\footnotesize Enlace Wi-Fi STA y Broker MQTT}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{mqtt.iot.etsisi.upm.es:1883} (WSS \texttt{:443})}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Buffer MQTT:} \texttt{setBufferSize(512)}\\
+    $\bullet$ \textbf{Client ID \'unico:} \texttt{grupo\_03-<MAC>}\\
+    $\bullet$ \textbf{Last Will (LWT):} Evento \texttt{OFFLINE} en ca\'ida\\
+    $\bullet$ \textbf{Reenv\'io:} Drenaje FIFO por lotes al reconectar\par}
+};
+
+\node[card=navSlate, text width=5.65cm] (jsoncard) at (11.95, 3.12) {
+    {\bfseries\footnotesize T\'opicos y Contrato JSON (9 campos)}\\[3pt]
+    {\scriptsize\raggedright
+    \textbf{Telemetr\'ia:} \texttt{iot/grupo\_03/pfa/telemetry}\\
+    \textbf{Eventos:} \texttt{iot/grupo\_03/pfa/event} $\;|\;$ \textbf{Test:} \texttt{.../test}\\[3pt]
+    \textbf{Payload:} \texttt{device\_id} (\texttt{"grupo\_03"}), \texttt{timestamp},\\
+    \texttt{latitude} (\texttt{40.416775}), \texttt{longitude} (\texttt{-3.703790}),\\
+    \texttt{temperature}, \texttt{humidity}, \texttt{atmosphericPressure},\\
+    \texttt{illuminance}, \texttt{ir}\par}
+};
+
+\draw[flowDash] (sntp.south) -- node[lbl] {UDP 123 (NTP)} (mqtt.north);
+\draw[flowMQTT] (mqtt.south) -- node[lbl] {Trama JSON validada} (jsoncard.north);
+
+% ==================== CAPA 3: ELEMENTOS ====================
+\node[card=navSlate!90!black, text width=5.65cm] (flow) at (20.65, 9.60) {
+    {\bfseries\footnotesize Motor de Reglas: \texttt{Total.js FLOW}}\\[2pt]
+    {\scriptsize\color{mutedText}Flujo \texttt{[IoT] GM 03} $\cdot$ Nodo \texttt{Code} (3 salidas)}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Estados:} \texttt{NORMAL} / \texttt{PRECAUCION} / \texttt{ALERTA}\\
+    $\bullet$ \textbf{Incendio:} $T \ge 32\,^\circ\text{C} \land H \le 30\%$\\
+    $\bullet$ \textbf{Banda muerta:} $\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$\\
+    $\bullet$ \textbf{Enfriamiento:} \texttt{COOLDOWN\_MS = 60000}\\
+    $\bullet$ \textbf{Chat ID:} \texttt{global.telegramChatIdGrupo03}\\[2pt]
+    \textbf{Rutas:} \texttt{Out 1} $\to$ SQL $\;|\;$ \texttt{Out 2} $\to$ Event $\;|\;$ \texttt{Out 3} $\to$ Bot\par}
+};
+
+\node[card=navSlate!90!black, text width=5.65cm] (db) at (20.65, 3.55) {
+    {\bfseries\footnotesize Persistencia: \texttt{TimescaleDB / PostgreSQL}}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{iot.etsisi.upm.es:5433} $\cdot$ \texttt{public.telemetries}}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Clave compuesta:} \texttt{PK ("id", "timestamp")}\\
+    $\bullet$ \textbf{Hipertabla:} \texttt{create\_hypertable('timestamp')}\\
+    $\bullet$ \textbf{\'Indice:} \texttt{("device\_id", "timestamp" DESC)}\\
+    $\bullet$ \textbf{Inserci\'on (11 columnas de datos):}\\
+    \hspace*{0.22cm}\texttt{timestamp}, \texttt{device\_id}, \texttt{latitude}, \texttt{longitude},\\
+    \hspace*{0.22cm}\texttt{temperature}, \texttt{humidity},\\
+    \hspace*{0.22cm}\texttt{atmospheric\_pressure}, \texttt{illuminance}, \texttt{ir},\\
+    \hspace*{0.22cm}\texttt{state}, \texttt{reason}\par}
+};
+
+\draw[flowSQL] (flow.south) -- node[lbl] {\texttt{Out 1}: \texttt{INSERT} (11 cols)} (db.north);
+
+% ==================== CAPA 4: ELEMENTOS ====================
+\node[card=critRed, text width=5.65cm] (tg) at (29.35, 9.75) {
+    {\bfseries\footnotesize Alertas Proactivas: \texttt{Telegram Bot}}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{@IoT\_26\_grupo\_03\_bot}}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Registro:} Comando \texttt{/start} vincula \texttt{chat\_id}\\
+    \hspace*{0.22cm}en memoria global sin valores fijos\\
+    $\bullet$ \textbf{Disparo:} Entrada en \texttt{PRECAUCION} / \texttt{ALERTA}\\
+    \hspace*{0.22cm}o persistencia tras \texttt{60 s} de cooldown\\
+    $\bullet$ \textbf{Mensaje:} Nivel, causa, lecturas y hora ISO\par}
+};
+
+\node[card=warnAmber!90!black, text width=5.65cm] (grafana) at (29.35, 3.85) {
+    {\bfseries\footnotesize Monitorizaci\'on: \texttt{Grafana}}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{grafana.iot.etsisi.upm.es} (\texttt{Europe/Madrid})}\\[4pt]
+    {\scriptsize\raggedright
+    $\bullet$ \textbf{Dashboard Operativo (15 paneles):} Estado,\\
+    \hspace*{0.22cm}gauges, series cronol\'ogicas, mapa y tabla\\
+    $\bullet$ \textbf{Dashboard Anal\'itico (11 paneles):}\\
+    \hspace*{0.22cm}-- \'Indice de Angstr\"om: $I = \frac{H}{20} + \frac{27 - T}{10}$\\
+    \hspace*{0.22cm}-- Ratio \texttt{IR/lx}, XY Chart y \texttt{State Timeline}\\
+    $\bullet$ \textbf{Consultas SQL:} \texttt{\$\_\_timeFilter} + \texttt{LIMIT 60}\par}
+};
+
+% ==================== CONEXIONES EN PASILLOS LIBRES ====================
+\draw[flowMQTT] ([yshift=0.45cm]esp32.east) -- (7.60, 4.30) -- (7.60, 7.25) -- (mqtt.west);
+\node[lbl] at (7.60, 5.80) {Wi-Fi STA\\MQTT \texttt{:1883}};
+
+\draw[flowMQTT] ([yshift=0.55cm]mqtt.east) -- (16.00, 7.80) -- (16.00, 10.15) -- ([yshift=0.55cm]flow.west);
+\node[lbl] at (16.30, 9.55) {Sub\\[-1pt]\texttt{.../telemetry}};
+
+\draw[flowDash] ([yshift=-0.85cm]flow.west) -- (16.60, 8.75) -- (16.60, 6.65) -- ([yshift=-0.60cm]mqtt.east);
+\node[lbl] at (16.30, 7.20) {\texttt{Out 2}\\[-1pt]\texttt{.../event}};
+
+\draw[flowAlert] ([yshift=0.55cm]flow.east) -- ([yshift=0.40cm]tg.west);
+\node[lbl] at (25.00, 10.60) {\texttt{Out 3}: Aviso};
+
+\draw[flowDash, draw=critRed!85!black] ([yshift=-0.55cm]tg.west) -- ([yshift=-0.40cm]flow.east);
+\node[lbl] at (25.00, 8.75) {\texttt{/start} (\texttt{chat\_id})};
+
+\draw[flowSQL] (db.east) -- (25.00, 3.55) -- (25.00, 3.85) -- (grafana.west);
+\node[lbl] at (25.00, 4.35) {SQL\\[-1pt]\texttt{LIMIT 60}};
+
+% ==================== LEYENDA INFERIOR ====================
+\filldraw[fill=white, draw=slateText!30, rounded corners=4pt, line width=0.8pt]
+    (0.0, 0.10) rectangle (32.6, 0.82);
+
+\draw[flowI2CBid] (0.6, 0.46) -- (1.6, 0.46);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (1.75, 0.46)
+    {Bus f\'isico I2C (\texttt{SDA=8, SCL=9})};
+
+\draw[flowMQTT] (7.4, 0.46) -- (8.4, 0.46);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (8.55, 0.46)
+    {Telemetr\'ia y persistencia (\texttt{MQTT / SQL})};
+
+\draw[flowDash] (15.4, 0.46) -- (16.4, 0.46);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (16.55, 0.46)
+    {Reloj SNTP / Eventos derivados (\texttt{.../event})};
+
+\draw[flowAlert] (24.5, 0.46) -- (25.5, 0.46);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (25.65, 0.46)
+    {Canal de alertas Telegram (\texttt{@IoT\_26\_grupo\_03\_bot})};
+
+\end{tikzpicture}
+\end{document}

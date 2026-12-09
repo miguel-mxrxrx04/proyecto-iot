@@ -1,6 +1,6 @@
 /*
- * Total.js FLOW - Registro dinamico de operador mediante /start (@IoT_26_grupo_03_bot)
- * Almacena el identificador de sesion en global.telegramChatIdGrupo03 sin valores fijos en codigo.
+ * Total.js FLOW - Registro dinamico de operador con /start (@IoT_26_grupo_03_bot)
+ * Almacena chat_id en global.telegramChatIdGrupo03 sin credenciales fijas en codigo.
  */
 
 const text = String(
@@ -19,6 +19,6 @@ if (text.startsWith('/start') && chatId) {
     global.telegramChatIdGrupo03 = chatId;
     send(1, {
         chatid: chatId,
-        text: '[GRUPO 03] Bot de vigilancia ambiental forestal vinculado. Alertas activas en este chat.'
+        text: '[GRUPO 03] Bot de vigilancia ambiental vinculado. Alertas activas.'
     });
 }

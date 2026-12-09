@@ -1,17 +1,10 @@
-# Catálogo de Figuras para la Memoria del Proyecto IoT (Grupo 03)
+# Figuras Técnicas Vectoriales y Rasterizadas (300 DPI) — Grupo 03
 
-> **Aviso importante tras la minería del chat:** La exportación de WhatsApp (`IoT/chat.txt` y `IoT/chat.md`) se realizó **sin archivos multimedia** (todos los adjuntos aparecen como `<imagen omitida>`, `<video omitido>` o `<documento omitido>`). Por ello, no existían archivos `.jpg`/`.png` locales que copiar automáticamente.
+Directorio de esquemas técnicos modulares diseñados en `LaTeX / TikZ / PGFPlots` para el sistema de vigilancia ambiental forestal (`grupo_03`). Cada figura dispone de su código fuente `.tex`, versión vectorial `.pdf` (integrada en el dosier y en el póster) y exportación `.png` a 300 DPI:
 
-Para compilar la memoria técnica en LaTeX con evidencias completas de los **Retos 1 a 5**, exporta las imágenes del chat de WhatsApp (o toma capturas limpias) y guárdalas en esta misma carpeta (`ENTREGA_PROYECTO_IOT/figuras/`) respetando exactamente los siguientes nombres de archivo:
-
-| Nombre de archivo esperado | Reto / Requisito | Contenido recomendado | Fecha de referencia en el chat |
-| :--- | :--- | :--- | :--- |
-| `boceto_conceptual_nodo.png` | Reto 1 (Entregable 1) | Boceto inicial de disposición física del nodo forestal (sensores, LCD y carcasa). | `15/10/2026` |
-| `montaje_protoboard.jpg` | Reto 1 (`R1`, `R2`) | Foto nítida del montaje real: `ESP32-S3-DevKitC-1` + `Grove BME680` + `Grove Sunlight v2.0` + `Grove LCD RGB 16x2` sobre bus I2C (`GPIO8/9`). | `01/10/2026` – `15/10/2026` |
-| `lcd_estados_colores.jpg` | Reto 1 (`R2`) | Collage o foto de la pantalla LCD RGB mostrando estado **Normal (Verde)**, **Aviso (Amarillo)** y **Extremo (Rojo)**. | `15/10/2026` |
-| `consola_serie_telemetria.png` | Reto 1 y 2 (`R3`, `R5`) | Captura del Monitor Serie (`115200 baudios`) mostrando conexión Wi-Fi, sincronización NTP (`hora.roa.es`) y JSON publicado. | `29/10/2026` |
-| `broker_mqtt_mensajes.png` | Reto 2 (`R4`, `R5`) | Captura del cliente MQTT Web (`wss://mqtt.iot.etsisi.upm.es:443`) suscrito a `iot/grupo_03/pfa/telemetry`. | `29/10/2026` – `05/11/2026` |
-| `flujo_totaljs_flow.png` | Reto 2 y 4 (`R6`, `R8`) | Captura completa del lienzo de **Total.js FLOW** (`[IoT] GM 03`) mostrando `MQTT Subscriber`, nodo `Code`, `SQL query`, `MQTT Publisher` y `Telegram Send/Receive`. | `26/11/2026` – `03/12/2026` |
-| `tabla_timescaledb_dbgate.png` | Reto 2 (`R6`) | Captura de **DbGate** mostrando el esquema de `public.telemetries` y registros reales insertados (`Open data`). | `26/11/2026` |
-| `dashboard_grafana.png` | Reto 3 (`R7`) | Captura completa del dashboard **Vigilancia Ambiental Forestal - Grupo 03** en Grafana (`grafana.iot.etsisi.upm.es`) con series históricas, geomap, índice Angström e historial de estados. | `03/12/2026` |
-| `bot_telegram_alertas.png` | Reto 5 (`R9`, `R10`) | Captura del chat con `@IoT_26_grupo_03_bot` mostrando el comando `/start` y la recepción de alertas `PRECAUCION` / `ALERTA` con control anti-spam. | `03/12/2026` – `04/12/2026` |
+| Archivo Fuente | Salidas Generadas | Contenido Técnico |
+| :--- | :--- | :--- |
+| `fig_arquitectura_4capas.tex` | `fig_arquitectura_4capas.{pdf,png}` y `../IoT_Imagen_PFA_G03.png` | Arquitectura completa extremo a extremo dividida en las 4 capas del sistema (`ESP32-S3` I2C $\rightarrow$ `MQTT/SNTP` $\rightarrow$ `Total.js FLOW + TimescaleDB` $\rightarrow$ `Grafana + Telegram`). |
+| `fig_conexionado_hardware.tex` | `fig_conexionado_hardware.{pdf,png}` | Esquema eléctrico del bus I2C compartido (`3.3V`, `GND`, `SDA=GPIO8`, `SCL=GPIO9`, resistencias *pull-up*), direcciones `0x76`, `0x53`, `0x3E/0x62` y estados cromáticos del LCD RGB 16x2. |
+| `fig_maquina_estados_histeresis.tex` | `fig_maquina_estados_histeresis.{pdf,png}` | Autómata finito `NORMAL` / `PRECAUCION` / `ALERTA` con umbrales de subida, bandas muertas de retorno ($\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$) y árbol de decisión anti-saturación (`COOLDOWN_MS = 60000`). |
+| `fig_comparativa_energetica.tex` | `fig_comparativa_energetica.{pdf,png}` | Comparativa cuantitativa en `pgfplots` de consumo medio (escala logarítmica) y autonomía con batería Li-Ion de `2500 mAh` entre modo continuo de laboratorio (`< 24 h`) y *Deep-Sleep* de campo (`58.5 días` a `10 min`). |

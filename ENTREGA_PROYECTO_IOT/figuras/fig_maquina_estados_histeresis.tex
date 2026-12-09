@@ -1,0 +1,191 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+% Paleta sobria de ingenieria
+\definecolor{navSlate}{HTML}{1B365D}
+\definecolor{forestGrn}{HTML}{2E6F40}
+\definecolor{warnAmber}{HTML}{D97706}
+\definecolor{critRed}{HTML}{B91C1C}
+\definecolor{gndDark}{HTML}{1E293B}
+\definecolor{panelBg}{HTML}{F8FAFC}
+\definecolor{cardBorder}{HTML}{CBD5E1}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\sffamily,
+    >=Latex,
+    stnode/.style={
+        draw=#1,
+        fill=#1!12,
+        line width=1.4pt,
+        rounded corners=6pt,
+        minimum width=5.4cm,
+        minimum height=2.0cm,
+        align=center,
+        text=gndDark
+    },
+    procbox/.style={
+        draw=#1,
+        fill=white,
+        line width=0.95pt,
+        rounded corners=4pt,
+        inner sep=5pt,
+        font=\scriptsize,
+        text=gndDark,
+        align=center
+    },
+    decbox/.style={
+        diamond,
+        aspect=2.15,
+        draw=navSlate,
+        fill=navSlate!7,
+        line width=0.95pt,
+        inner sep=2pt,
+        font=\scriptsize\bfseries,
+        text=gndDark,
+        align=center
+    },
+    rulelbl/.style={
+        fill=white,
+        draw=cardBorder,
+        rounded corners=3pt,
+        inner sep=3.5pt,
+        font=\scriptsize,
+        text=gndDark,
+        align=center
+    }
+]
+
+% ==================== CABECERA ====================
+\fill[navSlate, rounded corners=5pt] (0, 12.95) rectangle (26.8, 14.05);
+\node[anchor=west, text=white, font=\bfseries\normalsize] at (0.5, 13.62)
+    {M\'AQUINA DE ESTADOS CON HIST\'ERESIS ASIM\'ETRICA Y CONTROL ANTI-SATURACI\'ON EN TOTAL.JS FLOW};
+\node[anchor=west, text=white!85, font=\scriptsize] at (0.5, 13.22)
+    {Alineaci\'on exacta Edge/Backend, banda muerta descendente ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$) y enfriamiento de avisos (\texttt{COOLDOWN\_MS = 60000})};
+\node[anchor=east, text=white, font=\bfseries\footnotesize] at (26.3, 13.50)
+    {REQUISITOS \texttt{R8}--\texttt{R10}};
+
+% ==================== BLOQUE SUPERIOR: AUTOMATA DE ESTADOS ====================
+\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
+    (0.0, 6.20) rectangle (26.8, 12.60);
+\node[anchor=west, font=\bfseries\footnotesize, text=navSlate] at (0.45, 12.22)
+    {A. AUT\'OMATA FINITO DE CLASIFICACI\'ON AMBIENTAL (ID\'ENTICO EN \texttt{ESP32-S3} Y \texttt{TOTAL.JS FLOW})};
+
+\node[stnode=forestGrn] (N) at (3.9, 9.20) {
+    {\bfseries\normalsize\color{forestGrn} NORMAL}\\[3pt]
+    {\scriptsize LCD Verde $\cdot$ \texttt{RGB(0,255,0)}}\\
+    {\scriptsize Condiciones estables}
+};
+
+\node[stnode=warnAmber] (P) at (13.4, 9.20) {
+    {\bfseries\normalsize\color{warnAmber!90!black} PRECAUCION}\\[3pt]
+    {\scriptsize LCD \'Ambar $\cdot$ \texttt{RGB(255,180,0)}}\\
+    {\scriptsize Vigilancia preventiva}
+};
+
+\node[stnode=critRed] (A) at (22.9, 9.20) {
+    {\bfseries\normalsize\color{critRed} ALERTA}\\[3pt]
+    {\scriptsize LCD Rojo $\cdot$ \texttt{RGB(255,0,0)}}\\
+    {\scriptsize Peligro cr\'itico / incendio}
+};
+
+% Transiciones ascendentes (arriba con margen amplio)
+\draw[->, line width=1.35pt, warnAmber!90!black]
+    ([yshift=0.58cm]N.east) to[out=24, in=156]
+    node[rulelbl, above=6pt] {
+        \textbf{Entrada a \texttt{PRECAUCION}:}\\
+        $(T \ge 28\,^\circ\text{C} \land H \le 40\,\%) \;\lor\; T \notin [10,30]\,^\circ\text{C}$\\
+        $H \notin [25,70]\,\% \;\lor\; P \notin [700,1200]\text{ hPa} \;\lor\; \text{vis}>1000 \;\lor\; \text{ir}>900$
+    } ([yshift=0.58cm]P.west);
+
+\draw[->, line width=1.35pt, critRed]
+    ([yshift=0.58cm]P.east) to[out=24, in=156]
+    node[rulelbl, above=6pt] {
+        \textbf{Entrada a \texttt{ALERTA} (tambi\'en directa desde \texttt{NORMAL}):}\\
+        $(T \ge 32\,^\circ\text{C} \land H \le 30\,\%) \;\lor\; T \notin [5,38]\,^\circ\text{C}$\\
+        $H \notin [15,85]\,\% \;\lor\; P \notin [500,1500]\text{ hPa} \;\lor\; \text{vis}>2000 \;\lor\; \text{ir}>12500$
+    } ([yshift=0.58cm]A.west);
+
+% Transiciones descendentes con banda muerta (abajo con margen amplio)
+\draw[->, line width=1.35pt, warnAmber!90!black]
+    ([yshift=-0.58cm]A.west) to[out=-156, in=-24]
+    node[rulelbl, below=6pt] {
+        \textbf{Retorno con banda muerta ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$):}\\
+        $(T < 30{,}5\,^\circ\text{C} \lor H > 34\,\%) \;\land\; T \in [6{,}5, 36{,}5]\,^\circ\text{C} \;\land\; H \in [19, 81]\,\%$
+    } ([yshift=-0.58cm]P.east);
+
+\draw[->, line width=1.35pt, forestGrn]
+    ([yshift=-0.58cm]P.west) to[out=-156, in=-24]
+    node[rulelbl, below=6pt] {
+        \textbf{Recuperaci\'on a \texttt{NORMAL} (banda muerta):}\\
+        $(T < 26{,}5\,^\circ\text{C} \lor H > 44\,\%) \;\land\; T \in [11{,}5, 28{,}5]\,^\circ\text{C} \;\land\; H \in [29, 66]\,\%$
+    } ([yshift=-0.58cm]N.east);
+
+% ==================== BLOQUE INFERIOR: FLUJO DE SALIDAS Y COOLDOWN ====================
+\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
+    (0.0, 0.15) rectangle (26.8, 5.85);
+\node[anchor=west, font=\bfseries\footnotesize, text=navSlate] at (0.45, 5.47)
+    {B. ENRUTAMIENTO DE LAS 3 SALIDAS Y POL\'ITICA ANTI-SATURACI\'ON DE TELEGRAM (\texttt{regla\_evaluador\_estados\_flow.js})};
+
+% Nodo inicial (x = 1.95)
+\node[procbox=navSlate, fill=navSlate!10, text width=2.7cm, font=\scriptsize\bfseries] (in) at (1.95, 2.75)
+    {Trama evaluada\\Estado $S_k$ y \texttt{reason}};
+
+% Rama superior izquierda: Output 1 SQL (x = 5.55 -> borde derecho ~7.7, totalmente a la izq de x = 9.0)
+\node[procbox=forestGrn, text width=3.95cm] (out1) at (5.55, 4.55)
+    {\textbf{\color{forestGrn}\texttt{Output 1} $\to$ \texttt{SQL query}}\\Inserci\'on continua (11 cols)\\en \texttt{public.telemetries}};
+\draw[->, line width=1.15pt, forestGrn] (in.north) |- (out1.west)
+    node[pos=0.32, left, font=\scriptsize\bfseries, text=forestGrn] {100\,\%};
+
+% Rombo 1: Cambio de estado en x = 9.05 (pasillo vertical libre en x = 9.05!)
+\node[decbox] (dChg) at (9.05, 2.75) {$S_k \neq S_{k-1}$};
+\draw[->, line width=1.15pt, navSlate] (in.east) -- (dChg.west);
+
+% Output 2 en x = 13.75 (borde izq ~11.4, camino libre desde x = 9.05!)
+\node[procbox=navSlate, text width=4.3cm] (out2) at (13.75, 4.55)
+    {\textbf{\color{navSlate}\texttt{Output 2} $\to$ \texttt{MQTT Publisher}}\\Evento de transici\'on en\\\texttt{iot/grupo\_03/pfa/event}};
+\draw[->, line width=1.15pt, navSlate] (dChg.north) |- (out2.west)
+    node[pos=0.35, right, font=\scriptsize\bfseries, text=navSlate] {S\'i};
+
+% Rombo 2: Nivel distinto de NORMAL en x = 14.15
+\node[decbox] (dLvl) at (14.15, 2.75) {$S_k \neq \text{\texttt{NORMAL}}$};
+\draw[->, line width=1.15pt, navSlate] (dChg.east) -- (dLvl.west)
+    node[midway, above, font=\scriptsize] {Evaluar};
+
+% Rombo 3: Cambio o Cooldown en x = 19.35
+\node[decbox] (dCool) at (19.35, 2.75) {Cambio $\;\lor$\\$\Delta t \ge 60\text{ s}$};
+\draw[->, line width=1.15pt, warnAmber!90!black] (dLvl.east) -- (dCool.west)
+    node[midway, above, font=\scriptsize\bfseries, text=forestGrn] {S\'i};
+
+% Rombo 4: chatId activo en x = 19.35, y = 0.98
+\node[decbox] (dChat) at (19.35, 0.98) {\texttt{chatId}\\activo};
+\draw[->, line width=1.15pt, warnAmber!90!black] (dCool.south) -- (dChat.north)
+    node[midway, right, font=\scriptsize\bfseries, text=forestGrn] {S\'i};
+
+% Output 3 Telegram en x = 24.20
+\node[procbox=critRed, fill=critRed!6, text width=4.15cm] (out3) at (24.20, 2.75)
+    {\textbf{\color{critRed}\texttt{Output 3} $\to$ \texttt{Telegram: Send}}\\Aviso a \texttt{@IoT\_26\_grupo\_03\_bot}\\\texttt{ultimoAvisoMs = ahora}};
+\draw[->, line width=1.25pt, critRed] (dChat.east) -| (out3.south)
+    node[pos=0.25, below, font=\scriptsize\bfseries, text=forestGrn] {S\'i (\texttt{/start})};
+
+% Nodo de supresion de spam en x = 14.15, y = 0.98
+\node[procbox=navSlate!70, fill=white, text width=4.05cm] (mute) at (14.15, 0.98)
+    {\textbf{Env\'io suprimido (0 spam)}\\Se actualiza $S_{k-1} \leftarrow S_k$\\sin saturar al operador};
+
+\draw[->, line width=0.95pt, dashed, gndDark!75] (dLvl.south) -- (mute.north)
+    node[midway, right, font=\scriptsize] {No};
+\draw[->, line width=0.95pt, dashed, gndDark!75] (dCool.south west) -- (mute.north east)
+    node[midway, above, font=\scriptsize] {No};
+\draw[->, line width=0.95pt, dashed, gndDark!75] (dChat.west) -- (mute.east)
+    node[midway, above, font=\scriptsize] {No};
+
+\end{tikzpicture}
+\end{document}

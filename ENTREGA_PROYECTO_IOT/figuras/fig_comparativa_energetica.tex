@@ -1,0 +1,111 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Paleta sobria de ingenieria
+\definecolor{navSlate}{HTML}{1B365D}
+\definecolor{forestGrn}{HTML}{2E6F40}
+\definecolor{warnAmber}{HTML}{D97706}
+\definecolor{critRed}{HTML}{B91C1C}
+\definecolor{gndDark}{HTML}{1E293B}
+\definecolor{panelBg}{HTML}{F8FAFC}
+\definecolor{cardBorder}{HTML}{CBD5E1}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+
+% Cabecera
+\fill[navSlate, rounded corners=5pt] (0, 8.15) rectangle (23.8, 9.20);
+\node[anchor=west, text=white, font=\bfseries\normalsize] at (0.45, 8.80)
+    {ESTUDIO COMPARATIVO DE CONSUMO MEDIO Y AUTONOM\'IA ENERG\'ETICA (CELDA LI-ION 2500 mAh, 3,7 V)};
+\node[anchor=west, text=white!85, font=\scriptsize] at (0.45, 8.40)
+    {Contraste entre operaci\'on continua de laboratorio (110--145 mA, picos RF 355 mA) y r\'egimen ciclado Deep-Sleep (7 $\mu$A en reposo, 3 s activos)};
+\node[anchor=east, text=white, font=\bfseries\footnotesize] at (23.35, 8.68)
+    {TEMA \texttt{T5} $\cdot$ GRUPO 03};
+
+% Marco contenedor
+\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
+    (0, 0) rectangle (23.8, 7.85);
+
+% ==================== PANEL IZQUIERDO: CORRIENTE MEDIA (LOG) ====================
+\begin{scope}[shift={(1.45, 1.35)}]
+\begin{axis}[
+    ybar,
+    ymode=log,
+    log origin=infty,
+    bar width=0.68cm,
+    width=10.2cm,
+    height=6.6cm,
+    ymin=0.1, ymax=900,
+    ylabel={\footnotesize\textbf{Corriente equivalente $I$ (mA, escala log)}},
+    symbolic x coords={Pico TX, Cont+LCD, Cont s/LCD, DS 1m, DS 10m, DS 30m},
+    xtick=data,
+    x tick label style={font=\scriptsize\bfseries, rotate=18, anchor=east},
+    y tick label style={font=\scriptsize},
+    ymajorgrids=true,
+    grid style={line width=0.35pt, draw=gndDark!20},
+    nodes near coords,
+    point meta=explicit symbolic,
+    every node near coord/.append style={font=\scriptsize\bfseries, text=gndDark},
+    title={\footnotesize\bfseries (a) Demanda de corriente por r\'egimen operativo}
+]
+    \addplot[fill=navSlate!78, draw=navSlate, line width=0.9pt] coordinates {
+        (Pico TX,    355.0) [355]
+        (Cont+LCD,   145.0) [145]
+        (Cont s/LCD, 110.0) [110]
+        (DS 1m,      17.76) [17,8]
+        (DS 10m,     1.782) [1,78]
+        (DS 30m,     0.599) [0,60]
+    };
+\end{axis}
+\end{scope}
+
+% ==================== PANEL DERECHO: AUTONOMIA EN DIAS ====================
+\begin{scope}[shift={(13.25, 1.35)}]
+\begin{axis}[
+    ybar,
+    bar width=0.68cm,
+    width=10.0cm,
+    height=6.6cm,
+    ymin=0, ymax=200,
+    ylabel={\footnotesize\textbf{Autonom\'ia estimada (d\'ias)}},
+    symbolic x coords={Cont+LCD, Cont s/LCD, DS 1m, DS 5m, DS 10m, DS 30m},
+    xtick=data,
+    x tick label style={font=\scriptsize\bfseries, rotate=18, anchor=east},
+    y tick label style={font=\scriptsize},
+    ymajorgrids=true,
+    grid style={line width=0.35pt, draw=gndDark!20},
+    nodes near coords,
+    point meta=explicit symbolic,
+    every node near coord/.append style={font=\scriptsize\bfseries, text=gndDark},
+    title={\footnotesize\bfseries (b) Autonom\'ia con bater\'ia Li-Ion de 2500 mAh}
+]
+    \addplot[fill=forestGrn!78, draw=forestGrn!90!black, line width=0.9pt] coordinates {
+        (Cont+LCD,   0.72)  [0,7 d]
+        (Cont s/LCD, 0.95)  [0,9 d]
+        (DS 1m,      5.87)  [5,9 d]
+        (DS 5m,      29.28) [29,3 d]
+        (DS 10m,     58.46) [58,5 d]
+        (DS 30m,     173.99)[174 d]
+    };
+
+    \node[anchor=north west, fill=white, draw=forestGrn, line width=0.8pt,
+          rounded corners=3pt, inner sep=4pt, font=\scriptsize, align=left]
+        at (axis cs:Cont+LCD, 188) {
+            \textbf{Ciclo nominal ($T=600\text{ s}$):}\\
+            $I_{\text{media}} = \dfrac{355\cdot 3 + 0{,}007\cdot 597}{600} = 1{,}782\text{ mA}$\\[3pt]
+            $t_{\text{aut}} = \dfrac{2500\text{ mAh}}{1{,}782\text{ mA}} \approx \mathbf{58{,}5\text{ d\'ias}}$ ($1403\text{ h}$)
+        };
+\end{axis}
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

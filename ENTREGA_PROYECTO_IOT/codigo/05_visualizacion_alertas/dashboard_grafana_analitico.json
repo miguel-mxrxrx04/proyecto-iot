@@ -62,7 +62,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "red",
                 "value": null
               },
               {
@@ -1083,7 +1083,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT timestamp, state\nFROM telemetries\nWHERE $__timeFilter(timestamp) AND state IS NOT NULL\nORDER BY timestamp DESC\nLIMIT 60;",
+          "rawSql": "SELECT * FROM (\n  SELECT timestamp, state\n  FROM telemetries\n  WHERE $__timeFilter(timestamp) AND state IS NOT NULL\n  ORDER BY timestamp DESC\n  LIMIT 60\n) sub\nORDER BY timestamp ASC;",
           "refId": "A"
         }
       ],
