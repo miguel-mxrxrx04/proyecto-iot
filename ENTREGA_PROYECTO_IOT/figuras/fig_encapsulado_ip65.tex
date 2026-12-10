@@ -8,9 +8,9 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc,patterns}
 
-% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+% Paleta corporativa sobria (#1E4D3B, #22303C, #C87D14, #A62626, #F8F9FA)
 \definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{slateMain}{HTML}{22303C}
 \definecolor{amberWarn}{HTML}{C87D14}
 \definecolor{alertRed}{HTML}{A62626}
 \definecolor{neutralBg}{HTML}{F8F9FA}
@@ -27,7 +27,7 @@
         draw=#1,
         fill=white,
         line width=0.95pt,
-        rounded corners=3.5pt,
+        sharp corners,
         inner sep=5.5pt,
         text=slateMain,
         align=left,
@@ -41,7 +41,7 @@
 ]
 
 % ==================== CABECERA ====================
-\fill[slateMain, rounded corners=5pt] (0, 12.10) rectangle (26.4, 13.25);
+\fill[slateMain, sharp corners] (0, 12.10) rectangle (26.4, 13.25);
 \fill[forestGreen] (0, 11.98) rectangle (18.0, 12.10);
 \fill[amberWarn] (18.0, 11.98) rectangle (26.4, 12.10);
 
@@ -53,15 +53,15 @@
     {GRUPO 03 (\texttt{grupo\_03})};
 
 % Marco general
-\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, sharp corners]
     (0, 0) rectangle (26.4, 11.75);
 
 % ==================== 1. TRONCO Y SUJECION NO INVASIVA (x: 0.8 -> 4.3) ====================
-\fill[barkLight, rounded corners=2pt] (1.1, 0.55) rectangle (3.7, 11.20);
+\fill[barkLight, sharp corners] (1.1, 0.55) rectangle (3.7, 11.20);
 \foreach \x in {1.45, 1.90, 2.35, 2.80, 3.25} {
     \draw[barkDark, line width=1.1pt] (\x, 0.55) -- (\x, 11.20);
 }
-\node[fill=barkDark, text=white, font=\scriptsize\bfseries, rounded corners=2pt,
+\node[fill=barkDark, text=white, font=\scriptsize\bfseries, sharp corners,
       inner sep=3pt, align=center] at (2.4, 10.55)
     {Tronco\\forestal};
 
@@ -83,10 +83,10 @@
 
 % ==================== 2. SECCION TRANSVERSAL DE LA CAJA IP65 (x: 4.35 -> 12.6) ====================
 % Pared exterior ASA/ABS IP65 (camara superior estanca y: 4.15 -> 10.25)
-\filldraw[fill=slateMain!18, draw=slateMain, line width=1.5pt, rounded corners=5pt]
+\filldraw[fill=slateMain!18, draw=slateMain, line width=1.5pt, sharp corners]
     (4.35, 4.10) rectangle (12.55, 10.35);
 % Cavidad interior estanca
-\filldraw[fill=white, draw=slateMain!65, line width=0.9pt, rounded corners=3pt]
+\filldraw[fill=white, draw=slateMain!65, line width=0.9pt, sharp corners]
     (4.75, 4.45) rectangle (12.15, 9.95);
 
 % Tejadillo inclinado vierteaguas + Ventana superior policarbonato UV
@@ -108,7 +108,7 @@
     {Radiaci\'on solar (\texttt{Vis lx} + \texttt{IR})};
 
 % Modulo Grove Sunlight Si115X (0x53) bajo la ventana UV
-\filldraw[fill=forestGreen!14, draw=forestGreen, line width=1.0pt, rounded corners=2pt]
+\filldraw[fill=forestGreen!14, draw=forestGreen, line width=1.0pt, sharp corners]
     (7.05, 9.15) rectangle (9.85, 9.82);
 \node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (8.45, 9.48)
     {\texttt{Si115X} (\texttt{0x53})};
@@ -120,7 +120,7 @@
 \fill[alertRed] (12.35, 4.65) circle (2.2pt);
 
 % Placa ESP32-S3-DevKitC-1 en camara superior izquierda
-\filldraw[fill=slateMain!10, draw=slateMain, line width=1.05pt, rounded corners=2.5pt]
+\filldraw[fill=slateMain!10, draw=slateMain, line width=1.05pt, sharp corners]
     (5.10, 6.20) rectangle (8.35, 8.55);
 \node[font=\scriptsize\bfseries, text=slateMain, align=center] at (6.72, 7.38)
     {\texttt{ESP32-S3-DevKitC-1}\\{\tiny Antena PCB Wi-Fi 2,4 GHz}\\{\tiny Bus I2C (\texttt{GPIO 8 / 9})}\\{\tiny \textit{Deep-Sleep}: $7\,\mu\text{A}$}};
@@ -128,7 +128,7 @@
 % Mirilla frontal estanca + LCD RGB 16x2 + Pulsador IP67 en pared derecha
 \filldraw[fill=forestGreen!18, draw=forestGreen, line width=1.1pt]
     (12.15, 6.90) rectangle (12.55, 8.45);
-\filldraw[fill=forestGreen!10, draw=forestGreen, line width=0.95pt, rounded corners=2pt]
+\filldraw[fill=forestGreen!10, draw=forestGreen, line width=0.95pt, sharp corners]
     (9.55, 7.00) rectangle (12.02, 8.35);
 \node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (10.78, 7.68)
     {\texttt{LCD RGB 16$\times$2}\\{\tiny (\texttt{0x3E/0x62}) bajo demanda}};
@@ -138,7 +138,7 @@
     (12.55, 6.20) rectangle (12.82, 6.62);
 
 % Celda Li-Ion 18650 (2500 mAh, 3.7 V) + BMS (dejando canal derecho libre para bus I2C)
-\filldraw[fill=amberWarn!15, draw=amberWarn!90!black, line width=1.05pt, rounded corners=3pt]
+\filldraw[fill=amberWarn!15, draw=amberWarn!90!black, line width=1.05pt, sharp corners]
     (5.05, 4.72) rectangle (11.35, 5.82);
 \node[font=\scriptsize\bfseries, text=slateMain, align=center] at (8.20, 5.27)
     {Celda \texttt{Li-Ion 18650} ($3{,}7\text{ V}$, $2500\text{ mAh}$)\\{\tiny M\'odulo protector y gestor de carga BMS}};
@@ -152,7 +152,7 @@
 \draw[line width=1.1pt, forestGreen] (8.35, 6.60) -- (11.72, 6.60) -- (11.72, 2.65) -- (10.65, 2.65);
 
 % ==================== 3. CHIMENEA INFERIOR DE VENTILACION PASIVA (y: 1.05 -> 4.10) ====================
-\filldraw[fill=forestGreen!8, draw=forestGreen, line width=1.25pt, rounded corners=3pt]
+\filldraw[fill=forestGreen!8, draw=forestGreen, line width=1.25pt, sharp corners]
     (5.35, 1.15) rectangle (11.55, 4.10);
 
 % Lamas deflectoras a 45 grados (abrigo meteorologico pasivo) en ambos laterales
@@ -166,7 +166,7 @@
 \draw[densely dashed, line width=1.0pt, alertRed] (11.10, 1.35) -- (11.10, 3.85);
 
 % Sensor Grove BME680 (0x76) suspendido en flujo laminar
-\filldraw[fill=white, draw=forestGreen, line width=1.15pt, rounded corners=2.5pt]
+\filldraw[fill=white, draw=forestGreen, line width=1.15pt, sharp corners]
     (6.25, 2.02) rectangle (10.65, 3.28);
 \node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (8.45, 2.65)
     {\texttt{Grove BME680} (\texttt{0x76})\\{\tiny $T$ ($^\circ$C), $H$ (\%), $P$ (hPa) aislados}};

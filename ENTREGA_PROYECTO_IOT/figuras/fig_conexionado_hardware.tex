@@ -8,9 +8,9 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+% Paleta corporativa sobria (#1E4D3B, #22303C, #C87D14, #A62626, #F8F9FA)
 \definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{slateMain}{HTML}{22303C}
 \definecolor{amberWarn}{HTML}{C87D14}
 \definecolor{alertRed}{HTML}{A62626}
 \definecolor{neutralBg}{HTML}{F8F9FA}
@@ -25,7 +25,7 @@
         fill=#1!14,
         draw=#1,
         line width=0.8pt,
-        rounded corners=2pt,
+        sharp corners,
         minimum width=1.95cm,
         minimum height=0.52cm,
         font=\scriptsize\bfseries,
@@ -35,14 +35,14 @@
         fill=white,
         draw=#1,
         line width=1.1pt,
-        rounded corners=5pt,
+        sharp corners,
         inner sep=0pt
     },
     lcdscreen/.style={
         draw=#1,
         fill=#1!14,
         line width=1.1pt,
-        rounded corners=3pt,
+        sharp corners,
         minimum width=5.2cm,
         minimum height=1.35cm,
         font=\ttfamily\scriptsize\bfseries,
@@ -52,7 +52,7 @@
 ]
 
 % ==================== CABECERA ====================
-\fill[slateMain, rounded corners=5pt] (0, 12.15) rectangle (26.0, 13.25);
+\fill[slateMain, sharp corners] (0, 12.15) rectangle (26.0, 13.25);
 \fill[forestGreen] (0, 12.03) rectangle (17.5, 12.15);
 \fill[amberWarn] (17.5, 12.03) rectangle (26.0, 12.15);
 
@@ -65,7 +65,7 @@
 
 % ==================== BLOQUE MCU ESP32-S3 ====================
 \filldraw[devcard=slateMain] (0.2, 4.5) rectangle (6.2, 11.7);
-\fill[slateMain, rounded corners=4pt] (0.35, 10.85) rectangle (6.05, 11.55);
+\fill[slateMain, sharp corners] (0.35, 10.85) rectangle (6.05, 11.55);
 \node[text=white, font=\bfseries\small] at (3.2, 11.20) {\texttt{ESP32-S3-DevKitC-1}};
 
 \node[anchor=north, text=slateMain, font=\scriptsize, align=center] at (3.2, 10.65)
@@ -101,7 +101,7 @@
 \draw[line width=0.9pt, slateMain] (8.05, 8.15) -- (8.05, 6.80);
 \fill[slateMain] (8.05, 6.80) circle (2.1pt);
 
-\node[fill=neutralBg, draw=borderGray, rounded corners=2pt, inner sep=2.5pt,
+\node[fill=neutralBg, draw=borderGray, sharp corners, inner sep=2.5pt,
       font=\scriptsize, text=slateMain, align=center] at (7.60, 10.15)
     {Pull-ups I2C\\$R_p = 4{,}7\text{ k}\Omega$};
 \draw[->, thin, draw=slateMain!60] (7.60, 9.72) -- (7.60, 9.30);
@@ -113,7 +113,7 @@
     \draw[line width=1.05pt, \col] ({11.4+\dx}, \yb) -- ({11.4+\dx}, 5.95);
 }
 \filldraw[devcard=forestGreen] (8.9, 3.35) rectangle (13.9, 5.95);
-\fill[forestGreen, rounded corners=3pt] (9.05, 5.30) rectangle (13.75, 5.82);
+\fill[forestGreen, sharp corners] (9.05, 5.30) rectangle (13.75, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (11.4, 5.56) {Grove BME680 (\texttt{0x76})};
 \node[text=slateMain, font=\scriptsize, text width=4.5cm, align=left] at (11.4, 4.30)
     {\textbf{Biblioteca:} \texttt{seeed\_bme680.h}\\
@@ -127,7 +127,7 @@
     \draw[line width=1.05pt, \col] ({17.1+\dx}, \yb) -- ({17.1+\dx}, 5.95);
 }
 \filldraw[devcard=amberWarn] (14.6, 3.35) rectangle (19.6, 5.95);
-\fill[amberWarn, rounded corners=3pt] (14.75, 5.30) rectangle (19.45, 5.82);
+\fill[amberWarn, sharp corners] (14.75, 5.30) rectangle (19.45, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (17.1, 5.56) {Sunlight Si115X (\texttt{0x53})};
 \node[text=slateMain, font=\scriptsize, text width=4.5cm, align=left] at (17.1, 4.30)
     {\textbf{Biblioteca:} \texttt{Si115X.h}\\
@@ -141,7 +141,7 @@
     \draw[line width=1.05pt, \col] ({22.8+\dx}, \yb) -- ({22.8+\dx}, 5.95);
 }
 \filldraw[devcard=slateMain] (20.3, 3.35) rectangle (25.6, 5.95);
-\fill[slateMain, rounded corners=3pt] (20.45, 5.30) rectangle (25.45, 5.82);
+\fill[slateMain, sharp corners] (20.45, 5.30) rectangle (25.45, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (22.95, 5.56) {LCD RGB 16$\times$2 (\texttt{0x3E/0x62})};
 \node[text=slateMain, font=\scriptsize, text width=4.8cm, align=left] at (22.95, 4.30)
     {\textbf{Biblioteca:} \texttt{rgb\_lcd.h}\\
@@ -149,12 +149,12 @@
      $\bullet$ Retroiluminaci\'on RGB: \texttt{0x62}\\
      $\bullet$ Salida formateada a 16 columnas};
 
-\node[fill=neutralBg, draw=borderGray, rounded corners=3pt, inner sep=4pt,
+\node[fill=neutralBg, draw=borderGray, sharp corners, inner sep=4pt,
       font=\scriptsize, text=slateMain, text width=15.8cm, align=left] at (17.2, 10.85)
     {\textbf{Econom\'ia de interconexi\'on en bus I2C:} Los tres m\'odulos Grove comparten dos \'unicas l\'ineas digitales (\texttt{GPIO 8} y \texttt{GPIO 9}) con transacci\'on completa inferior a $8\text{ ms}$ a $100\text{ kHz}$, frente a las 6 l\'ineas que requerir\'ia SPI o los tres puertos serie independientes de UART.};
 
 % ==================== FRANJA INFERIOR: PANTALLAS LCD ====================
-\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, sharp corners]
     (0.2, 0.15) rectangle (25.6, 2.85);
 \node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.55, 2.48)
     {ESTADOS VISUALES EN PANTALLA GROVE LCD RGB 16$\times$2 (LECTURA LOCAL DIRECTA)};

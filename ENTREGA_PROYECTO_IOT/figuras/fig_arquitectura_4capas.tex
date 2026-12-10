@@ -8,9 +8,9 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+% Paleta corporativa sobria (#1E4D3B, #22303C, #C87D14, #A62626, #F8F9FA)
 \definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{slateMain}{HTML}{22303C}
 \definecolor{amberWarn}{HTML}{C87D14}
 \definecolor{alertRed}{HTML}{A62626}
 \definecolor{neutralBg}{HTML}{F8F9FA}
@@ -25,12 +25,12 @@
     >=Latex,
     layerbox/.style={
         fill=neutralBg,
-        rounded corners=5pt,
+        sharp corners,
         line width=1.15pt,
         inner sep=0pt
     },
     layerhdr/.style={
-        rounded corners=3.5pt,
+        sharp corners,
         minimum height=0.82cm,
         text=white,
         font=\bfseries\small,
@@ -39,7 +39,7 @@
     card/.style={
         draw=#1,
         fill=cardBg,
-        rounded corners=4pt,
+        sharp corners,
         line width=0.95pt,
         text=slateMain,
         inner sep=6pt,
@@ -48,7 +48,7 @@
     subpill/.style={
         draw=#1,
         fill=neutralBg,
-        rounded corners=3pt,
+        sharp corners,
         line width=0.75pt,
         inner sep=4.2pt,
         text=slateMain,
@@ -62,7 +62,7 @@
     lbl/.style={
         fill=white,
         draw=borderGray,
-        rounded corners=2.5pt,
+        sharp corners,
         inner sep=2.5pt,
         font=\scriptsize\bfseries,
         text=slateMain,
@@ -71,7 +71,7 @@
 ]
 
 % ==================== CABECERA ====================
-\fill[slateMain, rounded corners=5pt] (0, 13.65) rectangle (32.6, 15.00);
+\fill[slateMain, sharp corners] (0, 13.65) rectangle (32.6, 15.00);
 \fill[forestGreen] (0, 13.52) rectangle (22.0, 13.65);
 \fill[amberWarn] (22.0, 13.52) rectangle (32.6, 13.65);
 
@@ -80,7 +80,7 @@
 \node[anchor=west, text=white!88, font=\footnotesize] at (0.5, 13.98)
     {Flujo operativo verificado: ESP32-S3 (I2C, 2 s) -> Broker MQTT -> Total.js FLOW (Code) -> TimescaleDB, Grafana y Telegram};
 
-\fill[forestGreen, rounded corners=3.5pt, draw=white!35, line width=0.6pt] (26.7, 13.85) rectangle (32.2, 14.80);
+\fill[forestGreen, sharp corners, draw=white!35, line width=0.6pt] (26.7, 13.85) rectangle (32.2, 14.80);
 \node[text=white, font=\bfseries\footnotesize, align=center] at (29.45, 14.48)
     {ETSISI - UPM | IoT 2026/27};
 \node[text=white!92, font=\scriptsize\bfseries, align=center] at (29.45, 14.10)
@@ -235,7 +235,7 @@
 \node[lbl] at (25.00, 2.75) {Consultas SQL};
 
 % ==================== LEYENDA INFERIOR ====================
-\filldraw[fill=white, draw=borderGray, rounded corners=4pt, line width=0.8pt]
+\filldraw[fill=white, draw=borderGray, sharp corners, line width=0.8pt]
     (0.0, 0.10) rectangle (32.6, 0.80);
 
 \draw[flowI2C] (0.6, 0.45) -- (1.6, 0.45);

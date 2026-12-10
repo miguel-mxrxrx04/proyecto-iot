@@ -1,4 +1,5 @@
-// Librerias
+// Librerías
+
 #include <Arduino.h>
 #include <Wire.h>
 #include <WiFi.h>
@@ -9,7 +10,7 @@
 #include <seeed_bme680.h>
 #include <Si115X.h>
 
-// Configuracion de Red (sustituir placeholders antes de compilar)
+// Configuración de Red (sustituir placeholders antes de compilar)
 const char* WIFI_SSID     = "WIFI_SSID";
 const char* WIFI_PASSWORD = "WIFI_PASSWORD";
 
@@ -25,35 +26,35 @@ const float LONGITUDE = -3.703790;
 const String TOPIC_TELEMETRY = "iot/" + GROUP_NAME + "/pfa/telemetry";
 const String TOPIC_TEST      = "iot/" + GROUP_NAME + "/pfa/test";
 
-// Variables de red
+// Definimos variables de red
 WiFiClient wifiClient;
 PubSubClient mqttClient(wifiClient);
 
-// Variables de los sensores en bus I2C
+// Definimos variables de los sensores
 #define I2C_ADDR uint8_t(0x76)
 rgb_lcd lcd;
 Seeed_BME680 bme680(I2C_ADDR);
 Si115X si1151;
 
-// Temporizador no bloqueante de muestreo
+// Temporizador para que no bloquee al conectarse
 const unsigned long REFRESH_PERIOD = 2000; // Cada 2 segundos
 unsigned long lastRefresh = 0;
 
-// Funciones de conexion Wi-Fi, SNTP y MQTT
+// Funciones para conectarse a Wi-Fi y MQTT
 void initWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
-  Serial.println("Conectandose a la red Wi-Fi");
+  Serial.println("Conectándose a la red Wi-Fi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(1000);
   }
-  Serial.println("Conectado al Wi-Fi");
+  Serial.println("Conectado al Wifi");
   Serial.println("IP address: " + WiFi.localIP().toString());
 }
 
 void iniciarSNTP() {
-  // Zona horaria Espana (CET/CEST)
+  // Zona horaria España
   configTzTime(
     (char*)"CET-1CEST,M3.5.0,M10.5.0/3",
     (char*)"hora.roa.es",
@@ -91,13 +92,13 @@ void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
 
 void reconnectMqtt() {
   while (!mqttClient.connected()) {
-    Serial.println("Conectandose al broker MQTT");
-    // Usamos GROUP_NAME como Client ID
+    Serial.println("Conectándose al broker MQTT");
+    // Usamos el GROUP_NAME como Client ID
     if (mqttClient.connect(GROUP_NAME.c_str())) {
       Serial.println("Conectado al broker de MQTT");
       mqttClient.subscribe(TOPIC_TEST.c_str());
     } else {
-      Serial.print("Fallo conexion MQTT, rc=");
+      Serial.print("Fallo conexión MQTT, rc=");
       Serial.print(mqttClient.state());
       Serial.println(" Reintentando en 2 segundos");
       delay(2000);
@@ -111,23 +112,25 @@ void initMqtt() {
   reconnectMqtt();
 }
 
-// Lectura de sensores, evaluacion local y envio MQTT
+// Parte de Sensores
 void procesarYEnviarTelemetria() {
+  // Lectura
   bme680.read_sensor_data();
   float temp = bme680.sensor_result_value.temperature;
   float hum  = bme680.sensor_result_value.humidity;
-  float pres = bme680.sensor_result_value.pressure / 100.0; // Conversion a hPa
+  float pres = bme680.sensor_result_value.pressure / 100.0; // Conversión a hPa
   float gas  = bme680.sensor_result_value.gas;
   (void)gas;
 
   uint16_t ir  = si1151.ReadIR();
   uint16_t vis = si1151.ReadVisible();
 
+  // Alertas
   int nivelAlerta = 0;
   String tituloAlerta = "";
   String valorAlerta = "";
 
-  // Valores extremos (Alerta Roja)
+  // Valores extremos (Rojo)
   if (temp > 38.0 || temp < 5.0) {
     nivelAlerta = 2; tituloAlerta = "EXTREMO: TEMP"; valorAlerta = String(temp, 1) + " C";
   } else if (hum > 85.0 || hum < 15.0) {
@@ -140,7 +143,7 @@ void procesarYEnviarTelemetria() {
     nivelAlerta = 2; tituloAlerta = "EXTREMO: LUZ IR"; valorAlerta = String(ir);
   }
 
-  // Valores intermedios (Alerta Amarilla)
+  // Valores intermedios (Amarillo)
   if (nivelAlerta == 0) {
     if (temp > 30.0 || temp < 10.0) {
       nivelAlerta = 1; tituloAlerta = "AVISO: TEMPERAT."; valorAlerta = String(temp, 1) + " C";
@@ -155,7 +158,7 @@ void procesarYEnviarTelemetria() {
     }
   }
 
-  // Actualizacion de pantalla LCD RGB 16x2
+  // Mostrar en pantalla
   char bufferL1[17];
   char bufferL2[17];
 
@@ -178,8 +181,9 @@ void procesarYEnviarTelemetria() {
   lcd.setCursor(0, 1);
   lcd.print(bufferL2);
 
-  // Serializacion del contrato JSON de 9 campos y publicacion MQTT
+  // Creación del JSON y publicación MQTT
   JsonDocument json;
+
   json["device_id"]           = GROUP_NAME;
   json["timestamp"]           = getIsoTime();
   json["latitude"]            = LATITUDE;
@@ -194,23 +198,28 @@ void procesarYEnviarTelemetria() {
   serializeJson(json, payload);
 
   Serial.println("");
-  Serial.println("Enviando Telemetria");
+  Serial.println("Enviando Telemetría");
   Serial.println(payload);
 
+  // Publicación MQTT
   mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload.c_str());
 }
 
+// SetUp y Loop
 void setup() {
   Serial.begin(115200);
   Wire.begin(8, 9);
 
+  // LCD
   lcd.begin(16, 2);
   lcd.setRGB(0, 150, 255);
   lcd.clear();
 
+  // Sensores I2C
   bme680.init();
   si1151.Begin();
 
+  // Inicializar Red, Hora y MQTT
   initWiFi();
   iniciarSNTP();
   initMqtt();

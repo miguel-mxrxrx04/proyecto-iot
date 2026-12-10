@@ -10,9 +10,9 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+% Paleta corporativa sobria (#1E4D3B, #22303C, #C87D14, #A62626, #F8F9FA)
 \definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{slateMain}{HTML}{22303C}
 \definecolor{amberWarn}{HTML}{C87D14}
 \definecolor{alertRed}{HTML}{A62626}
 \definecolor{neutralBg}{HTML}{F8F9FA}
@@ -22,7 +22,7 @@
 \begin{tikzpicture}[font=\sffamily]
 
 % Cabecera
-\fill[slateMain, rounded corners=5pt] (0, 8.15) rectangle (23.8, 9.20);
+\fill[slateMain, sharp corners] (0, 8.15) rectangle (23.8, 9.20);
 \fill[forestGreen] (0, 8.03) rectangle (16.2, 8.15);
 \fill[amberWarn] (16.2, 8.03) rectangle (23.8, 8.15);
 
@@ -34,7 +34,7 @@
     {GRUPO 03 (\texttt{grupo\_03})};
 
 % Marco contenedor
-\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, sharp corners]
     (0, 0) rectangle (23.8, 7.82);
 
 % ==================== PANEL IZQUIERDO: CORRIENTE MEDIA (LOG) ====================
@@ -100,7 +100,7 @@
     };
 
     \node[anchor=north west, fill=white, draw=forestGreen, line width=0.8pt,
-          rounded corners=3pt, inner sep=4pt, font=\scriptsize, align=left]
+          sharp corners, inner sep=4pt, font=\scriptsize, align=left]
         at (axis cs:Cont+LCD, 188) {
             \textbf{Despliegue en monte ($T=600\text{ s}$):}\\
             $I_{\text{media}} = \dfrac{355\cdot 3 + 0{,}007\cdot 597}{600} = 1{,}782\text{ mA}$\\[3pt]

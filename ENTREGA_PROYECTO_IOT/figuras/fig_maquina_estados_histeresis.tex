@@ -8,9 +8,9 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
 
-% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+% Paleta corporativa sobria (#1E4D3B, #22303C, #C87D14, #A62626, #F8F9FA)
 \definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{slateMain}{HTML}{22303C}
 \definecolor{amberWarn}{HTML}{C87D14}
 \definecolor{alertRed}{HTML}{A62626}
 \definecolor{neutralBg}{HTML}{F8F9FA}
@@ -25,7 +25,7 @@
         draw=#1,
         fill=#1!12,
         line width=1.4pt,
-        rounded corners=6pt,
+        sharp corners,
         minimum width=5.5cm,
         minimum height=2.0cm,
         align=center,
@@ -35,7 +35,7 @@
         draw=#1,
         fill=white,
         line width=0.95pt,
-        rounded corners=4pt,
+        sharp corners,
         inner sep=5.5pt,
         font=\scriptsize,
         text=slateMain,
@@ -55,7 +55,7 @@
     rulelbl/.style={
         fill=white,
         draw=borderGray,
-        rounded corners=3pt,
+        sharp corners,
         inner sep=3.5pt,
         font=\scriptsize,
         text=slateMain,
@@ -64,7 +64,7 @@
 ]
 
 % ==================== CABECERA ====================
-\fill[slateMain, rounded corners=5pt] (0, 12.95) rectangle (26.8, 14.05);
+\fill[slateMain, sharp corners] (0, 12.95) rectangle (26.8, 14.05);
 \fill[forestGreen] (0, 12.83) rectangle (18.2, 12.95);
 \fill[amberWarn] (18.2, 12.83) rectangle (26.8, 12.95);
 
@@ -76,7 +76,7 @@
     {GRUPO 03 (\texttt{grupo\_03})};
 
 % ==================== BLOQUE SUPERIOR: AUTOMATA DE ESTADOS ====================
-\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, sharp corners]
     (0.0, 6.20) rectangle (26.8, 12.55);
 \node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.45, 12.18)
     {A. CLASIFICACI\'ON DE RIESGO AMBIENTAL Y BANDA MUERTA DE RETORNO (\texttt{HYST\_T = 1,0 C}, \texttt{HYST\_H = 3,0 \%})};
@@ -134,7 +134,7 @@
     } ([yshift=-0.58cm]N.east);
 
 % ==================== BLOQUE INFERIOR: TOPOLOGIA REAL EN TOTAL.JS FLOW ====================
-\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, sharp corners]
     (0.0, 0.15) rectangle (26.8, 5.85);
 \node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.45, 5.47)
     {B. TOPOLOG\'IA DE PROCESAMIENTO Y ANTI-SATURACI\'ON EN TOTAL.JS FLOW (\texttt{[IoT] GM 03})};
