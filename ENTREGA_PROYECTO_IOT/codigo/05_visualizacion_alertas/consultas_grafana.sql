@@ -1,82 +1,113 @@
--- Consultas SQL de los paneles operativo y analitico de Grafana (Grupo 03)
--- Todas aplican filtro temporal $__timeFilter(timestamp) y cota LIMIT 60.
+-- Consultas SQL del cuadro de mando de Grafana v13.2.1 (Grupo 03)
+-- Sincronizadas con los 15 paneles de Grafana.json sobre la tabla telemetries.
 
--- 1. Panel Stat: estado cualitativo actual del nodo
-SELECT COALESCE(state, 'SIN ESTADO') AS "Estado"
-FROM public.telemetries
-WHERE $__timeFilter(timestamp)
+-- 1. Panel 1 (Stat): Estado actual del puesto (grupo_03)
+SELECT COALESCE(state,
+  CASE
+    WHEN temperature > 38 OR temperature < 5
+      OR humidity > 85 OR humidity < 15
+      OR atmospheric_pressure > 1500 OR atmospheric_pressure < 500
+      OR illuminance > 2000 OR ir > 12500 THEN 'ALERTA'
+    WHEN temperature > 30 OR temperature < 10
+      OR humidity > 70 OR humidity < 25
+      OR atmospheric_pressure > 1200 OR atmospheric_pressure < 700
+      OR illuminance > 1000 OR ir > 900 THEN 'PRECAUCION'
+    ELSE 'NORMAL'
+  END
+) AS "Estado"
+FROM telemetries
 ORDER BY timestamp DESC
 LIMIT 1;
 
--- 2. Panel Time Series: evolucion cronologica de temperatura y humedad
+-- 2. Paneles 2 y 3 (Gauge): Temperatura actual y Humedad relativa
+SELECT timestamp, temperature AS "Temperatura"
+FROM telemetries ORDER BY timestamp DESC LIMIT 1;
+
+SELECT timestamp, humidity AS "Humedad"
+FROM telemetries ORDER BY timestamp DESC LIMIT 1;
+
+-- 3. Paneles 4, 5 y 6 (Stat con area sparkline de las ultimas 100 muestras)
 SELECT * FROM (
-    SELECT timestamp AS "time",
-           temperature AS "Temperatura",
-           humidity AS "Humedad"
-    FROM public.telemetries
-    WHERE $__timeFilter(timestamp)
-    ORDER BY timestamp DESC
-    LIMIT 60
-) sub
-ORDER BY "time" ASC;
+  SELECT timestamp AS "time", atmospheric_pressure AS "Presion"
+  FROM telemetries ORDER BY timestamp DESC LIMIT 100
+) sub ORDER BY "time" ASC;
 
--- 3. Panel Gauge / Time Series: Indice de Riesgo de Incendio de Angstrom
-SELECT timestamp,
-       ROUND(((humidity / 20.0) + ((27.0 - temperature) / 10.0))::numeric, 2)
-         AS indice_angstrom
-FROM public.telemetries
-WHERE $__timeFilter(timestamp)
-ORDER BY timestamp DESC
-LIMIT 60;
-
--- 4. Panel Geomap: posicionamiento y telemetria instantanea del puesto
-SELECT timestamp,
-       device_id,
-       latitude,
-       longitude,
-       temperature,
-       humidity,
-       COALESCE(state, 'SIN ESTADO') AS state
-FROM public.telemetries
-WHERE $__timeFilter(timestamp)
-ORDER BY timestamp DESC
-LIMIT 1;
-
--- 5. Panel Time Series: radiacion visible, infrarroja y ratio IR/iluminancia
-SELECT timestamp,
-       illuminance,
-       ir,
-       ROUND((ir / NULLIF(illuminance, 0))::numeric, 2) AS ratio_ir_luz
-FROM public.telemetries
-WHERE $__timeFilter(timestamp)
-ORDER BY timestamp DESC
-LIMIT 60;
-
--- 6. Panel Time Series: evolucion barometrica en hPa
 SELECT * FROM (
-    SELECT timestamp AS "time",
-           atmospheric_pressure AS "Presion"
-    FROM public.telemetries
-    WHERE $__timeFilter(timestamp)
-    ORDER BY timestamp DESC
-    LIMIT 60
-) sub
-ORDER BY "time" ASC;
+  SELECT timestamp AS "time", illuminance AS "Luz"
+  FROM telemetries ORDER BY timestamp DESC LIMIT 100
+) sub ORDER BY "time" ASC;
 
--- 7. Panel XY Chart: dispersion termohigrometrica
-SELECT temperature, humidity
-FROM public.telemetries
-WHERE $__timeFilter(timestamp)
-ORDER BY timestamp DESC
-LIMIT 60;
-
--- 8. Panel State Timeline: historial cronologico de transiciones de estado
 SELECT * FROM (
-    SELECT timestamp, state
-    FROM public.telemetries
-    WHERE $__timeFilter(timestamp)
-      AND state IS NOT NULL
-    ORDER BY timestamp DESC
-    LIMIT 60
-) sub
+  SELECT timestamp AS "time", ir AS "IR"
+  FROM telemetries ORDER BY timestamp DESC LIMIT 100
+) sub ORDER BY "time" ASC;
+
+-- 4. Panel 12 (Stat): Recuento total de lecturas almacenadas
+SELECT COUNT(*) AS "Lecturas" FROM telemetries;
+
+-- 5. Panel 13 (State Timeline): Historico continuo de estado del puesto
+SELECT timestamp AS "time",
+  COALESCE(state,
+    CASE
+      WHEN temperature > 38 OR temperature < 5
+        OR humidity > 85 OR humidity < 15
+        OR atmospheric_pressure > 1500 OR atmospheric_pressure < 500
+        OR illuminance > 2000 OR ir > 12500 THEN 'ALERTA'
+      WHEN temperature > 30 OR temperature < 10
+        OR humidity > 70 OR humidity < 25
+        OR atmospheric_pressure > 1200 OR atmospheric_pressure < 700
+        OR illuminance > 1000 OR ir > 900 THEN 'PRECAUCION'
+      ELSE 'NORMAL'
+    END
+  ) AS "Estado"
+FROM telemetries
 ORDER BY timestamp ASC;
+
+-- 6. Paneles 7, 8, 11, 14 y 15 (Time Series con bandas de umbral)
+SELECT timestamp AS "time", temperature AS "Temperatura"
+FROM telemetries ORDER BY timestamp ASC;
+
+SELECT timestamp AS "time", humidity AS "Humedad"
+FROM telemetries ORDER BY timestamp ASC;
+
+SELECT timestamp AS "time", atmospheric_pressure AS "Presion"
+FROM telemetries ORDER BY timestamp ASC;
+
+SELECT timestamp AS "time", illuminance AS "Luz Visible"
+FROM telemetries ORDER BY timestamp ASC;
+
+SELECT timestamp AS "time", ir AS "Infrarrojo (IR)"
+FROM telemetries ORDER BY timestamp ASC;
+
+-- 7. Panel 9 (Time Series doble eje): Correlacion Temperatura vs. Humedad
+SELECT timestamp AS "time",
+       temperature AS "Temperatura",
+       humidity AS "Humedad"
+FROM telemetries
+ORDER BY timestamp ASC;
+
+-- 8. Panel 16 (Table): Auditoria de las ultimas 25 lecturas recibidas
+SELECT timestamp AS "Fecha y Hora",
+       device_id AS "Nodo",
+       COALESCE(state,
+         CASE
+           WHEN temperature > 38 OR temperature < 5
+             OR humidity > 85 OR humidity < 15
+             OR atmospheric_pressure > 1500 OR atmospheric_pressure < 500
+             OR illuminance > 2000 OR ir > 12500 THEN 'ALERTA'
+           WHEN temperature > 30 OR temperature < 10
+             OR humidity > 70 OR humidity < 25
+             OR atmospheric_pressure > 1200 OR atmospheric_pressure < 700
+             OR illuminance > 1000 OR ir > 900 THEN 'PRECAUCION'
+           ELSE 'NORMAL'
+         END
+       ) AS "Estado",
+       temperature AS "Temperatura",
+       humidity AS "Humedad",
+       atmospheric_pressure AS "Presion",
+       illuminance AS "Luz",
+       ir AS "IR",
+       COALESCE(reason, 'Calculado por umbrales') AS "Motivo"
+FROM telemetries
+ORDER BY timestamp DESC
+LIMIT 25;

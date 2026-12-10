@@ -1,4 +1,4 @@
-\documentclass[tikz,border=14pt]{standalone}
+\documentclass[tikz,border=12pt]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -10,30 +10,32 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta sobria de ingenieria
-\definecolor{navSlate}{HTML}{1B365D}
-\definecolor{forestGrn}{HTML}{2E6F40}
-\definecolor{warnAmber}{HTML}{D97706}
-\definecolor{critRed}{HTML}{B91C1C}
-\definecolor{gndDark}{HTML}{1E293B}
-\definecolor{panelBg}{HTML}{F8FAFC}
-\definecolor{cardBorder}{HTML}{CBD5E1}
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
+\definecolor{borderGray}{HTML}{CFD8DC}
 
 \begin{document}
 \begin{tikzpicture}[font=\sffamily]
 
 % Cabecera
-\fill[navSlate, rounded corners=5pt] (0, 8.15) rectangle (23.8, 9.20);
+\fill[slateMain, rounded corners=5pt] (0, 8.15) rectangle (23.8, 9.20);
+\fill[forestGreen] (0, 8.03) rectangle (16.2, 8.15);
+\fill[amberWarn] (16.2, 8.03) rectangle (23.8, 8.15);
+
 \node[anchor=west, text=white, font=\bfseries\normalsize] at (0.45, 8.80)
-    {ESTUDIO COMPARATIVO DE CONSUMO MEDIO Y AUTONOM\'IA ENERG\'ETICA (CELDA LI-ION 2500 mAh, 3,7 V)};
-\node[anchor=west, text=white!85, font=\scriptsize] at (0.45, 8.40)
-    {Contraste entre operaci\'on continua de laboratorio (110--145 mA, picos RF 355 mA) y r\'egimen ciclado Deep-Sleep (7 $\mu$A en reposo, 3 s activos)};
+    {BALANCE ENERG\'ETICO Y AUTONOM\'IA SOBRE CELDA LI-ION 18650 (2500 mAh, 3,7 V)};
+\node[anchor=west, text=white!88, font=\scriptsize] at (0.45, 8.38)
+    {Transici\'on desde validaci\'on continua en banco (muestreo 2 s, \textasciitilde 24 h) a despliegue forestal en Deep-Sleep (7 $\mu$A en reposo, \textasciitilde 58 d\'ias)};
 \node[anchor=east, text=white, font=\bfseries\footnotesize] at (23.35, 8.68)
-    {TEMA \texttt{T5} $\cdot$ GRUPO 03};
+    {GRUPO 03 (\texttt{grupo\_03})};
 
 % Marco contenedor
-\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
-    (0, 0) rectangle (23.8, 7.85);
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+    (0, 0) rectangle (23.8, 7.82);
 
 % ==================== PANEL IZQUIERDO: CORRIENTE MEDIA (LOG) ====================
 \begin{scope}[shift={(1.45, 1.35)}]
@@ -43,24 +45,24 @@
     log origin=infty,
     bar width=0.68cm,
     width=10.2cm,
-    height=6.6cm,
-    ymin=0.1, ymax=900,
-    ylabel={\footnotesize\textbf{Corriente equivalente $I$ (mA, escala log)}},
-    symbolic x coords={Pico TX, Cont+LCD, Cont s/LCD, DS 1m, DS 10m, DS 30m},
+    height=6.5cm,
+    ymin=0.1, ymax=950,
+    ylabel={\footnotesize\textbf{Corriente media $I$ (mA, escala log)}},
+    symbolic x coords={Pico RF, Cont+LCD, Cont s/LCD, DS 1m, DS 10m, DS 30m},
     xtick=data,
     x tick label style={font=\scriptsize\bfseries, rotate=18, anchor=east},
     y tick label style={font=\scriptsize},
     ymajorgrids=true,
-    grid style={line width=0.35pt, draw=gndDark!20},
+    grid style={line width=0.35pt, draw=slateMain!20},
     nodes near coords,
     point meta=explicit symbolic,
-    every node near coord/.append style={font=\scriptsize\bfseries, text=gndDark},
-    title={\footnotesize\bfseries (a) Demanda de corriente por r\'egimen operativo}
+    every node near coord/.append style={font=\scriptsize\bfseries, text=slateMain},
+    title={\footnotesize\bfseries (a) Corriente demandada por r\'egimen de trabajo}
 ]
-    \addplot[fill=navSlate!78, draw=navSlate, line width=0.9pt] coordinates {
-        (Pico TX,    355.0) [355]
+    \addplot[fill=slateMain!82, draw=slateMain, line width=0.9pt] coordinates {
+        (Pico RF,    355.0) [355]
         (Cont+LCD,   145.0) [145]
-        (Cont s/LCD, 110.0) [110]
+        (Cont s/LCD, 104.0) [104]
         (DS 1m,      17.76) [17,8]
         (DS 10m,     1.782) [1,78]
         (DS 30m,     0.599) [0,60]
@@ -74,33 +76,33 @@
     ybar,
     bar width=0.68cm,
     width=10.0cm,
-    height=6.6cm,
+    height=6.5cm,
     ymin=0, ymax=200,
-    ylabel={\footnotesize\textbf{Autonom\'ia estimada (d\'ias)}},
+    ylabel={\footnotesize\textbf{Autonom\'ia calculada (d\'ias)}},
     symbolic x coords={Cont+LCD, Cont s/LCD, DS 1m, DS 5m, DS 10m, DS 30m},
     xtick=data,
     x tick label style={font=\scriptsize\bfseries, rotate=18, anchor=east},
     y tick label style={font=\scriptsize},
     ymajorgrids=true,
-    grid style={line width=0.35pt, draw=gndDark!20},
+    grid style={line width=0.35pt, draw=slateMain!20},
     nodes near coords,
     point meta=explicit symbolic,
-    every node near coord/.append style={font=\scriptsize\bfseries, text=gndDark},
-    title={\footnotesize\bfseries (b) Autonom\'ia con bater\'ia Li-Ion de 2500 mAh}
+    every node near coord/.append style={font=\scriptsize\bfseries, text=slateMain},
+    title={\footnotesize\bfseries (b) Autonom\'ia con bater\'ia Li-Ion 18650 (2500 mAh)}
 ]
-    \addplot[fill=forestGrn!78, draw=forestGrn!90!black, line width=0.9pt] coordinates {
-        (Cont+LCD,   0.72)  [0,7 d]
-        (Cont s/LCD, 0.95)  [0,9 d]
+    \addplot[fill=forestGreen!82, draw=forestGreen, line width=0.9pt] coordinates {
+        (Cont+LCD,   0.72)  [17,2 h]
+        (Cont s/LCD, 1.00)  [24,0 h]
         (DS 1m,      5.87)  [5,9 d]
         (DS 5m,      29.28) [29,3 d]
         (DS 10m,     58.46) [58,5 d]
         (DS 30m,     173.99)[174 d]
     };
 
-    \node[anchor=north west, fill=white, draw=forestGrn, line width=0.8pt,
+    \node[anchor=north west, fill=white, draw=forestGreen, line width=0.8pt,
           rounded corners=3pt, inner sep=4pt, font=\scriptsize, align=left]
         at (axis cs:Cont+LCD, 188) {
-            \textbf{Ciclo nominal ($T=600\text{ s}$):}\\
+            \textbf{Despliegue en monte ($T=600\text{ s}$):}\\
             $I_{\text{media}} = \dfrac{355\cdot 3 + 0{,}007\cdot 597}{600} = 1{,}782\text{ mA}$\\[3pt]
             $t_{\text{aut}} = \dfrac{2500\text{ mAh}}{1{,}782\text{ mA}} \approx \mathbf{58{,}5\text{ d\'ias}}$ ($1403\text{ h}$)
         };

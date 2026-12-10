@@ -1,5 +1,6 @@
 /*
- * Fase 02 (Prueba unitaria): Verificacion de enlace Wi-Fi y sesion MQTT en iot/grupo_03/pfa/test.
+ * Fase 02 (Prueba unitaria): Verificacion de enlace Wi-Fi y sesion MQTT
+ * sobre el canal iot/grupo_03/pfa/test.
  */
 
 #include <Arduino.h>
@@ -7,56 +8,44 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
-#if __has_include("../06_firmware_final_integrado/secrets.h")
-  #include "../06_firmware_final_integrado/secrets.h"
-#else
-  #include "../06_firmware_final_integrado/secrets.example.h"
-#endif
+const char* WIFI_SSID     = "WIFI_SSID";
+const char* WIFI_PASSWORD = "WIFI_PASSWORD";
 
-const char*    WIFI_SSID     = SECRET_WIFI_SSID;
-const char*    WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
-const char*    MQTT_HOST     = SECRET_MQTT_HOST;
-const uint16_t MQTT_PORT     = SECRET_MQTT_PORT;
-const char*    GROUP_NAME    = SECRET_GROUP_NAME;
+const char* MQTT_HOST     = "mqtt.iot.etsisi.upm.es";
+const uint16_t MQTT_PORT  = 1883;
+const String GROUP_NAME   = "grupo_03";
+const String TOPIC_TEST   = "iot/" + GROUP_NAME + "/pfa/test";
 
-WiFiClient   wifiClient;
+WiFiClient wifiClient;
 PubSubClient mqttClient(wifiClient);
 
-constexpr unsigned long REFRESH_PERIOD = 1000;
+const unsigned long REFRESH_PERIOD = 2000;
 unsigned long lastRefresh = 0;
-unsigned int  contador    = 0;
+unsigned int contador = 0;
 
 void initWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
   while (WiFi.status() != WL_CONNECTED) {
     delay(1000);
   }
-  Serial.println("[WIFI] IP: " + WiFi.localIP().toString());
+  Serial.println("IP address: " + WiFi.localIP().toString());
 }
 
 void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
-  Serial.print("[MQTT RX] ");
-  Serial.println(topic);
+  Serial.println("Mensaje recibido en: " + String(topic));
   JsonDocument json;
-  if (!deserializeJson(json, payload, length)) {
-    serializeJson(json, Serial);
-    Serial.println();
-  }
+  deserializeJson(json, payload, length);
+  serializeJson(json, Serial);
+  Serial.println("");
 }
 
-void initMqtt() {
-  mqttClient.setServer(MQTT_HOST, MQTT_PORT);
-  mqttClient.setCallback(mqttCallback);
-  mqttClient.setBufferSize(512);
-
-  String clientId = String(GROUP_NAME) + "-test-" + WiFi.macAddress();
+void reconnectMqtt() {
   while (!mqttClient.connected()) {
-    if (mqttClient.connect(clientId.c_str())) {
-      mqttClient.subscribe((String("iot/") + GROUP_NAME + "/pfa/test").c_str());
+    if (mqttClient.connect(GROUP_NAME.c_str())) {
+      mqttClient.subscribe(TOPIC_TEST.c_str());
     } else {
-      delay(1000);
+      delay(2000);
     }
   }
 }
@@ -64,25 +53,26 @@ void initMqtt() {
 void setup() {
   Serial.begin(115200);
   initWiFi();
-  initMqtt();
+  mqttClient.setServer(MQTT_HOST, MQTT_PORT);
+  mqttClient.setCallback(mqttCallback);
+  reconnectMqtt();
 }
 
 void loop() {
   if (!mqttClient.connected()) {
-    initMqtt();
+    reconnectMqtt();
   }
   mqttClient.loop();
 
   unsigned long now = millis();
   if (now - lastRefresh >= REFRESH_PERIOD) {
     lastRefresh = now;
-
     JsonDocument json;
-    json["sensor"] = "Contador";
-    json["value"]  = contador++;
+    json["device_id"] = GROUP_NAME;
+    json["counter"]   = contador++;
 
     String payload;
     serializeJson(json, payload);
-    mqttClient.publish((String("iot/") + GROUP_NAME + "/pfa/test").c_str(), payload.c_str());
+    mqttClient.publish(TOPIC_TEST.c_str(), payload.c_str());
   }
 }

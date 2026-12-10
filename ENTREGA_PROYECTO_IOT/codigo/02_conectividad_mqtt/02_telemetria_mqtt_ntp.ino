@@ -1,7 +1,6 @@
 /*
- * Fase 02 (Reto 2): Prototipo intermedio de telemetria JSON + SNTP ISO 8601 + MQTT.
- * Nota: Para operacion en campo sin bloqueos de red ni perdida en microcortes,
- * emplear codigo/06_firmware_final_integrado/nodo_vigilancia_forestal_final.ino.
+ * Fase 02 (Reto 2): Sincronizacion SNTP (hora.roa.es) y envio de los 9 campos
+ * de telemetria JSON hacia iot/grupo_03/pfa/telemetry cada 2 segundos.
  */
 
 #include <Arduino.h>
@@ -13,46 +12,45 @@
 #include <seeed_bme680.h>
 #include <Si115X.h>
 
-#if __has_include("../06_firmware_final_integrado/secrets.h")
-  #include "../06_firmware_final_integrado/secrets.h"
-#else
-  #include "../06_firmware_final_integrado/secrets.example.h"
-#endif
+const char* WIFI_SSID     = "WIFI_SSID";
+const char* WIFI_PASSWORD = "WIFI_PASSWORD";
 
-const char*    WIFI_SSID     = SECRET_WIFI_SSID;
-const char*    WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
-const char*    MQTT_HOST     = SECRET_MQTT_HOST;
-const uint16_t MQTT_PORT     = SECRET_MQTT_PORT;
-const char*    GROUP_NAME    = SECRET_GROUP_NAME;
+const char* MQTT_HOST     = "mqtt.iot.etsisi.upm.es";
+const uint16_t MQTT_PORT  = 1883;
+const String GROUP_NAME   = "grupo_03";
 
-constexpr float LATITUDE  = 40.416775f;
-constexpr float LONGITUDE = -3.703790f;
+const float LATITUDE  = 40.416775;
+const float LONGITUDE = -3.703790;
 
-const String TOPIC_TELEMETRY = String("iot/") + GROUP_NAME + "/pfa/telemetry";
-const String TOPIC_TEST      = String("iot/") + GROUP_NAME + "/pfa/test";
+const String TOPIC_TELEMETRY = "iot/" + GROUP_NAME + "/pfa/telemetry";
+const String TOPIC_TEST      = "iot/" + GROUP_NAME + "/pfa/test";
 
-WiFiClient   wifiClient;
+WiFiClient wifiClient;
 PubSubClient mqttClient(wifiClient);
 
-constexpr uint8_t BME680_I2C_ADDR = 0x76;
-rgb_lcd      lcd;
-Seeed_BME680 bme680(BME680_I2C_ADDR);
-Si115X       si1151;
+#define I2C_ADDR uint8_t(0x76)
+rgb_lcd lcd;
+Seeed_BME680 bme680(I2C_ADDR);
+Si115X si1151;
 
-constexpr unsigned long REFRESH_PERIOD = 2000;
+const unsigned long REFRESH_PERIOD = 2000;
 unsigned long lastRefresh = 0;
 
 void initWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
+    delay(1000);
   }
-  Serial.println("[WIFI] IP: " + WiFi.localIP().toString());
+  Serial.println("IP address: " + WiFi.localIP().toString());
 }
 
 void iniciarSNTP() {
-  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "hora.roa.es", "minuto.roa.es");
+  configTzTime(
+    (char*)"CET-1CEST,M3.5.0,M10.5.0/3",
+    (char*)"hora.roa.es",
+    (char*)"minuto.roa.es"
+  );
   struct tm timeinfo;
   while (!getLocalTime(&timeinfo)) {
     delay(500);
@@ -61,7 +59,9 @@ void iniciarSNTP() {
 
 String getIsoTime() {
   struct tm timeinfo;
-  if (!getLocalTime(&timeinfo)) return "1970-01-01 00:00:00+00";
+  if (!getLocalTime(&timeinfo)) {
+    return "1970-01-01 00:00:00+00";
+  }
   char buf[25];
   strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S%z", &timeinfo);
   buf[22] = '\0';
@@ -69,19 +69,16 @@ String getIsoTime() {
 }
 
 void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
-  Serial.print("[MQTT RX] ");
-  Serial.println(topic);
+  Serial.println("Mensaje recibido en: " + String(topic));
   JsonDocument json;
-  if (!deserializeJson(json, payload, length)) {
-    serializeJson(json, Serial);
-    Serial.println();
-  }
+  deserializeJson(json, payload, length);
+  serializeJson(json, Serial);
+  Serial.println("");
 }
 
 void reconnectMqtt() {
-  String clientId = String(GROUP_NAME) + "-" + WiFi.macAddress();
   while (!mqttClient.connected()) {
-    if (mqttClient.connect(clientId.c_str())) {
+    if (mqttClient.connect(GROUP_NAME.c_str())) {
       mqttClient.subscribe(TOPIC_TEST.c_str());
     } else {
       delay(2000);
@@ -92,16 +89,14 @@ void reconnectMqtt() {
 void initMqtt() {
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
-  mqttClient.setBufferSize(512);
   reconnectMqtt();
 }
 
-void procesarYEnviarTelemetria() {
-  if (bme680.read_sensor_data() != 0) return;
-
+void enviarTelemetria() {
+  bme680.read_sensor_data();
   float temp = bme680.sensor_result_value.temperature;
   float hum  = bme680.sensor_result_value.humidity;
-  float pres = bme680.sensor_result_value.pressure / 100.0f;
+  float pres = bme680.sensor_result_value.pressure / 100.0;
 
   uint16_t ir  = si1151.ReadIR();
   uint16_t vis = si1151.ReadVisible();
@@ -111,19 +106,17 @@ void procesarYEnviarTelemetria() {
   json["timestamp"]           = getIsoTime();
   json["latitude"]            = LATITUDE;
   json["longitude"]           = LONGITUDE;
-  json["temperature"]         = roundf(temp * 10.0f) / 10.0f;
-  json["humidity"]            = roundf(hum * 10.0f) / 10.0f;
-  json["atmosphericPressure"] = roundf(pres * 10.0f) / 10.0f;
-  json["illuminance"]         = vis;
-  json["ir"]                  = ir;
+  json["temperature"]         = round(temp * 10.0) / 10.0;
+  json["humidity"]            = round(hum * 10.0) / 10.0;
+  json["atmosphericPressure"] = round(pres * 10.0) / 10.0;
+  json["illuminance"]         = (float)vis;
+  json["ir"]                  = (float)ir;
 
   String payload;
   serializeJson(json, payload);
   Serial.println(payload);
 
-  if (!mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload.c_str())) {
-    Serial.println("[MQTT WARN] Fallo al publicar telemetria");
-  }
+  mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload.c_str());
 }
 
 void setup() {
@@ -152,6 +145,6 @@ void loop() {
   unsigned long now = millis();
   if (now - lastRefresh >= REFRESH_PERIOD) {
     lastRefresh = now;
-    procesarYEnviarTelemetria();
+    enviarTelemetria();
   }
 }

@@ -1,11 +1,5 @@
-# Fase 04: Persistencia Temporal en PostgreSQL / TimescaleDB (Reto 2 — Requisito R6)
+# Fase 04: Persistencia Temporal en `TimescaleDB` (`PostgreSQL`)
 
-## Modelo de almacenamiento
-- **Servidor:** PostgreSQL con extensión TimescaleDB (`iot.etsisi.upm.es:5433`, esquema `public`).
-- **Hipertabla `public.telemetries`:** Clave primaria compuesta `PRIMARY KEY ("id", "timestamp")` requerida para el particionado temporal en *chunks* mediante `create_hypertable('public.telemetries', 'timestamp', if_not_exists => TRUE)`.
-- **Correspondencia de nombres:** La propiedad JSON `atmosphericPressure` (`camelCase`) se almacena en la columna SQL `atmospheric_pressure` (`snake_case`), acompañada de las columnas `state` y `reason` generadas en Total.js FLOW (11 columnas de datos insertadas).
+Definicion de la hipertabla `public.telemetries` sobre la base de datos `iot_gm03` (`tsDB-asig-dsi:5432`) con clave primaria compuesta `PRIMARY KEY ("id", "timestamp")` para habilitar el particionado automatico por intervalos de tiempo.
 
-## Archivos incluidos
-- `01_schema_telemetries.sql`: Definición DDL de la tabla, conversión a hipertabla e índice compuesto `("device_id", "timestamp" DESC)`.
-- `02_insert_flow_telemetries.sql`: Sentencia `INSERT` parametrizada de 11 columnas para el nodo `SQL query` de Total.js FLOW.
-- `03_consultas_verificacion.sql`: Consultas de comprobación operativa en DbGate.
+El archivo `02_insert_flow_telemetries.sql` recoge la sentencia parametrizada ejecutada desde `Total.js FLOW` para persistir los 9 campos recibidos por MQTT (`atmosphericPressure` se mapea a `atmospheric_pressure`), mientras que `01_schema_telemetries.sql` y `03_consultas_verificacion.sql` documentan el esquema DDL y las consultas de auditoria.

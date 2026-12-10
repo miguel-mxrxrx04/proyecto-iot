@@ -1,28 +1,12 @@
--- Sentencia parametrizada de 11 columnas para el componente SQL query de Total.js FLOW
--- Conectada al Output 1 de regla_evaluador_estados_flow.js
+-- Sentencia parametrizada del componente SQL query (imwxc2p42) en Total.js FLOW
+-- Inserta los 9 campos del payload MQTT deserializado en la hipertabla telemetries.
 
-INSERT INTO public.telemetries (
-    timestamp,
-    device_id,
-    latitude,
-    longitude,
-    temperature,
-    humidity,
-    atmospheric_pressure,
-    illuminance,
-    ir,
-    state,
-    reason
+INSERT INTO telemetries (
+    timestamp, device_id, latitude, longitude,
+    temperature, humidity, atmospheric_pressure,
+    illuminance, ir
 ) VALUES (
-    {data.timestamp},
-    {data.device_id},
-    {data.latitude},
-    {data.longitude},
-    {data.temperature},
-    {data.humidity},
-    {data.atmosphericPressure},
-    {data.illuminance},
-    {data.ir},
-    {data.state},
-    {data.reason}
+    {data.timestamp}, {data.device_id}, {data.latitude}, {data.longitude},
+    {data.temperature}, {data.humidity}, {data.atmosphericPressure},
+    {data.illuminance}, {data.ir}
 );

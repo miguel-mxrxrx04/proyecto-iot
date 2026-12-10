@@ -1,0 +1,208 @@
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
+\definecolor{borderGray}{HTML}{CFD8DC}
+\definecolor{barkDark}{HTML}{4A3B32}
+\definecolor{barkLight}{HTML}{6D584B}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\sffamily,
+    >=Latex,
+    callout/.style={
+        draw=#1,
+        fill=white,
+        line width=0.95pt,
+        rounded corners=3.5pt,
+        inner sep=5.5pt,
+        text=slateMain,
+        align=left,
+        font=\scriptsize
+    },
+    ptr/.style={
+        ->,
+        line width=0.95pt,
+        draw=#1
+    }
+]
+
+% ==================== CABECERA ====================
+\fill[slateMain, rounded corners=5pt] (0, 12.10) rectangle (26.4, 13.25);
+\fill[forestGreen] (0, 11.98) rectangle (18.0, 12.10);
+\fill[amberWarn] (18.0, 11.98) rectangle (26.4, 12.10);
+
+\node[anchor=west, text=white, font=\bfseries\normalsize] at (0.5, 12.82)
+    {DISE\~NO MEC\'ANICO Y FUNCIONAL DEL ENCAPSULADO IP65 PARA DESPLIEGUE EN \'ARBOL};
+\node[anchor=west, text=white!88, font=\scriptsize] at (0.5, 12.38)
+    {Secci\'on transversal: ventana UV superior (Si115X), aislamiento t\'ermico con chimenea pasiva inferior (BME680) y fijaci\'on no invasiva};
+\node[anchor=east, text=white, font=\bfseries\footnotesize] at (25.9, 12.66)
+    {GRUPO 03 (\texttt{grupo\_03})};
+
+% Marco general
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+    (0, 0) rectangle (26.4, 11.75);
+
+% ==================== 1. TRONCO Y SUJECION NO INVASIVA (x: 0.8 -> 4.3) ====================
+\fill[barkLight, rounded corners=2pt] (1.1, 0.55) rectangle (3.7, 11.20);
+\foreach \x in {1.45, 1.90, 2.35, 2.80, 3.25} {
+    \draw[barkDark, line width=1.1pt] (\x, 0.55) -- (\x, 11.20);
+}
+\node[fill=barkDark, text=white, font=\scriptsize\bfseries, rounded corners=2pt,
+      inner sep=3pt, align=center] at (2.4, 10.55)
+    {Tronco\\forestal};
+
+% Tacos separadores EPDM entre tronco y carcasa
+\filldraw[fill=slateMain!85, draw=slateMain] (3.7, 8.35) rectangle (4.35, 9.05);
+\filldraw[fill=slateMain!85, draw=slateMain] (3.7, 3.45) rectangle (4.35, 4.15);
+
+% Cincha textil de poliester alrededor del tronco + soporte trasero
+\filldraw[fill=amberWarn!85, draw=amberWarn!60!black, line width=0.9pt]
+    (0.92, 6.05) rectangle (4.50, 6.65);
+\filldraw[fill=slateMain, draw=white, line width=0.6pt, rounded corners=1.5pt]
+    (2.05, 5.95) rectangle (2.85, 6.75);
+\node[text=white, font=\tiny\bfseries] at (2.45, 6.35) {TENSOR};
+
+% Cota de altura 1,5 m sobre el suelo
+\draw[<->, line width=0.9pt, forestGreen] (0.55, 0.65) -- (0.55, 6.35)
+    node[midway, fill=neutralBg, inner sep=2pt, rotate=90, font=\scriptsize\bfseries, text=forestGreen]
+    {Altura $h = 1{,}5\text{ m}$};
+
+% ==================== 2. SECCION TRANSVERSAL DE LA CAJA IP65 (x: 4.35 -> 12.6) ====================
+% Pared exterior ASA/ABS IP65 (camara superior estanca y: 4.15 -> 10.25)
+\filldraw[fill=slateMain!18, draw=slateMain, line width=1.5pt, rounded corners=5pt]
+    (4.35, 4.10) rectangle (12.55, 10.35);
+% Cavidad interior estanca
+\filldraw[fill=white, draw=slateMain!65, line width=0.9pt, rounded corners=3pt]
+    (4.75, 4.45) rectangle (12.15, 9.95);
+
+% Tejadillo inclinado vierteaguas + Ventana superior policarbonato UV
+\filldraw[fill=slateMain, draw=slateMain]
+    (4.15, 10.35) -- (12.85, 10.10) -- (12.85, 10.42) -- (4.15, 10.72) -- cycle;
+
+% Abertura y disco de policarbonato transparente UV (x: 6.7 -> 10.2)
+\filldraw[fill=amberWarn!22, draw=amberWarn, line width=1.3pt]
+    (6.75, 10.15) rectangle (10.15, 10.58);
+% Juntas toricas EPDM en ventana UV
+\fill[alertRed] (6.82, 10.15) circle (2.3pt);
+\fill[alertRed] (10.08, 10.15) circle (2.3pt);
+
+% Rayos solares incidentes (Visible + IR)
+\foreach \rx in {7.35, 8.45, 9.55} {
+    \draw[->, line width=1.1pt, amberWarn] (\rx, 11.45) -- (\rx, 10.66);
+}
+\node[font=\scriptsize\bfseries, text=amberWarn!85!black] at (8.45, 11.58)
+    {Radiaci\'on solar (\texttt{Vis lx} + \texttt{IR})};
+
+% Modulo Grove Sunlight Si115X (0x53) bajo la ventana UV
+\filldraw[fill=forestGreen!14, draw=forestGreen, line width=1.0pt, rounded corners=2pt]
+    (7.05, 9.15) rectangle (9.85, 9.82);
+\node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (8.45, 9.48)
+    {\texttt{Si115X} (\texttt{0x53})};
+
+% Junta perimetral de puerta IP65 (puntos EPDM)
+\fill[alertRed] (4.55, 9.75) circle (2.2pt);
+\fill[alertRed] (12.35, 9.75) circle (2.2pt);
+\fill[alertRed] (4.55, 4.65) circle (2.2pt);
+\fill[alertRed] (12.35, 4.65) circle (2.2pt);
+
+% Placa ESP32-S3-DevKitC-1 en camara superior izquierda
+\filldraw[fill=slateMain!10, draw=slateMain, line width=1.05pt, rounded corners=2.5pt]
+    (5.10, 6.20) rectangle (8.35, 8.55);
+\node[font=\scriptsize\bfseries, text=slateMain, align=center] at (6.72, 7.38)
+    {\texttt{ESP32-S3-DevKitC-1}\\{\tiny Antena PCB Wi-Fi 2,4 GHz}\\{\tiny Bus I2C (\texttt{GPIO 8 / 9})}\\{\tiny \textit{Deep-Sleep}: $7\,\mu\text{A}$}};
+
+% Mirilla frontal estanca + LCD RGB 16x2 + Pulsador IP67 en pared derecha
+\filldraw[fill=forestGreen!18, draw=forestGreen, line width=1.1pt]
+    (12.15, 6.90) rectangle (12.55, 8.45);
+\filldraw[fill=forestGreen!10, draw=forestGreen, line width=0.95pt, rounded corners=2pt]
+    (9.55, 7.00) rectangle (12.02, 8.35);
+\node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (10.78, 7.68)
+    {\texttt{LCD RGB 16$\times$2}\\{\tiny (\texttt{0x3E/0x62}) bajo demanda}};
+
+% Pulsador externo IP67
+\filldraw[fill=amberWarn, draw=slateMain, line width=0.8pt, rounded corners=1pt]
+    (12.55, 6.20) rectangle (12.82, 6.62);
+
+% Celda Li-Ion 18650 (2500 mAh, 3.7 V) + BMS (dejando canal derecho libre para bus I2C)
+\filldraw[fill=amberWarn!15, draw=amberWarn!90!black, line width=1.05pt, rounded corners=3pt]
+    (5.05, 4.72) rectangle (11.35, 5.82);
+\node[font=\scriptsize\bfseries, text=slateMain, align=center] at (8.20, 5.27)
+    {Celda \texttt{Li-Ion 18650} ($3{,}7\text{ V}$, $2500\text{ mAh}$)\\{\tiny M\'odulo protector y gestor de carga BMS}};
+
+% Tabique aislante termico + Pasamuros sellado I2C hacia camara inferior
+\fill[amberWarn!45] (4.75, 4.10) rectangle (12.15, 4.45);
+\node[font=\tiny\bfseries, text=slateMain] at (7.85, 4.27)
+    {TABIQUE AISLANTE T\'ERMICO ($k < 0{,}04\text{ W/mK}$)};
+% Pasamuros estanco cable I2C por canal libre x = 11.72
+\filldraw[fill=slateMain, draw=white, line width=0.5pt] (11.54, 4.02) rectangle (11.90, 4.52);
+\draw[line width=1.1pt, forestGreen] (8.35, 6.60) -- (11.72, 6.60) -- (11.72, 2.65) -- (10.65, 2.65);
+
+% ==================== 3. CHIMENEA INFERIOR DE VENTILACION PASIVA (y: 1.05 -> 4.10) ====================
+\filldraw[fill=forestGreen!8, draw=forestGreen, line width=1.25pt, rounded corners=3pt]
+    (5.35, 1.15) rectangle (11.55, 4.10);
+
+% Lamas deflectoras a 45 grados (abrigo meteorologico pasivo) en ambos laterales
+\foreach \ly in {1.65, 2.25, 2.85, 3.45} {
+    \draw[line width=1.6pt, slateMain] (5.05, \ly-0.22) -- (5.60, \ly+0.18);
+    \draw[line width=1.6pt, slateMain] (11.85, \ly-0.22) -- (11.30, \ly+0.18);
+}
+
+% Malla hidrofobica ePTFE interna (linea punteada vertical)
+\draw[densely dashed, line width=1.0pt, alertRed] (5.80, 1.35) -- (5.80, 3.85);
+\draw[densely dashed, line width=1.0pt, alertRed] (11.10, 1.35) -- (11.10, 3.85);
+
+% Sensor Grove BME680 (0x76) suspendido en flujo laminar
+\filldraw[fill=white, draw=forestGreen, line width=1.15pt, rounded corners=2.5pt]
+    (6.25, 2.02) rectangle (10.65, 3.28);
+\node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (8.45, 2.65)
+    {\texttt{Grove BME680} (\texttt{0x76})\\{\tiny $T$ ($^\circ$C), $H$ (\%), $P$ (hPa) aislados}};
+
+% Flechas de conveccion pasiva de aire exterior
+\draw[->, line width=1.1pt, forestGreen] (4.35, 2.05) to[out=0, in=180] (6.15, 2.40);
+\draw[->, line width=1.1pt, forestGreen] (10.75, 2.35) to[out=0, in=180] (12.50, 2.00);
+\node[font=\tiny\bfseries, text=forestGreen] at (8.45, 1.48)
+    {Flujo laminar de aire ambiente (malla hidrof\'obica ePTFE)};
+
+% ==================== 4. TARJETAS TECNICAS EXPLICATIVAS (x: 13.7 -> 25.8) ====================
+\node[callout=amberWarn, text width=11.5cm] (c1) at (19.75, 10.20) {
+    {\bfseries\color{amberWarn!85!black} 1. Ventana \'Optica Superior de Policarbonato UV (\texttt{Si115X})}\\[2pt]
+    Disco de policarbonato estabilizado frente a radiaci\'on UV ($e = 2\text{ mm}$, transmitancia $>88\,\%$ entre $400$ y $1100\text{ nm}$) con junta t\'orica EPDM. Permite medir iluminancia visible (\texttt{lx}) e infrarrojo (\texttt{ir}) evitando entrada de agua y condensaci\'on.
+};
+
+\node[callout=slateMain, text width=11.5cm] (c2) at (19.75, 7.65) {
+    {\bfseries\color{slateMain} 2. C\'amara Superior Estanca IP65 e Inspecci\'on Local}\\[2pt]
+    Envolvente polim\'erica \texttt{ASA/ABS} (transparente a RF en $2{,}4\text{ GHz}$) con cierre perimetral elastom\'erico. La pantalla \texttt{LCD RGB 16$\times$2} permanece apagada tras mirilla sellada y s\'olo se activa al accionar el pulsador exterior \texttt{IP67}.
+};
+
+\node[callout=forestGreen, text width=11.5cm] (c3) at (19.75, 4.95) {
+    {\bfseries\color{forestGreen} 3. Chimenea de Ventilaci\'on Pasiva y Aislamiento del \texttt{BME680}}\\[2pt]
+    Un tabique aislante separa el \texttt{BME680} del calor disipado por el regulador y el transceptor Wi-Fi del \texttt{ESP32-S3} (evita sesgos de $+2{,}5$ a $+4{,}0\,^\circ$C). Las lamas a $45^\circ$ con membrana \texttt{ePTFE} bloquean lluvia e insectos manteniendo ventilaci\'on natural.
+};
+
+\node[callout=alertRed, text width=11.5cm] (c4) at (19.75, 2.05) {
+    {\bfseries\color{alertRed} 4. Anclaje Forestal No Invasivo y Balance de Autonom\'ia}\\[2pt]
+    Fijaci\'on a $1{,}5\text{ m}$ mediante cincha textil de poli\'ester con separadores traseros de drenaje, sin perforar la corteza. Con celda \texttt{Li-Ion 18650} ($2500\text{ mAh}$), el nodo pasa de $\sim 24\text{ h}$ en modo continuo de banco a $\mathbf{58{,}5\text{ d\'ias}}$ en \textit{Deep-Sleep} cada $10\text{ min}$ ($I_{\text{media}} = 1{,}78\text{ mA}$).
+};
+
+% Punteros limpios desde las tarjetas a la seccion mecanica
+\draw[ptr=amberWarn]   (c1.west) -- (10.22, 10.36);
+\draw[ptr=slateMain]   (c2.west) -- (12.60, 7.65);
+\draw[ptr=forestGreen] (c3.west) -- (11.65, 3.15);
+\draw[ptr=alertRed]    (c4.west) -- (13.20, 2.05) -- (13.20, 0.82) -- (2.45, 0.82) -- (2.45, 5.88);
+
+\end{tikzpicture}
+\end{document}

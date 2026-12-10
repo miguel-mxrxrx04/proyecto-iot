@@ -8,31 +8,32 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta de ingenieria unificada (#1B365D, #2E6F40, #D97706, #B91C1C)
-\definecolor{navSlate}{HTML}{1B365D}
-\definecolor{forestGrn}{HTML}{2E6F40}
-\definecolor{warnAmber}{HTML}{D97706}
-\definecolor{critRed}{HTML}{B91C1C}
-\definecolor{edgeBg}{HTML}{F2F7F4}
-\definecolor{transBg}{HTML}{F1F5F9}
-\definecolor{procBg}{HTML}{F3F5F8}
-\definecolor{visBg}{HTML}{FCF7F0}
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
 \definecolor{cardBg}{HTML}{FFFFFF}
-\definecolor{slateText}{HTML}{1E293B}
-\definecolor{mutedText}{HTML}{475569}
+\definecolor{borderGray}{HTML}{CFD8DC}
+\definecolor{mutedText}{HTML}{52606D}
+\definecolor{barkDark}{HTML}{4A3B32}
+\definecolor{barkLight}{HTML}{6D584B}
 
 \begin{document}
 \begin{tikzpicture}[
+    x=1cm, y=1cm,
     font=\sffamily,
     >=Latex,
     layerbox/.style={
-        rounded corners=6pt,
-        line width=1.2pt,
+        fill=neutralBg,
+        rounded corners=5pt,
+        line width=1.15pt,
         inner sep=0pt
     },
     layerhdr/.style={
-        rounded corners=4pt,
-        minimum height=0.84cm,
+        rounded corners=3.5pt,
+        minimum height=0.82cm,
         text=white,
         font=\bfseries\small,
         align=center
@@ -42,218 +43,362 @@
         fill=cardBg,
         rounded corners=4pt,
         line width=0.95pt,
-        text=slateText,
-        inner sep=6.5pt,
+        text=slateMain,
+        inner sep=6pt,
         align=left
     },
     subpill/.style={
         draw=#1,
-        fill=#1!9,
+        fill=neutralBg,
         rounded corners=3pt,
         line width=0.75pt,
-        inner sep=4.5pt,
-        text=slateText,
+        inner sep=4.2pt,
+        text=slateMain,
         align=left,
         font=\scriptsize
     },
-    flowI2CBid/.style={<->, line width=1.3pt, draw=forestGrn},
-    flowMQTT/.style={->, line width=1.3pt, draw=navSlate},
-    flowSQL/.style={->, line width=1.3pt, draw=navSlate!85!black},
-    flowAlert/.style={->, line width=1.3pt, draw=critRed},
-    flowDash/.style={->, line width=1.1pt, dashed, draw=warnAmber!90!black},
+    callout/.style={
+        draw=#1,
+        fill=white,
+        line width=0.95pt,
+        rounded corners=3.5pt,
+        inner sep=5.5pt,
+        text=slateMain,
+        align=left,
+        font=\scriptsize
+    },
+    flowI2C/.style={<->, line width=1.3pt, draw=forestGreen},
+    flowMain/.style={->, line width=1.3pt, draw=slateMain},
+    flowWarn/.style={->, line width=1.15pt, dashed, draw=amberWarn},
+    flowAlert/.style={->, line width=1.3pt, draw=alertRed},
     lbl/.style={
         fill=white,
-        draw=slateText!30,
+        draw=borderGray,
         rounded corners=2.5pt,
         inner sep=2.5pt,
         font=\scriptsize\bfseries,
-        text=slateText,
+        text=slateMain,
         align=center
     }
 ]
 
-% ==================== CABECERA INSTITUCIONAL ====================
-\fill[navSlate, rounded corners=5pt] (0, 13.75) rectangle (32.6, 15.15);
-\node[anchor=west, text=white, font=\bfseries\large] at (0.5, 14.65)
-    {ARQUITECTURA F\'ISICA Y L\'OGICA DEL SISTEMA DE VIGILANCIA AMBIENTAL FORESTAL};
-\node[anchor=west, text=white!88, font=\footnotesize] at (0.5, 14.10)
-    {Adquisici\'on I2C aut\'onoma, cola circular Store-and-Forward, transporte MQTT, reglas con hist\'eresis, hipertabla TimescaleDB y alertas};
+% ==================== BLOQUE A: ARQUITECTURA DE 4 CAPAS (y shift = 13.15) ====================
+\begin{scope}[shift={(0, 13.15)}]
 
-\fill[forestGrn, rounded corners=3.5pt, draw=white!40, line width=0.6pt] (26.8, 13.98) rectangle (32.2, 14.92);
-\node[text=white, font=\bfseries\footnotesize, align=center] at (29.5, 14.60)
-    {ETSISI $\cdot$ UPM | IoT 2026/27};
-\node[text=white!92, font=\scriptsize\bfseries, align=center] at (29.5, 14.22)
+\fill[slateMain, rounded corners=5pt] (0, 13.65) rectangle (32.6, 15.05);
+\fill[forestGreen] (0, 13.52) rectangle (22.0, 13.65);
+\fill[amberWarn] (22.0, 13.52) rectangle (32.6, 13.65);
+
+\node[anchor=west, text=white, font=\bfseries\large] at (0.5, 14.55)
+    {SISTEMA DE VIGILANCIA AMBIENTAL FORESTAL: ARQUITECTURA Y DESPLIEGUE IP65};
+\node[anchor=west, text=white!88, font=\footnotesize] at (0.5, 14.00)
+    {A. Flujo extremo a extremo: ESP32-S3 (I2C, 2 s) -> MQTT (:1883) -> Total.js FLOW (Code) -> TimescaleDB, Grafana y Telegram};
+
+\fill[forestGreen, rounded corners=3.5pt, draw=white!35, line width=0.6pt] (26.7, 13.86) rectangle (32.2, 14.82);
+\node[text=white, font=\bfseries\footnotesize, align=center] at (29.45, 14.50)
+    {ETSISI - UPM | IoT 2026/27};
+\node[text=white!92, font=\scriptsize\bfseries, align=center] at (29.45, 14.12)
     {GRUPO 03 (\texttt{grupo\_03})};
 
-% ==================== FONDOS DE LAS 4 CAPAS ====================
-\filldraw[fill=edgeBg, draw=forestGrn, layerbox] (0.0, 1.10) rectangle (6.5, 13.40);
-\node[layerhdr, fill=forestGrn, minimum width=6.1cm] at (3.25, 12.82)
+% Fondos de las 4 capas
+\filldraw[draw=forestGreen, layerbox] (0.0, 1.05) rectangle (6.6, 13.25);
+\node[layerhdr, fill=forestGreen, minimum width=6.2cm] at (3.30, 12.68)
     {1. CAPA F\'ISICA Y NODO EDGE};
 
-\filldraw[fill=transBg, draw=navSlate, layerbox] (8.7, 1.10) rectangle (15.2, 13.40);
-\node[layerhdr, fill=navSlate, minimum width=6.1cm] at (11.95, 12.82)
+\filldraw[draw=slateMain, layerbox] (8.7, 1.05) rectangle (15.3, 13.25);
+\node[layerhdr, fill=slateMain, minimum width=6.2cm] at (12.00, 12.68)
     {2. CAPA DE TRANSPORTE};
 
-\filldraw[fill=procBg, draw=navSlate!90!black, layerbox] (17.4, 1.10) rectangle (23.9, 13.40);
-\node[layerhdr, fill=navSlate!90!black, minimum width=6.1cm] at (20.65, 12.82)
+\filldraw[draw=slateMain, layerbox] (17.4, 1.05) rectangle (24.0, 13.25);
+\node[layerhdr, fill=slateMain, minimum width=6.2cm] at (20.70, 12.68)
     {3. PROCESAMIENTO Y DATOS};
 
-\filldraw[fill=visBg, draw=warnAmber!90!black, layerbox] (26.1, 1.10) rectangle (32.6, 13.40);
-\node[layerhdr, fill=warnAmber!90!black, minimum width=6.1cm] at (29.35, 12.82)
+\filldraw[draw=amberWarn, layerbox] (26.0, 1.05) rectangle (32.6, 13.25);
+\node[layerhdr, fill=amberWarn, minimum width=6.2cm] at (29.30, 12.68)
     {4. VISUALIZACI\'ON Y ALERTAS};
 
-% ==================== CAPA 1: ELEMENTOS ====================
-\node[card=forestGrn, text width=5.65cm] (i2cbox) at (3.25, 9.78) {
-    {\bfseries\footnotesize Perif\'ericos en Bus I2C (\texttt{3.3 V})}\\[2pt]
-    {\scriptsize\color{mutedText}\textbf{Pines:} \texttt{SDA = GPIO 8} $\;|\;$ \texttt{SCL = GPIO 9}}\\[5pt]
+% Capa 1
+\node[card=forestGreen, text width=5.75cm] (i2cbox) at (3.30, 9.65) {
+    {\bfseries\footnotesize Perif\'ericos en Bus I2C (\texttt{3,3 V})}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{SDA = GPIO 8} $\;|\;$ \texttt{SCL = GPIO 9} (\texttt{100 kHz})}\\[5pt]
     \begin{tikzpicture}
-      \node[subpill=forestGrn, text width=5.3cm] at (0, 1.50)
+      \node[subpill=forestGreen, text width=5.35cm] at (0, 1.48)
         {\textbf{Grove BME680} (\texttt{0x76})\\Temperatura ($^\circ$C), Humedad (\%), Presi\'on (hPa)};
-      \node[subpill=forestGrn, text width=5.3cm] at (0, 0.42)
+      \node[subpill=forestGreen, text width=5.35cm] at (0, 0.40)
         {\textbf{Grove Sunlight v2.0 Si115X} (\texttt{0x53})\\Iluminancia visible (\texttt{lx}) y Radiaci\'on \texttt{IR}};
-      \node[subpill=forestGrn, text width=5.3cm] at (0, -0.66)
-        {\textbf{Grove LCD RGB 16$\times$2} (\texttt{0x3E} / \texttt{0x62})\\Sem\'aforo local aut\'onomo (Verde / \'Ambar / Rojo)};
+      \node[subpill=forestGreen, text width=5.35cm] at (0, -0.68)
+        {\textbf{Grove LCD RGB 16$\times$2} (\texttt{0x3E} / \texttt{0x62})\\Sem\'aforo local (Verde / Amarillo / Rojo)};
     \end{tikzpicture}
 };
 
-\node[card=forestGrn, text width=5.65cm] (esp32) at (3.25, 3.85) {
-    {\bfseries\footnotesize Controlador: \texttt{ESP32-S3-DevKitC-1}}\\[2pt]
-    {\scriptsize\color{mutedText}\texttt{N32R16V} (32 MB Flash / 16 MB OPI PSRAM)}\\[4pt]
+\node[card=forestGreen, text width=5.75cm] (esp32) at (3.30, 3.80) {
+    {\bfseries\footnotesize Microcontrolador: \texttt{ESP32-S3-DevKitC-1}}\\[2pt]
+    {\scriptsize\color{mutedText}Consola serie \texttt{USB CDC} a \texttt{115200 bps}}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Validaci\'on I2C:} Sonda \texttt{0x76}/\texttt{0x53} y filtro \texttt{NaN}\\
-    $\bullet$ \textbf{Ejecuci\'on:} Bucle no bloqueante (\texttt{millis()})\\
-    $\bullet$ \textbf{Hist\'eresis Edge:} $\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$\\
-    $\bullet$ \textbf{Store-and-Forward:} Cola circular FIFO\\
-    \hspace*{0.22cm}(\texttt{MAX\_QUEUE = 64} tramas, reloj NTP v\'alido)\\
-    $\bullet$ \textbf{Credenciales:} Aisladas en \texttt{secrets.example.h}\par}
+    $\bullet$ Muestreo no bloqueante con \texttt{millis()} (\texttt{2000 ms})\\
+    $\bullet$ Conversi\'on barom\'etrica $\text{Pa}/100 \to \text{hPa}$\\
+    $\bullet$ Redondeo a $0{,}1$ en $T$, $H$ y $P$\\
+    $\bullet$ Evaluaci\'on local aut\'onoma de umbrales:\\
+    \hspace*{0.22cm}\texttt{ROJA} ($>38/<5\,^\circ$C, $>85/<15\,\%$, $\text{IR}>12500$)\\
+    \hspace*{0.22cm}\texttt{AMARILLA} ($>30/<10\,^\circ$C, $>70/<25\,\%$, $\text{IR}>900$)\\
+    $\bullet$ Placeholders limpios: \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD}\par}
 };
 
-\draw[flowI2CBid] (i2cbox.south) -- node[lbl] {Bus I2C (\texttt{GPIO 8 / 9})} (esp32.north);
+\draw[flowI2C] (i2cbox.south) -- node[lbl] {Bus I2C (\texttt{GPIO 8 / 9})} (esp32.north);
 
-% ==================== CAPA 2: ELEMENTOS ====================
-\node[card=navSlate, text width=5.65cm] (sntp) at (11.95, 11.00) {
+% Capa 2
+\node[card=slateMain, text width=5.75cm] (sntp) at (12.00, 10.85) {
     {\bfseries\footnotesize Sincronizaci\'on Horaria SNTP}\\[3pt]
     {\scriptsize\raggedright
     $\bullet$ Servidores ROA: \texttt{hora.roa.es} / \texttt{minuto.roa.es}\\
-    $\bullet$ Zona POSIX: \texttt{CET-1CEST,M3.5.0,M10.5.0/3}\\
+    $\bullet$ Regla POSIX: \texttt{CET-1CEST,M3.5.0,M10.5.0/3}\\
     $\bullet$ Marca ISO 8601: \texttt{YYYY-MM-DD HH:MM:SS+01}\par}
 };
 
-\node[card=navSlate, text width=5.65cm] (mqtt) at (11.95, 7.25) {
+\node[card=slateMain, text width=5.75cm] (mqtt) at (12.00, 7.20) {
     {\bfseries\footnotesize Enlace Wi-Fi STA y Broker MQTT}\\[2pt]
-    {\scriptsize\color{mutedText}\texttt{mqtt.iot.etsisi.upm.es:1883} (WSS \texttt{:443})}\\[4pt]
+    {\scriptsize\color{mutedText}\texttt{mqtt.iot.etsisi.upm.es:1883} (TCP)}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Buffer MQTT:} \texttt{setBufferSize(512)}\\
-    $\bullet$ \textbf{Client ID \'unico:} \texttt{grupo\_03-<MAC>}\\
-    $\bullet$ \textbf{Last Will (LWT):} Evento \texttt{OFFLINE} en ca\'ida\\
-    $\bullet$ \textbf{Reenv\'io:} Drenaje FIFO por lotes al reconectar\par}
+    $\bullet$ Identificador de nodo: \texttt{Client ID = "grupo\_03"}\\
+    $\bullet$ Reconexi\'on autom\'atica supervisada en \texttt{loop()}\\
+    $\bullet$ Mantenimiento de sesi\'on: \texttt{mqttClient.loop()}\\
+    $\bullet$ Suscripci\'on de prueba: \texttt{iot/grupo\_03/pfa/test}\par}
 };
 
-\node[card=navSlate, text width=5.65cm] (jsoncard) at (11.95, 3.12) {
-    {\bfseries\footnotesize T\'opicos y Contrato JSON (9 campos)}\\[3pt]
+\node[card=slateMain, text width=5.75cm] (jsoncard) at (12.00, 3.20) {
+    {\bfseries\footnotesize Contrato JSON de Telemetr\'ia (9 campos)}\\[3pt]
     {\scriptsize\raggedright
-    \textbf{Telemetr\'ia:} \texttt{iot/grupo\_03/pfa/telemetry}\\
-    \textbf{Eventos:} \texttt{iot/grupo\_03/pfa/event} $\;|\;$ \textbf{Test:} \texttt{.../test}\\[3pt]
-    \textbf{Payload:} \texttt{device\_id} (\texttt{"grupo\_03"}), \texttt{timestamp},\\
+    \textbf{T\'opico:} \texttt{iot/grupo\_03/pfa/telemetry}\\[3pt]
+    \texttt{device\_id} (\texttt{"grupo\_03"}), \texttt{timestamp},\\
     \texttt{latitude} (\texttt{40.416775}), \texttt{longitude} (\texttt{-3.703790}),\\
     \texttt{temperature}, \texttt{humidity}, \texttt{atmosphericPressure},\\
     \texttt{illuminance}, \texttt{ir}\par}
 };
 
-\draw[flowDash] (sntp.south) -- node[lbl] {UDP 123 (NTP)} (mqtt.north);
-\draw[flowMQTT] (mqtt.south) -- node[lbl] {Trama JSON validada} (jsoncard.north);
+\draw[flowWarn] (sntp.south) -- node[lbl] {UDP 123 (NTP)} (mqtt.north);
+\draw[flowMain] (mqtt.south) -- node[lbl] {Payload JSON (\texttt{\textasciitilde 215 B})} (jsoncard.north);
 
-% ==================== CAPA 3: ELEMENTOS ====================
-\node[card=navSlate!90!black, text width=5.65cm] (flow) at (20.65, 9.60) {
-    {\bfseries\footnotesize Motor de Reglas: \texttt{Total.js FLOW}}\\[2pt]
-    {\scriptsize\color{mutedText}Flujo \texttt{[IoT] GM 03} $\cdot$ Nodo \texttt{Code} (3 salidas)}\\[4pt]
+% Capa 3
+\node[card=slateMain, text width=5.75cm] (flow) at (20.70, 9.55) {
+    {\bfseries\footnotesize Procesamiento: \texttt{Total.js FLOW} (\texttt{[IoT] GM 03})}\\[2pt]
+    {\scriptsize\color{mutedText}\texttt{MQTT Subscriber} (\texttt{grupo\_03\_flow}) + Nodos \texttt{Code}}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Estados:} \texttt{NORMAL} / \texttt{PRECAUCION} / \texttt{ALERTA}\\
-    $\bullet$ \textbf{Incendio:} $T \ge 32\,^\circ\text{C} \land H \le 30\%$\\
-    $\bullet$ \textbf{Banda muerta:} $\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$\\
-    $\bullet$ \textbf{Enfriamiento:} \texttt{COOLDOWN\_MS = 60000}\\
-    $\bullet$ \textbf{Chat ID:} \texttt{global.telegramChatIdGrupo03}\\[2pt]
-    \textbf{Rutas:} \texttt{Out 1} $\to$ SQL $\;|\;$ \texttt{Out 2} $\to$ Event $\;|\;$ \texttt{Out 3} $\to$ Bot\par}
+    $\bullet$ \textbf{Code 1 (Parser):} Deserializa JSON en 2 ramas:\\
+    \hspace*{0.22cm}\texttt{Out 1} $\to$ Inserci\'on directa en \texttt{TimescaleDB}\\
+    \hspace*{0.22cm}\texttt{Out 2} $\to$ Motor de reglas y alertas\\
+    $\bullet$ \textbf{Code 2 (Reglas):} Umbrales 100\,\% alineados con\\
+    \hspace*{0.22cm}firmware y banda muerta ($\Delta T=1{,}0\,^\circ$C, $\Delta H=3{,}0\,\%$)\\
+    $\bullet$ \textbf{Anti-saturaci\'on:} Deduplicaci\'on por firma\\
+    \hspace*{0.22cm}\texttt{nivelActual + "|" + clavesAlerta}\par}
 };
 
-\node[card=navSlate!90!black, text width=5.65cm] (db) at (20.65, 3.55) {
+\node[card=slateMain, text width=5.75cm] (db) at (20.70, 3.55) {
     {\bfseries\footnotesize Persistencia: \texttt{TimescaleDB / PostgreSQL}}\\[2pt]
-    {\scriptsize\color{mutedText}\texttt{iot.etsisi.upm.es:5433} $\cdot$ \texttt{public.telemetries}}\\[4pt]
+    {\scriptsize\color{mutedText}\texttt{tsDB-asig-dsi:5432} $\cdot$ BD \texttt{iot\_gm03}}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Clave compuesta:} \texttt{PK ("id", "timestamp")}\\
-    $\bullet$ \textbf{Hipertabla:} \texttt{create\_hypertable('timestamp')}\\
-    $\bullet$ \textbf{\'Indice:} \texttt{("device\_id", "timestamp" DESC)}\\
-    $\bullet$ \textbf{Inserci\'on (11 columnas de datos):}\\
+    $\bullet$ Hipertabla \texttt{public.telemetries}\\
+    $\bullet$ Clave compuesta: \texttt{PK ("id", "timestamp")}\\
+    $\bullet$ \texttt{INSERT} parametrizado de las 9 propiedades:\\
     \hspace*{0.22cm}\texttt{timestamp}, \texttt{device\_id}, \texttt{latitude}, \texttt{longitude},\\
     \hspace*{0.22cm}\texttt{temperature}, \texttt{humidity},\\
-    \hspace*{0.22cm}\texttt{atmospheric\_pressure}, \texttt{illuminance}, \texttt{ir},\\
-    \hspace*{0.22cm}\texttt{state}, \texttt{reason}\par}
+    \hspace*{0.22cm}\texttt{atmospheric\_pressure}, \texttt{illuminance}, \texttt{ir}\\
+    $\bullet$ Columnas \texttt{state} y \texttt{reason} evaluadas con \texttt{COALESCE}\par}
 };
 
-\draw[flowSQL] (flow.south) -- node[lbl] {\texttt{Out 1}: \texttt{INSERT} (11 cols)} (db.north);
+\draw[flowMain] (flow.south) -- node[lbl] {\texttt{Out 1}: \texttt{INSERT} (9 campos)} (db.north);
 
-% ==================== CAPA 4: ELEMENTOS ====================
-\node[card=critRed, text width=5.65cm] (tg) at (29.35, 9.75) {
-    {\bfseries\footnotesize Alertas Proactivas: \texttt{Telegram Bot}}\\[2pt]
-    {\scriptsize\color{mutedText}\texttt{@IoT\_26\_grupo\_03\_bot}}\\[4pt]
+% Capa 4
+\node[card=alertRed, text width=5.75cm] (tg) at (29.30, 9.65) {
+    {\bfseries\footnotesize Alertas y Consulta: \texttt{Telegram Bot}}\\[2pt]
+    {\scriptsize\color{mutedText}Placeholder limpio: \texttt{TELEGRAM\_BOT\_TOKEN}}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Registro:} Comando \texttt{/start} vincula \texttt{chat\_id}\\
-    \hspace*{0.22cm}en memoria global sin valores fijos\\
-    $\bullet$ \textbf{Disparo:} Entrada en \texttt{PRECAUCION} / \texttt{ALERTA}\\
-    \hspace*{0.22cm}o persistencia tras \texttt{60 s} de cooldown\\
-    $\bullet$ \textbf{Mensaje:} Nivel, causa, lecturas y hora ISO\par}
+    $\bullet$ \textbf{Telegram Sender (Push):} Disparo exclusivo\\
+    \hspace*{0.22cm}ante cambio de nivel (\texttt{VERDE / AMARILLA / ROJA})\\
+    \hspace*{0.22cm}o variaci\'on en las variables fuera de rango\\
+    $\bullet$ \textbf{Telegram Receiver (\texttt{/history}, \texttt{/start}):}\\
+    \hspace*{0.22cm}Consulta SQL \texttt{LIMIT 1} bajo demanda con la\\
+    \hspace*{0.22cm}\'ultima observaci\'on registrada del nodo\par}
 };
 
-\node[card=warnAmber!90!black, text width=5.65cm] (grafana) at (29.35, 3.85) {
-    {\bfseries\footnotesize Monitorizaci\'on: \texttt{Grafana}}\\[2pt]
-    {\scriptsize\color{mutedText}\texttt{grafana.iot.etsisi.upm.es} (\texttt{Europe/Madrid})}\\[4pt]
+\node[card=amberWarn, text width=5.75cm] (grafana) at (29.30, 3.80) {
+    {\bfseries\footnotesize Anal\'itica Visual: \texttt{Grafana v13.2.1}}\\[2pt]
+    {\scriptsize\color{mutedText}Zona \texttt{Europe/Madrid} $\cdot$ Refresco \texttt{5 s} (\texttt{now-6h})}\\[4pt]
     {\scriptsize\raggedright
-    $\bullet$ \textbf{Dashboard Operativo (15 paneles):} Estado,\\
-    \hspace*{0.22cm}gauges, series cronol\'ogicas, mapa y tabla\\
-    $\bullet$ \textbf{Dashboard Anal\'itico (11 paneles):}\\
-    \hspace*{0.22cm}-- \'Indice de Angstr\"om: $I = \frac{H}{20} + \frac{27 - T}{10}$\\
-    \hspace*{0.22cm}-- Ratio \texttt{IR/lx}, XY Chart y \texttt{State Timeline}\\
-    $\bullet$ \textbf{Consultas SQL:} \texttt{\$\_\_timeFilter} + \texttt{LIMIT 60}\par}
+    $\bullet$ \textbf{Cuadro de mando de 15 paneles (5 filas):}\\
+    \hspace*{0.22cm}1. Estado \texttt{COALESCE}, Gauges $T$/$H$, Stats \texttt{LIMIT 100}\\
+    \hspace*{0.22cm}2. \texttt{State Timeline} y series $T$/$H$ con umbrales\\
+    \hspace*{0.22cm}3. Correlaci\'on t\'ermica de doble eje ($T$ vs. $H$)\\
+    \hspace*{0.22cm}4. Hist\'oricos de presi\'on, luz visible e \texttt{IR}\\
+    \hspace*{0.22cm}5. Tabla de auditor\'ia (\'ultimas 25 lecturas)\par}
 };
 
-% ==================== CONEXIONES EN PASILLOS LIBRES ====================
-\draw[flowMQTT] ([yshift=0.45cm]esp32.east) -- (7.60, 4.30) -- (7.60, 7.25) -- (mqtt.west);
-\node[lbl] at (7.60, 5.80) {Wi-Fi STA\\MQTT \texttt{:1883}};
+% Conexiones entre capas
+\draw[flowMain] ([yshift=0.45cm]esp32.east) -- (7.65, 4.25) -- (7.65, 7.20) -- (mqtt.west);
+\node[lbl] at (7.65, 5.75) {Wi-Fi STA\\MQTT \texttt{:1883}};
 
-\draw[flowMQTT] ([yshift=0.55cm]mqtt.east) -- (16.00, 7.80) -- (16.00, 10.15) -- ([yshift=0.55cm]flow.west);
-\node[lbl] at (16.30, 9.55) {Sub\\[-1pt]\texttt{.../telemetry}};
+\draw[flowMain] ([yshift=0.45cm]mqtt.east) -- (16.35, 7.65) -- (16.35, 9.95) -- ([yshift=0.40cm]flow.west);
+\node[lbl] at (16.35, 8.85) {Sub\\[-1pt]\texttt{.../telemetry}};
 
-\draw[flowDash] ([yshift=-0.85cm]flow.west) -- (16.60, 8.75) -- (16.60, 6.65) -- ([yshift=-0.60cm]mqtt.east);
-\node[lbl] at (16.30, 7.20) {\texttt{Out 2}\\[-1pt]\texttt{.../event}};
+\draw[flowAlert] ([yshift=0.45cm]flow.east) -- ([yshift=0.35cm]tg.west);
+\node[lbl] at (25.00, 10.45) {\texttt{Code 2}: Alerta};
 
-\draw[flowAlert] ([yshift=0.55cm]flow.east) -- ([yshift=0.40cm]tg.west);
-\node[lbl] at (25.00, 10.60) {\texttt{Out 3}: Aviso};
+\draw[flowWarn] ([yshift=-0.55cm]tg.west) -- (25.00, 9.10) -- (25.00, 4.45) -- ([yshift=0.90cm]db.east);
+\node[lbl] at (25.00, 6.85) {\texttt{/history}\\[-1pt]\texttt{LIMIT 1}};
 
-\draw[flowDash, draw=critRed!85!black] ([yshift=-0.55cm]tg.west) -- ([yshift=-0.40cm]flow.east);
-\node[lbl] at (25.00, 8.75) {\texttt{/start} (\texttt{chat\_id})};
+\draw[flowMain] ([yshift=-0.25cm]db.east) -- (25.00, 3.30) -- (25.00, 3.55) -- ([yshift=-0.25cm]grafana.west);
+\node[lbl] at (25.00, 2.75) {Consultas SQL};
 
-\draw[flowSQL] (db.east) -- (25.00, 3.55) -- (25.00, 3.85) -- (grafana.west);
-\node[lbl] at (25.00, 4.35) {SQL\\[-1pt]\texttt{LIMIT 60}};
+% Leyenda del bloque A
+\filldraw[fill=white, draw=borderGray, rounded corners=4pt, line width=0.8pt]
+    (0.0, 0.15) rectangle (32.6, 0.82);
+\draw[flowI2C] (0.6, 0.48) -- (1.6, 0.48);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateMain] at (1.75, 0.48)
+    {Bus local I2C (\texttt{GPIO 8 / 9})};
+\draw[flowMain] (7.6, 0.48) -- (8.6, 0.48);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateMain] at (8.75, 0.48)
+    {Flujo principal de datos (\texttt{MQTT -> Flow -> SQL -> Grafana})};
+\draw[flowWarn] (17.8, 0.48) -- (18.8, 0.48);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateMain] at (18.95, 0.48)
+    {Sincronizaci\'on SNTP y consulta bajo demanda (\texttt{/history})};
+\draw[flowAlert] (26.6, 0.48) -- (27.6, 0.48);
+\node[anchor=west, font=\scriptsize\bfseries, text=slateMain] at (27.75, 0.48)
+    {Notificaci\'on push Telegram};
 
-% ==================== LEYENDA INFERIOR ====================
-\filldraw[fill=white, draw=slateText!30, rounded corners=4pt, line width=0.8pt]
-    (0.0, 0.10) rectangle (32.6, 0.82);
+\end{scope}
 
-\draw[flowI2CBid] (0.6, 0.46) -- (1.6, 0.46);
-\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (1.75, 0.46)
-    {Bus f\'isico I2C (\texttt{SDA=8, SCL=9})};
+% ==================== BLOQUE B: DISENO MECANICO IP65 EN ARBOL (y: 0 -> 12.75) ====================
+\fill[forestGreen, rounded corners=5pt] (0, 11.80) rectangle (32.6, 12.82);
+\node[anchor=west, text=white, font=\bfseries\normalsize] at (0.5, 12.46)
+    {B. TRANSICI\'ON A DESPLIEGUE EN CAMPO: DISE\~NO MEC\'ANICO Y T\'ERMICO DEL ENCAPSULADO IP65 EN \'ARBOL};
+\node[anchor=west, text=white!88, font=\scriptsize] at (0.5, 12.04)
+    {Secci\'on constructiva: ventana superior UV para Si115X, chimenea pasiva aislada para BME680, fijaci\'on no invasiva y autonom\'ia Deep-Sleep};
+\node[anchor=east, text=white, font=\bfseries\footnotesize] at (32.1, 12.31)
+    {IP65 $\cdot$ LI-ION 18650 (2500 mAh)};
 
-\draw[flowMQTT] (7.4, 0.46) -- (8.4, 0.46);
-\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (8.55, 0.46)
-    {Telemetr\'ia y persistencia (\texttt{MQTT / SQL})};
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+    (0, 0.0) rectangle (32.6, 11.55);
 
-\draw[flowDash] (15.4, 0.46) -- (16.4, 0.46);
-\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (16.55, 0.46)
-    {Reloj SNTP / Eventos derivados (\texttt{.../event})};
+% Tronco y sujecion
+\fill[barkLight, rounded corners=2pt] (1.2, 0.50) rectangle (3.9, 11.05);
+\foreach \x in {1.60, 2.05, 2.50, 2.95, 3.40} {
+    \draw[barkDark, line width=1.1pt] (\x, 0.50) -- (\x, 11.05);
+}
+\node[fill=barkDark, text=white, font=\scriptsize\bfseries, rounded corners=2pt,
+      inner sep=3pt, align=center] at (2.55, 10.35)
+    {Tronco\\forestal};
 
-\draw[flowAlert] (24.5, 0.46) -- (25.5, 0.46);
-\node[anchor=west, font=\scriptsize\bfseries, text=slateText] at (25.65, 0.46)
-    {Canal de alertas Telegram (\texttt{@IoT\_26\_grupo\_03\_bot})};
+\filldraw[fill=slateMain!85, draw=slateMain] (3.9, 8.25) rectangle (4.55, 8.95);
+\filldraw[fill=slateMain!85, draw=slateMain] (3.9, 3.35) rectangle (4.55, 4.05);
+
+\filldraw[fill=amberWarn!85, draw=amberWarn!60!black, line width=0.9pt]
+    (1.00, 5.95) rectangle (4.70, 6.55);
+\filldraw[fill=slateMain, draw=white, line width=0.6pt, rounded corners=1.5pt]
+    (2.15, 5.85) rectangle (2.95, 6.65);
+\node[text=white, font=\tiny\bfseries] at (2.55, 6.25) {TENSOR};
+
+\draw[<->, line width=0.9pt, forestGreen] (0.62, 0.60) -- (0.62, 6.25)
+    node[midway, fill=neutralBg, inner sep=2pt, rotate=90, font=\scriptsize\bfseries, text=forestGreen]
+    {Altura $h = 1{,}5\text{ m}$};
+
+% Seccion caja IP65
+\filldraw[fill=slateMain!18, draw=slateMain, line width=1.5pt, rounded corners=5pt]
+    (4.55, 4.00) rectangle (13.35, 10.20);
+\filldraw[fill=white, draw=slateMain!65, line width=0.9pt, rounded corners=3pt]
+    (4.95, 4.35) rectangle (12.95, 9.80);
+
+% Tejadillo inclinado + ventana UV
+\filldraw[fill=slateMain, draw=slateMain]
+    (4.35, 10.20) -- (13.65, 9.95) -- (13.65, 10.28) -- (4.35, 10.58) -- cycle;
+\filldraw[fill=amberWarn!22, draw=amberWarn, line width=1.3pt]
+    (7.15, 10.02) rectangle (10.75, 10.44);
+\fill[alertRed] (7.22, 10.02) circle (2.3pt);
+\fill[alertRed] (10.68, 10.02) circle (2.3pt);
+
+\foreach \rx in {7.85, 8.95, 10.05} {
+    \draw[->, line width=1.1pt, amberWarn] (\rx, 11.25) -- (\rx, 10.52);
+}
+\node[font=\scriptsize\bfseries, text=amberWarn!85!black] at (8.95, 11.38)
+    {Radiaci\'on solar (\texttt{Vis lx} + \texttt{IR})};
+
+\filldraw[fill=forestGreen!14, draw=forestGreen, line width=1.0pt, rounded corners=2pt]
+    (7.45, 9.02) rectangle (10.45, 9.68);
+\node[font=\scriptsize\bfseries, text=forestGreen] at (8.95, 9.35)
+    {\texttt{Si115X} (\texttt{0x53})};
+
+\fill[alertRed] (4.75, 9.60) circle (2.2pt);
+\fill[alertRed] (13.15, 9.60) circle (2.2pt);
+\fill[alertRed] (4.75, 4.55) circle (2.2pt);
+\fill[alertRed] (13.15, 4.55) circle (2.2pt);
+
+\filldraw[fill=slateMain!10, draw=slateMain, line width=1.05pt, rounded corners=2.5pt]
+    (5.30, 6.10) rectangle (8.75, 8.45);
+\node[font=\scriptsize\bfseries, text=slateMain, align=center] at (7.02, 7.28)
+    {\texttt{ESP32-S3-DevKitC-1}\\{\tiny Antena PCB Wi-Fi 2,4 GHz}\\{\tiny Bus I2C (\texttt{GPIO 8 / 9})}\\{\tiny \textit{Deep-Sleep}: $7\,\mu\text{A}$}};
+
+\filldraw[fill=forestGreen!18, draw=forestGreen, line width=1.1pt]
+    (12.95, 6.80) rectangle (13.35, 8.35);
+\filldraw[fill=forestGreen!10, draw=forestGreen, line width=0.95pt, rounded corners=2pt]
+    (10.05, 6.90) rectangle (12.80, 8.25);
+\node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (11.42, 7.58)
+    {\texttt{LCD RGB 16$\times$2}\\{\tiny (\texttt{0x3E/0x62}) bajo demanda}};
+
+\filldraw[fill=amberWarn, draw=slateMain, line width=0.8pt, rounded corners=1pt]
+    (13.35, 6.10) rectangle (13.62, 6.52);
+
+\filldraw[fill=amberWarn!15, draw=amberWarn!90!black, line width=1.05pt, rounded corners=3pt]
+    (5.30, 4.65) rectangle (11.95, 5.72);
+\node[font=\scriptsize\bfseries, text=slateMain, align=center] at (8.62, 5.18)
+    {Celda \texttt{Li-Ion 18650} ($3{,}7\text{ V}$, $2500\text{ mAh}$)\\{\tiny M\'odulo protector y gestor de carga BMS}};
+
+\fill[amberWarn!45] (4.95, 4.00) rectangle (12.95, 4.35);
+\node[font=\tiny\bfseries, text=slateMain] at (8.35, 4.17)
+    {TABIQUE AISLANTE T\'ERMICO ($k < 0{,}04\text{ W/mK}$)};
+\filldraw[fill=slateMain, draw=white, line width=0.5pt] (12.30, 3.92) rectangle (12.66, 4.42);
+\draw[line width=1.1pt, forestGreen] (8.75, 6.45) -- (12.48, 6.45) -- (12.48, 2.55) -- (11.15, 2.55);
+
+% Chimenea inferior
+\filldraw[fill=forestGreen!8, draw=forestGreen, line width=1.25pt, rounded corners=3pt]
+    (5.65, 1.05) rectangle (12.25, 4.00);
+\foreach \ly in {1.55, 2.15, 2.75, 3.35} {
+    \draw[line width=1.6pt, slateMain] (5.35, \ly-0.22) -- (5.90, \ly+0.18);
+    \draw[line width=1.6pt, slateMain] (12.55, \ly-0.22) -- (12.00, \ly+0.18);
+}
+\draw[densely dashed, line width=1.0pt, alertRed] (6.10, 1.25) -- (6.10, 3.75);
+\draw[densely dashed, line width=1.0pt, alertRed] (11.80, 1.25) -- (11.80, 3.75);
+
+\filldraw[fill=white, draw=forestGreen, line width=1.15pt, rounded corners=2.5pt]
+    (6.75, 1.92) rectangle (11.15, 3.18);
+\node[font=\scriptsize\bfseries, text=forestGreen, align=center] at (8.95, 2.55)
+    {\texttt{Grove BME680} (\texttt{0x76})\\{\tiny $T$ ($^\circ$C), $H$ (\%), $P$ (hPa) aislados}};
+
+\draw[->, line width=1.1pt, forestGreen] (4.55, 1.95) to[out=0, in=180] (6.65, 2.30);
+\draw[->, line width=1.1pt, forestGreen] (11.25, 2.25) to[out=0, in=180] (13.30, 1.90);
+\node[font=\tiny\bfseries, text=forestGreen] at (8.95, 1.38)
+    {Flujo laminar de aire ambiente (malla hidrof\'obica ePTFE)};
+
+% Tarjetas explicativas del bloque B (2 columnas limpias en x: 14.5 -> 32.1)
+\node[callout=amberWarn, text width=8.1cm] (b1) at (18.85, 8.70) {
+    {\bfseries\color{amberWarn!85!black} 1. Ventana Superior de Policarbonato UV (\texttt{Si115X})}\\[3pt]
+    Disco estabilizado frente a UV ($e = 2\text{ mm}$, transmitancia $>88\,\%$ en $400\text{--}1100\text{ nm}$) sellado con junta t\'orica EPDM. Garantiza lectura directa de iluminancia visible (\texttt{lx}) e infrarrojo (\texttt{ir}) sin condensaci\'on interior.
+};
+
+\node[callout=slateMain, text width=8.1cm] (b2) at (27.75, 8.70) {
+    {\bfseries\color{slateMain} 2. Envolvente Estanca ASA/ABS IP65 y Mirilla LCD}\\[3pt]
+    Pol\'imero transparente a radiofrecuencia en $2{,}4\text{ GHz}$ con junta perimetral continua. El display \texttt{LCD RGB 16$\times$2} permanece apagado en campo y se enciende mediante pulsador estanco \texttt{IP67} para lectura in situ.
+};
+
+\node[callout=forestGreen, text width=8.1cm] (b3) at (18.85, 3.65) {
+    {\bfseries\color{forestGreen} 3. Chimenea Pasiva anti-Autocalentamiento (\texttt{BME680})}\\[3pt]
+    El tabique aislante separa el \texttt{BME680} del calor del \texttt{ESP32-S3} (evita desviaciones de $+2{,}5$ a $+4{,}0\,^\circ$C). Las lamas a $45^\circ$ y la malla hidrof\'obica \texttt{ePTFE} permiten circulaci\'on convectiva bloqueando agua e insectos.
+};
+
+\node[callout=alertRed, text width=8.1cm] (b4) at (27.75, 3.65) {
+    {\bfseries\color{alertRed} 4. Sujeci\'on por Cincha y Balance de Autonom\'ia Real}\\[3pt]
+    Cincha textil de poli\'ester a $1{,}5\text{ m}$ con tacos de drenaje sin da\~nar el tronco. Con celda \texttt{Li-Ion 18650} ($2500\text{ mAh}$), la autonom\'ia pasa de $\sim 24\text{ h}$ en modo continuo ($104\text{ mA}$) a $\mathbf{58{,}5\text{ d\'ias}}$ en \textit{Deep-Sleep} cada $10\text{ min}$ ($1{,}78\text{ mA}$).
+};
+
+\draw[->, line width=0.95pt, amberWarn]   (b1.west) -- (10.82, 10.22);
+\draw[->, line width=0.95pt, forestGreen] (b3.west) -- (12.35, 2.95);
 
 \end{tikzpicture}
 \end{document}

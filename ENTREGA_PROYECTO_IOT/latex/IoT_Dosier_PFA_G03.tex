@@ -4,18 +4,17 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \usepackage{microtype}
-\usepackage[a4paper,top=2.35cm,bottom=2.35cm,left=2.25cm,right=2.25cm,headheight=15pt]{geometry}
+\usepackage[a4paper,top=2.30cm,bottom=2.30cm,left=2.20cm,right=2.20cm,headheight=15pt]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{longtable}
 \usepackage{array}
 \usepackage{colortbl}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{xcolor}
-\usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{listings}
@@ -26,54 +25,48 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[hidelinks,pdftitle={Dosier Tecnico PFA IoT - Grupo 03},pdfauthor={Grupo 03 - ETSISI UPM}]{hyperref}
 
-% Etiquetas estructurales en castellano
-\renewcommand{\contentsname}{\'Indice General}
+\renewcommand{\contentsname}{\'Indice de Contenidos}
 \renewcommand{\figurename}{Figura}
 \renewcommand{\tablename}{Tabla}
 \renewcommand{\lstlistingname}{Listado}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.2pt}
-\emergencystretch=2.2em
+\setlength{\parskip}{5.5pt}
+\emergencystretch=2.0em
 
-% Paleta de ingenieria unificada (#1B365D, #2E6F40, #D97706, #B91C1C)
-\definecolor{upmNavy}{HTML}{1B365D}
-\definecolor{upmBlue}{HTML}{1B365D}
-\definecolor{forestTeal}{HTML}{2E6F40}
-\definecolor{upmAccent}{HTML}{D97706}
-\definecolor{slateDark}{HTML}{0F172A}
-\definecolor{slateMuted}{HTML}{475569}
-\definecolor{rowAlt}{HTML}{F8FAFC}
-\definecolor{codeBg}{HTML}{F8FAFC}
-\definecolor{cardBorder}{HTML}{CBD5E1}
-\definecolor{stNormal}{HTML}{2E6F40}
-\definecolor{stPrec}{HTML}{D97706}
-\definecolor{stAlert}{HTML}{B91C1C}
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
+\definecolor{borderGray}{HTML}{CFD8DC}
+\definecolor{mutedText}{HTML}{52606D}
 
 % Formato de secciones
 \titleformat{\section}
-  {\normalfont\sffamily\Large\bfseries\color{upmNavy}}
-  {\thesection.}{0.55em}{}[\vspace{2pt}{\color{upmNavy!45}\titlerule[0.8pt]}]
+  {\normalfont\sffamily\Large\bfseries\color{slateMain}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}{\color{forestGreen!65}\titlerule[0.8pt]}]
 \titleformat{\subsection}
-  {\normalfont\sffamily\large\bfseries\color{upmNavy}}
+  {\normalfont\sffamily\large\bfseries\color{forestGreen}}
   {\thesubsection.}{0.5em}{}
 \titleformat{\subsubsection}
-  {\normalfont\sffamily\normalsize\bfseries\color{forestTeal}}
+  {\normalfont\sffamily\normalsize\bfseries\color{slateMain}}
   {\thesubsubsection.}{0.45em}{}
 
 % Cabeceras y pies
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{slateMuted}Vigilancia Ambiental Forestal --- Proyecto Fin de Asignatura (IoT)}
-\fancyhead[R]{\sffamily\footnotesize\bfseries\color{upmNavy}ETSISI $\cdot$ UPM | Grupo 03 (\texttt{grupo\_03})}
-\fancyfoot[L]{\sffamily\footnotesize\color{slateMuted}Escuela T\'ecnica Superior de Ingenier\'ia de Sistemas Inform\'aticos}
-\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{upmNavy}P\'agina \thepage}
+\fancyhead[L]{\sffamily\footnotesize\color{mutedText}Vigilancia Ambiental Forestal y Protecci\'on Preventiva (IoT)}
+\fancyhead[R]{\sffamily\footnotesize\bfseries\color{slateMain}ETSISI - UPM | Grupo 03 (\texttt{grupo\_03})}
+\fancyfoot[L]{\sffamily\footnotesize\color{mutedText}Escuela T\'ecnica Superior de Ingenier\'ia de Sistemas Inform\'aticos}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{slateMain}P\'agina \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
 % Lenguaje JavaScript para listings
 \lstdefinelanguage{JavaScript}{
-  keywords={const,let,var,if,else,for,while,return,try,catch,typeof,function,true,false,null,new,Object,Number,String,Date,JSON},
+  keywords={const,let,var,if,else,for,while,return,try,catch,typeof,function,true,false,null,new,Object,Number,String,Date,JSON,Array},
   sensitive=true,
   comment=[l]{//},
   morecomment=[s]{/*}{*/},
@@ -82,18 +75,18 @@
 }
 
 \lstdefinestyle{upmcode}{
-  backgroundcolor=\color{codeBg},
-  basicstyle=\ttfamily\scriptsize\color{slateDark},
-  keywordstyle=\bfseries\color{upmNavy},
-  commentstyle=\itshape\color{slateMuted},
-  stringstyle=\color{forestTeal!90!black},
+  backgroundcolor=\color{neutralBg},
+  basicstyle=\ttfamily\scriptsize\color{slateMain},
+  keywordstyle=\bfseries\color{forestGreen},
+  commentstyle=\itshape\color{mutedText},
+  stringstyle=\color{amberWarn!85!black},
   numbers=left,
-  numberstyle=\tiny\sffamily\color{slateMuted},
+  numberstyle=\tiny\sffamily\color{mutedText},
   numbersep=7pt,
   stepnumber=1,
   frame=single,
   framerule=0.5pt,
-  rulecolor=\color{cardBorder},
+  rulecolor=\color{borderGray},
   tabsize=2,
   breaklines=true,
   breakatwhitespace=false,
@@ -112,343 +105,317 @@
 
 \begin{document}
 
-% ==================== PORTADA INSTITUCIONAL ====================
+% ==================== PORTADA ====================
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture, overlay]
-    \fill[upmNavy] (current page.north west) rectangle ([yshift=-5.1cm]current page.north east);
-    \fill[upmAccent] ([yshift=-5.1cm]current page.north west) rectangle ([xshift=14cm,yshift=-5.3cm]current page.north west);
-    \fill[forestTeal] ([xshift=14cm,yshift=-5.1cm]current page.north west) rectangle ([yshift=-5.3cm]current page.north east);
-    \fill[upmNavy] (current page.south west) rectangle ([yshift=1.6cm]current page.south east);
+    \fill[slateMain] (current page.north west) rectangle ([yshift=-5.0cm]current page.north east);
+    \fill[forestGreen] ([yshift=-5.0cm]current page.north west) rectangle ([xshift=13.5cm,yshift=-5.22cm]current page.north west);
+    \fill[amberWarn] ([xshift=13.5cm,yshift=-5.0cm]current page.north west) rectangle ([yshift=-5.22cm]current page.north east);
+    \fill[slateMain] (current page.south west) rectangle ([yshift=1.55cm]current page.south east);
 \end{tikzpicture}
 
-\vspace*{-1.1cm}
+\vspace*{-1.05cm}
 {\sffamily\color{white}
 \textbf{\large UNIVERSIDAD POLIT\'ECNICA DE MADRID}\\[3pt]
 {\normalsize Escuela T\'ecnica Superior de Ingenier\'ia de Sistemas Inform\'aticos (ETSISI)}\\[8pt]
 {\small\color{white!88} ASIGNATURA: INTERNET OF THINGS $\;\cdot\;$ CURSO ACAD\'EMICO 2026/2027}
 }
 
-\vspace{1.5cm}
+\vspace{1.45cm}
 \begin{center}
-    {\sffamily\footnotesize\bfseries\color{forestTeal} PROYECTO FIN DE ASIGNATURA (PFA) --- DOSIER T\'ECNICO FINAL}\\[8pt]
-    {\sffamily\Huge\bfseries\color{upmNavy} Sistema de Vigilancia Ambiental\\[4pt] Forestal Basado en IoT}\\[10pt]
-    {\sffamily\normalsize\color{slateMuted} Nodo Edge No Bloqueante sobre \texttt{ESP32-S3}, Transporte \texttt{MQTT/JSON}, Inferencia Cualitativa con Hist\'eresis en \texttt{Total.js FLOW}, Hipertabla \texttt{TimescaleDB}, Anal\'itica en \texttt{Grafana} y Alertas en \texttt{Telegram}}
+    {\sffamily\footnotesize\bfseries\color{forestGreen} PROYECTO FIN DE ASIGNATURA (PFA) $\cdot$ MEMORIA T\'ECNICA FINAL}\\[8pt]
+    {\sffamily\Huge\bfseries\color{slateMain} Vigilancia Ambiental Forestal\\[4pt] y Protecci\'on Preventiva}\\[10pt]
+    {\sffamily\normalsize\color{mutedText} Prototipo de Telemetr\'ia en Borde sobre \texttt{ESP32-S3}, Transporte \texttt{MQTT/JSON}, Evaluaci\'on de Estados con Hist\'eresis en \texttt{Total.js FLOW}, Hipertabla \texttt{TimescaleDB}, Paneles en \texttt{Grafana} y Alertas en \texttt{Telegram}}
 \end{center}
 
-\vspace{0.42cm}
+\vspace{0.35cm}
 \begin{center}
-    \includegraphics[width=0.92\textwidth]{../figuras/fig_arquitectura_4capas.pdf}
+    \includegraphics[width=0.94\textwidth]{../figuras/fig_arquitectura_4capas.pdf}
 \end{center}
 
-\vspace{0.42cm}
-\begin{tcolorbox}[colback=rowAlt, colframe=upmNavy!50, boxrule=0.8pt, arc=4pt, top=5pt, bottom=5pt]
+\vspace{0.35cm}
+\begin{tcolorbox}[colback=neutralBg, colframe=borderGray, boxrule=0.85pt, arc=4pt, top=5pt, bottom=5pt]
 \sffamily\footnotesize
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{upmNavy}}p{4.5cm} Y}
-    Equipo de desarrollo: & \textbf{Grupo 03} (\texttt{device\_id = "grupo\_03"}) \\
-    Plataforma hardware: & \texttt{ESP32-S3-DevKitC-1-N32R16V} $\cdot$ Bus I2C (\texttt{SDA=GPIO 8}, \texttt{SCL=GPIO 9}) \\
-    Sensores y actuador: & \texttt{Grove BME680} (\texttt{0x76}), \texttt{Grove Sunlight Si115X} (\texttt{0x53}), \texttt{Grove LCD RGB 16x2} (\texttt{0x3E}) \\
-    Infraestructura y canal: & \texttt{mqtt.iot.etsisi.upm.es:1883} $\cdot$ \texttt{iot/grupo\_03/pfa/telemetry} $\cdot$ \texttt{@IoT\_26\_grupo\_03\_bot} \\
-    Cobertura funcional: & Cumplimiento verificado al 100\,\% de los requisitos \texttt{R1}--\texttt{R10} (Retos 1 a 5) \\
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{slateMain}}p{4.6cm} Y}
+    Equipo e identificador: & \textbf{Grupo 03} (\texttt{device\_id = "grupo\_03"}, \texttt{40.416775, -3.703790}) \\
+    Controlador y bus local: & \texttt{ESP32-S3-DevKitC-1} $\cdot$ Bus I2C (\texttt{SDA = GPIO 8}, \texttt{SCL = GPIO 9}, cadencia \texttt{2000 ms}) \\
+    Instrumentaci\'on I2C: & \texttt{Grove BME680} (\texttt{0x76}), \texttt{Grove Sunlight Si115X} (\texttt{0x53}), \texttt{Grove LCD RGB 16x2} (\texttt{0x3E/0x62}) \\
+    Transporte y almacenamiento: & \texttt{mqtt.iot.etsisi.upm.es:1883} $\cdot$ \texttt{iot/grupo\_03/pfa/telemetry} $\cdot$ \texttt{TimescaleDB} (\texttt{iot\_gm03}) \\
+    Higiene de credenciales: & Marcadores parametrizados \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN} \\
 \end{tabularx}
 \end{tcolorbox}
 
 \begin{tikzpicture}[remember picture, overlay]
-    \node[font=\sffamily\footnotesize, text=white] at ([yshift=0.8cm]current page.south)
+    \node[font=\sffamily\footnotesize, text=white] at ([yshift=0.78cm]current page.south)
         {Madrid, diciembre de 2026 $\;\cdot\;$ Universidad Polit\'ecnica de Madrid};
 \end{tikzpicture}
 \end{titlepage}
 
-% ==================== INDICE GENERAL ====================
+% ==================== INDICE ====================
 \pagenumbering{roman}
-{\setlength{\parskip}{1.4pt}\tableofcontents}
+{\setlength{\parskip}{1.5pt}\tableofcontents}
 \newpage
 \pagenumbering{arabic}
 
 % ==================== SECCION 1 ====================
-\section{Concepto de la Soluci\'on y Contextualizaci\'on Operativa}
+\section{Planteamiento Operativo y Arquitectura del Sistema}
 
-\subsection{Problem\'atica ambiental y planteamiento del sistema}
-La prevenci\'on de incendios forestales requiere puntos de medida distribuidos capaces de vigilar de forma continua las variables meteorol\'ogicas superficiales que determinan la humedad del combustible vegetal fino. Los registros oficiales de superficie forestal afectada en Espa\~na reflejan campa\~nas de alta severidad, con \textbf{267.947 ha} quemadas en 2022, \textbf{354.747 ha} en 2025 y \textbf{255.604 ha} acumuladas hasta el 23 de agosto de 2026 ($3{,}11$ veces la media decenal 2016--2025 para esa misma fecha, situada en $82.169\text{ ha}$). Siguiendo el principio operativo del \'Indice de Peligro de Incendios Forestales (\textbf{IPIF}) de AEMET, el prototipo desarrollado por el \textbf{Grupo 03} (\texttt{grupo\_03}) adquiere magnitudes termohigrom\'etricas, barom\'etricas y radiativas en borde, informa localmente sin depender de la red, almacena series hist\'oricas particionadas temporalmente y emite avisos autom\'aticos controlados frente a saturaci\'on.
+\subsection{Motivaci\'on ambiental y alcance del prototipo}
+La vigilancia meteorol\'ogica bajo cubierta forestal permite detectar episodios de desecaci\'on del combustible vegetal fino antes de que se produzca una ignici\'on. Las estad\'isticas oficiales de incendios en Espa\~na registraron $267.947\text{ ha}$ afectadas en 2022, $354.747\text{ ha}$ en 2025 y $255.604\text{ ha}$ acumuladas hasta el 23 de agosto de 2026, cifra que multiplica por $3{,}11$ el promedio decenal 2016--2025 para esa fecha ($82.169\text{ ha}$). Frente a estaciones meteorol\'ogicas sin\'opticas situadas fuera de la masa arbolada, la instalaci\'on de nodos ligeros permite capturar microclimas locales definidos por temperatura superficial, humedad relativa, presi\'on atmosf\'erica e irradiancia solar.
 
-\subsection{Criterios de instalaci\'on y diferenciaci\'on de usuarios}
-El nodo se geolocaliza en las coordenadas de referencia \texttt{latitude = 40.416775} y \texttt{longitude = -3.703790} (altitud media $\approx 650\text{ m}$). Su disposici\'on f\'isica contempla tres condicionantes:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \textbf{Ventilaci\'on y protecci\'on radiativa:} El sensor \texttt{Grove BME680} debe alojarse bajo abrigo ventilado a $1{,}5\text{ m}$ del suelo para medir la temperatura y humedad reales del aire sin sobrecalentamiento solar directo sobre la placa.
-    \item \textbf{Exposici\'on \'optica:} El sensor \texttt{Grove Sunlight v2.0 (Si115X)} requiere ventana superior libre de obstrucciones para registrar iluminancia visible (\texttt{lx}) e incremento infrarrojo (\texttt{IR}).
-    \item \textbf{Doble perfil de explotaci\'on:} Una persona situada junto al puesto lee directamente en la pantalla \texttt{Grove LCD RGB 16x2} el estado crom\'atico y la variable dominante sin necesidad de ordenador ni conexi\'on Wi-Fi, mientras que el operador del centro de control analiza tendencias en \texttt{Grafana} y recibe notificaciones proactivas en \texttt{Telegram}.
-\end{itemize}
+El sistema desarrollado por el Grupo 03 (\texttt{grupo\_03}) opera como un prototipo funcional validado en banco y geolocalizado en las coordenadas \texttt{latitude = 40.416775} y \texttt{longitude = -3.703790} (altitud media cercana a $650\text{ m}$). El nodo adquiere cinco magnitudes f\'isicas cada $2000\text{ ms}$, presenta en una pantalla \texttt{LCD RGB 16x2} el nivel de riesgo local sin depender de enlaces externos y transmite tramas JSON normalizadas de nueve campos hacia la infraestructura de servidor para su almacenamiento hist\'orico, visualizaci\'on gr\'afica y notificaci\'on selectiva.
 
 \subsection{Arquitectura extremo a extremo de cuatro capas}
-La Figura~\ref{fig:arquitectura} ilustra las cuatro capas que integran la soluci\'on dentro del alcance hardware y software establecido: (1) Capa F\'isica y Nodo Edge (\texttt{ESP32-S3} + bus I2C), (2) Capa de Transporte (\texttt{Wi-Fi STA}, \texttt{SNTP} y \texttt{MQTT/JSON}), (3) Capa de Procesamiento y Datos (\texttt{Total.js FLOW} + \texttt{PostgreSQL / TimescaleDB}) y (4) Capa de Visualizaci\'on y Alertas (\texttt{Grafana} + \texttt{Telegram Bot}).
+La Figura~\ref{fig:arquitectura} representa la cadena completa de adquisici\'on y tratamiento de datos. En la primera capa, el microcontrolador \texttt{ESP32-S3-DevKitC-1} interroga por bus I2C el sensor ambiental \texttt{Grove BME680} y el fot\'ometro \texttt{Grove Sunlight v2.0 (Si115X)}, a la vez que comanda la pantalla \texttt{Grove LCD RGB 16x2}. En la segunda capa, el nodo sincroniza su reloj interno mediante SNTP contra el Real Observatorio de la Armada y publica cada muestra sobre TCP en el broker \texttt{mqtt.iot.etsisi.upm.es:1883}.
+
+La tercera capa reside en \texttt{Total.js FLOW} (flujo \texttt{[IoT] GM 03}), donde un nodo deserializador valida el objeto JSON recibido desde \texttt{iot/grupo\_03/pfa/telemetry} y divide el flujo en dos rutas paralelas: una escritura parametrizada sobre la hipertabla \texttt{telemetries} de \texttt{TimescaleDB} (\texttt{tsDB-asig-dsi:5432}, base de datos \texttt{iot\_gm03}) y un motor de evaluaci\'on con banda muerta de hist\'eresis. En la cuarta capa, un cuadro de mando de 15 paneles en \texttt{Grafana v13.2.1} consulta las series almacenadas cada $5\text{ s}$, mientras un bot bidireccional en \texttt{Telegram} env\'ia alertas ante cambios de estado o causas activas y responde a consultas manuales mediante el comando \texttt{/history}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{../figuras/fig_arquitectura_4capas.pdf}
-    \caption{Arquitectura f\'isica y l\'ogica de cuatro capas del nodo de vigilancia forestal (\texttt{grupo\_03}).}
+    \caption{Arquitectura f\'isica y l\'ogica de cuatro capas del sistema de vigilancia ambiental (\texttt{grupo\_03}).}
     \label{fig:arquitectura}
 \end{figure}
 
 % ==================== SECCION 2 ====================
-\section{Matriz de Trazabilidad y Cumplimiento de Requisitos (\texttt{R1}--\texttt{R10})}
+\section{Matriz de Trazabilidad de Requisitos (\texttt{R1} a \texttt{R10})}
 
-La Tabla~\ref{tab:requisitos} verifica el cumplimiento de los diez requisitos m\'inimos obligatorios del enunciado a lo largo de los cinco retos del proyecto.
+La Tabla~\ref{tab:requisitos} relaciona cada requisito funcional exigido en la asignatura con los componentes verificados en el firmware, el flujo de servidor, la base de datos temporal y los paneles de visualizaci\'on.
 
 \begin{table}[H]
 \centering
-\caption{Matriz de trazabilidad funcional y verificaci\'on t\'ecnica (\texttt{R1}--\texttt{R10}).}
+\caption{Verificaci\'on de cumplimiento t\'ecnico de los requisitos \texttt{R1} a \texttt{R10}.}
 \label{tab:requisitos}
 \footnotesize
-\renewcommand{\arraystretch}{1.23}
+\renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{l l P{3.9cm} Y}
 \toprule
-\rowcolor{upmNavy!10}
-\textbf{Req.} & \textbf{Reto} & \textbf{Requisito Oficial} & \textbf{Implementaci\'on Verificada en \texttt{grupo\_03}} \\
+\rowcolor{slateMain!12}
+\textbf{Req.} & \textbf{Reto} & \textbf{Especificaci\'on Oficial} & \textbf{Implementaci\'on Verificada en \texttt{grupo\_03}} \\
 \midrule
-\textbf{R1} & Reto 1 & Lectura peri\'odica I2C de \texttt{BME680} y \texttt{Sunlight v2.0}. & Bus I2C en \texttt{SDA=GPIO 8}, \texttt{SCL=GPIO 9}; esclavos \texttt{0x76} y \texttt{0x53} con verificaci\'on de \texttt{ACK}, c\'odigo de retorno y descarte de \texttt{NaN} / \texttt{0xFFFF}. \\
-\rowcolor{rowAlt}
-\textbf{R2} & Reto 1 & Pantalla LCD 16$\times$2 con retroiluminaci\'on RGB de estado. & Sem\'aforo aut\'onomo en \texttt{0x3E/0x62}: Verde (\texttt{NORMAL}), \'Ambar (\texttt{PRECAUCION}), Rojo (\texttt{ALERTA}) y Azul (fallo I2C), 100\,\% funcional sin red. \\
-\textbf{R3} & Reto 1 & Registro local por consola serie. & Salida USB CDC a \texttt{115200 bps} con etiquetas \texttt{[I2C]}, \texttt{[WIFI]}, \texttt{[SNTP]}, \texttt{[MQTT]}, \texttt{[QUEUE]} y \texttt{[TELEMETRIA]}. \\
-\rowcolor{rowAlt}
-\textbf{R4} & Reto 2 & Conectividad Wi-Fi y publicaci\'on MQTT. & Reconexi\'on no bloqueante con \texttt{millis()}, \texttt{setBufferSize(512)}, \texttt{Client ID} por MAC (\texttt{grupo\_03-<MAC>}), \texttt{LWT} y cola circular \texttt{MAX\_QUEUE = 64}. \\
-\textbf{R5} & Reto 2 & Mensajes JSON con identificaci\'on y marca ISO 8601. & Publicaci\'on de los 9 campos oficiales en \texttt{iot/grupo\_03/pfa/telemetry} con reloj sincronizado por SNTP contra \texttt{hora.roa.es} (\texttt{CET-1CEST}). \\
-\rowcolor{rowAlt}
-\textbf{R6} & Reto 2 & Almacenamiento persistente en \texttt{TimescaleDB}. & Tabla \texttt{public.telemetries} con \texttt{PRIMARY KEY ("id", "timestamp")}, \texttt{create\_hypertable} activo e \texttt{INSERT} de 11 columnas de datos. \\
-\textbf{R7} & Reto 3 & Vista actual e hist\'orica de variables en \texttt{Grafana}. & Dashboards Operativo (15 paneles) y Anal\'itico (11 paneles: \'Indice Angstr\"om, ratio \texttt{IR/lx}, \texttt{XY Chart}, \texttt{Geomap}, \texttt{State Timeline}) con \texttt{LIMIT 60}. \\
-\rowcolor{rowAlt}
-\textbf{R8} & Reto 4 & Estimador basado en reglas en \texttt{Total.js FLOW} ($\ge 3$ estados). & Nodo \texttt{Code} (\texttt{regla\_evaluador\_estados\_flow.js}) con estados \texttt{NORMAL}, \texttt{PRECAUCION} y \texttt{ALERTA} alineados al 100\,\% con el firmware. \\
-\textbf{R9} & Reto 5 & Aviso autom\'atico por \texttt{Telegram} ante alerta relevante. & Bot \texttt{@IoT\_26\_grupo\_03\_bot} con captura din\'amica de \texttt{chat\_id} mediante \texttt{/start} en \texttt{global.telegramChatIdGrupo03} sin valores fijos. \\
-\rowcolor{rowAlt}
-\textbf{R10} & Reto 5 & Pol\'itica justificable de control anti-saturaci\'on. & Detecci\'on de cambio de estado combinada con hist\'eresis descendente ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$) y \texttt{COOLDOWN\_MS = 60000}. \\
+\textbf{R1} & Reto 1 & Lectura peri\'odica I2C de \texttt{BME680} y \texttt{Sunlight v2.0}. & Bus I2C en \texttt{SDA = GPIO 8} y \texttt{SCL = GPIO 9}; lectura cada $2000\text{ ms}$ de \texttt{0x76} ($T$, $H$, $P/100$) y \texttt{0x53} (\texttt{ReadVisible}, \texttt{ReadIR}). \\
+\rowcolor{neutralBg}
+\textbf{R2} & Reto 1 & Pantalla LCD 16$\times$2 con retroiluminaci\'on RGB de estado. & Controlador en \texttt{0x3E/0x62} con tres niveles crom\'aticos: Verde (\texttt{0,255,0}), Amarillo (\texttt{255,180,0}) y Rojo (\texttt{255,0,0}) formateados con \texttt{snprintf}. \\
+\textbf{R3} & Reto 1 & Registro local por consola serie. & Puerto USB CDC a \texttt{115200 bps} con traza de asociaci\'on IP, sincronizaci\'on NTP, carga JSON enviada y mensajes recibidos en \texttt{.../test}. \\
+\rowcolor{neutralBg}
+\textbf{R4} & Reto 2 & Conectividad Wi-Fi y publicaci\'on MQTT. & Enlace \texttt{WIFI\_STA}, reconexi\'on supervisada en \texttt{loop()}, sesi\'on \texttt{Client ID = "grupo\_03"} contra \texttt{mqtt.iot.etsisi.upm.es:1883}. \\
+\textbf{R5} & Reto 2 & Mensajes JSON con identificaci\'on y marca ISO 8601. & Contrato exacto de 9 propiedades en \texttt{iot/grupo\_03/pfa/telemetry} con hora local \texttt{CET-1CEST} sincronizada contra \texttt{hora.roa.es}. \\
+\rowcolor{neutralBg}
+\textbf{R6} & Reto 2 & Almacenamiento persistente en \texttt{TimescaleDB}. & Hipertabla \texttt{public.telemetries} en \texttt{iot\_gm03} con clave compuesta \texttt{PK ("id", "timestamp")} e inserci\'on continua de las 9 magnitudes. \\
+\textbf{R7} & Reto 3 & Vista actual e hist\'orica de variables en \texttt{Grafana}. & Cuadro de mando de 15 paneles (\texttt{Grafana v13.2.1}): estado \texttt{COALESCE}, \texttt{Gauges}, minigr\'aficos \texttt{LIMIT 100}, \texttt{State Timeline}, doble eje $T/H$ y tabla \texttt{LIMIT 25}. \\
+\rowcolor{neutralBg}
+\textbf{R8} & Reto 4 & Estimador basado en reglas en \texttt{Total.js FLOW} ($\ge 3$ estados). & Nodo \texttt{Code} evaluador con niveles \texttt{VERDE}, \texttt{AMARILLA} y \texttt{ROJA} sincronizados al 100\,\% con los umbrales del firmware \texttt{ESP32-S3}. \\
+\textbf{R9} & Reto 5 & Aviso autom\'atico por \texttt{Telegram} ante alerta relevante. & Despacho autom\'atico mediante \texttt{Telegram Sender} con causa detallada y consulta interactiva bajo demanda mediante \texttt{/history} (\texttt{LIMIT 1}). \\
+\rowcolor{neutralBg}
+\textbf{R10} & Reto 5 & Pol\'itica justificable de control anti-saturaci\'on. & Banda muerta de hist\'eresis ($\Delta T = 1{,}0\,^\circ\text{C}$, $\Delta H = 3{,}0\,\%$) unida a deduplicaci\'on por firma compuesta \texttt{nivelActual + "|" + clavesAlerta}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % ==================== SECCION 3 ====================
-\section{Buses de Campo, Sensado e Interfaz Local (\texttt{T2.1}, \texttt{T02.2})}
+\section{Bus I2C, Adquisici\'on Sensorial e Interfaz Local}
 
-\subsection{Justificaci\'on del bus I2C frente a SPI y UART}
-Conforme a los fundamentos de interconexi\'on de perif\'ericos embebidos (\texttt{T2.1}), la elecci\'on del bus \textbf{I2C} (\textit{Inter-Integrated Circuit}) frente a \textbf{SPI} o \textbf{UART} resulta \'optima para un nodo ambiental compacto con tres m\'odulos de baja cadencia de muestreo ($f_s = 0{,}2\text{ Hz}$):
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \textbf{Econom\'ia de pines y cableado:} I2C multiplexa sensores y pantalla sobre dos \'unicas l\'ineas en colector abierto (\texttt{SDA = GPIO 8} y \texttt{SCL = GPIO 9}) polarizadas a $3{,}3\text{ V}$ mediante resistencias \textit{pull-up} ($R_p = 4{,}7\text{ k}\Omega$), mientras que SPI exigir\'ia $3 + N = 6$ l\'ineas digitales (\texttt{MOSI}, \texttt{MISO}, \texttt{SCLK} m\'as tres se\~nales \texttt{CS} dedicadas) y UART requerir\'ia tres controladores serie punto a punto independientes.
-    \item \textbf{Adecuaci\'on de caudal y confirmaci\'on en capa de enlace:} A velocidad est\'andar ($100\text{ kHz}$), la transferencia de los registros de compensaci\'on del \texttt{BME680}, lecturas del \texttt{Si115X} y 32 caracteres del LCD consume menos de $8\text{ ms}$ por ciclo, ofreciendo adem\'as confirmaci\'on hardware mediante bit \texttt{ACK} en cada octeto transmitido.
-\end{itemize}
+\subsection{Selecci\'on del bus I2C y presupuesto temporal de lectura}
+La interconexi\'on entre el microcontrolador \texttt{ESP32-S3-DevKitC-1} y los tres m\'odulos perif\'ericos se resuelve mediante un bus I2C compartido sobre \texttt{SDA = GPIO 8} y \texttt{SCL = GPIO 9} polarizado a $3{,}3\text{ V}$ con resistencias \textit{pull-up} de $4{,}7\text{ k}\Omega$ (Figura~\ref{fig:hardware}). Frente a un bus SPI, que exigir\'ia seis conductores digitales (\texttt{MOSI}, \texttt{MISO}, \texttt{SCLK} y tres l\'ineas \texttt{CS} independientes), o a una topolog\'ia UART, que consumir\'ia tres controladores serie punto a punto sin direccionamiento compartido, el bus I2C multiplexa sensores y actuador sobre dos \'unicas l\'ineas en colector abierto con confirmaci\'on el\'ectrica (\texttt{ACK}) por cada octeto transferido.
+
+Para una frecuencia de muestreo $f_s = 0{,}5\text{ Hz}$ (\texttt{REFRESH\_PERIOD = 2000 ms}), el caudal requerido resulta muy inferior a la capacidad nominal de I2C en modo est\'andar ($100\text{ kHz}$). La adquisici\'on completa de los registros compensados del \texttt{BME680}, las dos lecturas \'opticas de 16 bits del \texttt{Si115X} y la escritura de 32 caracteres m\'as tres registros PWM en el controlador del LCD ocupa menos de $8\text{ ms}$ por ciclo, dejando libre m\'as del $99{,}5\,\%$ del tiempo de CPU para la pila TCP/IP y el cliente MQTT.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{../figuras/fig_conexionado_hardware.pdf}
-    \caption{Esquema el\'ectrico del bus I2C compartido sobre \texttt{ESP32-S3} y codificaci\'on visual del LCD RGB.}
+    \caption{Topolog\'ia del bus I2C compartido sobre \texttt{ESP32-S3} y estados visuales en la pantalla \texttt{LCD RGB 16x2}.}
     \label{fig:hardware}
 \end{figure}
 
-\subsection{Mapa de direccionamiento de 7 bits y validaci\'on de tramas}
-La Figura~\ref{fig:hardware} y la Tabla~\ref{tab:hardware} recogen los dispositivos conectados al bus. Para impedir que una desconexi\'on f\'isica de un conector Grove induzca falsas alarmas en el centro de control (\texttt{T02.2}), el firmware aplica tres niveles de validaci\'on antes de dar por v\'alida una muestra:
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{Sondeo el\'ectrico de presencia (\texttt{ACK}):} Antes de invocar a las bibliotecas de alto nivel, \texttt{dispositivoI2CPresente(addr)} ejecuta una transacci\'on vac\'ia hacia \texttt{0x76} y \texttt{0x53} comprobando \texttt{Wire.endTransmission() == 0}. Si alg\'un esclavo no responde, se marca como inactivo, se ilumina el LCD en azul (\texttt{ERROR SENSOR I2C}) y se aborta el env\'io MQTT.
-    \item \textbf{Filtrado de valores fuera de escala y saturaci\'on \texttt{0xFFFF}:} Se descartan lecturas \texttt{NaN}, temperaturas fuera de $[-40,\; +85]\,^\circ\text{C}$, humedades fuera de $[0,\; 100]\,\%$, presiones fuera de $[300,\; 1600]\text{ hPa}$ y registros \texttt{0xFFFF} ($65535$) caracter\'isticos de una l\'inea \texttt{SDA} en alta impedancia al soltarse el fot\'ometro \texttt{Si115X}.
-    \item \textbf{Coherencia barom\'etrica con la altitud de trabajo:} El \texttt{BME680} entrega presi\'on absoluta en pascales, convertida a hectopascales ($\text{Pa}/100$). A la altitud de Madrid ($\approx 650\text{ m}$), la presi\'on normal ronda $949\text{ hPa}$, por lo que la banda nominal se sit\'ua en $[700,\; 1200]\text{ hPa}$.
-\end{enumerate}
+\subsection{Acondicionamiento de magnitudes y formateo est\'atico en pantalla}
+La Tabla~\ref{tab:hardware} resume el mapa de direcciones de 7 bits y los rangos operativos de los tres dispositivos Grove. El transductor \texttt{BME680} entrega la presi\'on barom\'etrica absoluta en pascales, que el firmware divide entre $100{,}0$ para expresarla en hectopascales (\texttt{hPa}); a la cota de Madrid ($\approx 650\text{ m}$), la presi\'on atmosf\'erica habitual se sit\'ua en torno a $940\text{--}955\text{ hPa}$, dentro de la franja nominal establecida entre $700$ y $1200\text{ hPa}$. Las variables de temperatura, humedad relativa y presi\'on se redondean a una cifra decimal (\texttt{round(x * 10.0) / 10.0}) antes de construir el mensaje JSON, garantizando que el nodo en borde y el servidor eval\'uen valores num\'ericos id\'enticos.
+
+La interfaz local se actualiza mediante dos vectores est\'aticos en pila (\texttt{char bufferL1[17]} y \texttt{char bufferL2[17]}) rellenados con \texttt{snprintf("\%-16s", ...)} a anchura fija de 16 columnas. Este relleno con espacios en blanco sobrescribe los caracteres residuales del ciclo previo sin invocar \texttt{lcd.clear()} en cada iteraci\'on, evitando el parpadeo visual de la matriz l\'iquida y eliminando reservas din\'amicas repetidas en memoria al escribir sobre el controlador \texttt{0x3E}. Durante la inicializaci\'on de red en \texttt{setup()}, la retroiluminaci\'on adopta color azul (\texttt{RGB(0, 150, 255)}) y pasa autom\'aticamente a verde, amarillo o rojo al entrar en el bucle de telemetr\'ia.
 
 \begin{table}[H]
 \centering
-\caption{Caracter\'isticas metrol\'ogicas y direcciones I2C de 7 bits de los perif\'ericos del nodo.}
+\caption{Mapa de direcciones I2C de 7 bits y par\'ametros metrol\'ogicos de los perif\'ericos.}
 \label{tab:hardware}
 \footnotesize
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{l c l l Y}
 \toprule
-\rowcolor{upmNavy!10}
-\textbf{Perif\'erico Grove} & \textbf{Dir. I2C} & \textbf{Biblioteca} & \textbf{Variables} & \textbf{Especificaci\'on Operativa} \\
+\rowcolor{slateMain!12}
+\textbf{M\'odulo Grove} & \textbf{Dir. I2C} & \textbf{Biblioteca} & \textbf{Magnitudes} & \textbf{Rango y Acondicionamiento} \\
 \midrule
-\texttt{BME680} & \texttt{0x76} & \texttt{seeed\_bme680.h} & $T$, $H$, $P$ & $-40\text{..}+85\,^\circ\text{C}$ ($\pm 1\,^\circ\text{C}$); $0\text{..}100\,\%$ HR ($\pm 3\,\%$); $300\text{..}1100\text{ hPa}$. \\
-\rowcolor{rowAlt}
-\texttt{Sunlight v2.0 (Si115X)} & \texttt{0x53} & \texttt{Si115X.h} & \texttt{illuminance}, \texttt{ir} & Fotodiodos digitalizados de 16 bits sin signo (\texttt{lx} e \'indice \texttt{IR}). \\
-\texttt{LCD RGB Backlight 16x2} & \texttt{0x3E} / \texttt{0x62} & \texttt{rgb\_lcd.h} & Interfaz local & Controlador alfanum\'erico \texttt{0x3E} y driver PWM RGB \texttt{0x62}. \\
+\texttt{BME680} & \texttt{0x76} & \texttt{seeed\_bme680.h} & $T$, $H$, $P$ & $-40\text{ a }+85\,^\circ\text{C}$ ($\pm 1\,^\circ\text{C}$); $0\text{ a }100\,\%$ HR ($\pm 3\,\%$); presi\'on convertida de Pa a hPa y redondeada a $0{,}1$. \\
+\rowcolor{neutralBg}
+\texttt{Sunlight v2.0 (Si115X)} & \texttt{0x53} & \texttt{Si115X.h} & \texttt{illuminance}, \texttt{ir} & Registros enteros sin signo de 16 bits (\texttt{uint16\_t}) para iluminancia visible (\texttt{lx}) y cuentas de infrarrojo cercano. \\
+\texttt{LCD RGB Backlight 16x2} & \texttt{0x3E} / \texttt{0x62} & \texttt{rgb\_lcd.h} & Estado local & Matriz de texto de $16\times 2$ caracteres (\texttt{0x3E}) y regulador PWM tricolor (\texttt{0x62}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % ==================== SECCION 4 ====================
-\section{Arquitectura Embebida No Bloqueante y Resiliencia (\texttt{T03})}
+\section{Firmware Reactivo, Sincronizaci\'on SNTP y Transporte MQTT}
 
-\subsection{Ejecuci\'on determinista mediante \texttt{millis()}}
-Siguiendo los principios de dise\~no de firmware reactivo (\texttt{T03}), una tarea cr\'itica local (adquisici\'on de sensores y actualizaci\'on del sem\'aforo LCD) no puede bloquearse esperando eventos externos de duraci\'on indeterminada como la asociaci\'on Wi-Fi o el establecimiento de un socket TCP. El lazo principal carece por completo de llamadas \texttt{delay()} y arbitra tres temporizadores independientes basados en \texttt{millis()}:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \texttt{TELEMETRY\_PERIOD\_MS = 5000}: Adquisici\'on I2C, evaluaci\'on de estado con hist\'eresis, refresco del LCD RGB y serializaci\'on JSON cada $5\text{ s}$.
-    \item \texttt{WIFI\_RETRY\_MS = 10000}: Reintento as\'incrono de enlace Wi-Fi STA cada $10\text{ s}$ si \texttt{WiFi.status() != WL\_CONNECTED}.
-    \item \texttt{MQTT\_RETRY\_MS = 5000}: Intento puntual de conexi\'on al broker cada $5\text{ s}$ s\'olo cuando existe enlace IP activo, ejecutando \texttt{mqttClient.loop()} en r\'egimen conectado.
-\end{itemize}
+\subsection{Temporizaci\'on no bloqueante y sincronizaci\'on horaria}
+Una vez establecida la sesi\'on Wi-Fi STA y sincronizado el reloj en el arranque, la funci\'on \texttt{loop()} prescinde de esperas bloqueantes para mantener viva la conexi\'on con el broker mediante \texttt{mqttClient.loop()} en cada paso de ejecuci\'on. El disparo de adquisici\'on y publicaci\'on se gobierna comparando el contador mon\'otono \texttt{millis()} frente a \texttt{lastRefresh} con un periodo \texttt{REFRESH\_PERIOD = 2000 ms}. Esta estructura permite procesar de inmediato cualquier mensaje entrante en el canal de prueba \texttt{iot/grupo\_03/pfa/test} a trav\'es de \texttt{mqttCallback} sin interferir con la cadencia de muestreo.
 
-\subsection{Gesti\'on de memoria est\'atica y dimensionamiento de \texttt{PubSubClient}}
-Para evitar la fragmentaci\'on din\'amica del \textit{heap} en ejecuciones prolongadas sobre \texttt{ESP32-S3}, el formateo de las dos filas del LCD utiliza buffers est\'aticos en pila (\texttt{char l1[17], l2[17]}) escritos con \texttt{snprintf}, y la serializaci\'on del mensaje emplea un bloque fijo \texttt{char payload[384]}. Asimismo, dado que \texttt{PubSubClient} reserva por defecto un buffer interno de tan solo $256\text{ B}$ (\texttt{MQTT\_MAX\_PACKET\_SIZE}) y que el paquete MQTT completo (cabecera + $26\text{ B}$ del t\'opico \texttt{iot/grupo\_03/pfa/telemetry} + $\approx 235\text{ B}$ del JSON de 9 campos) supera dicho umbral, se configura expl\'icitamente \texttt{mqttClient.setBufferSize(512)} en el arranque, evitando descartes silenciosos en \texttt{publish()}.
+Para dotar a cada lectura de una referencia temporal v\'alida en bases de datos particionadas por tiempo, \texttt{iniciarSNTP()} configura el cliente NTP interno del \texttt{ESP32-S3} mediante \texttt{configTzTime} apuntando a los servidores estrato 1 del Real Observatorio de la Armada (\texttt{hora.roa.es} y \texttt{minuto.roa.es}). La cadena POSIX \texttt{CET-1CEST,M3.5.0,M10.5.0/3} aplica de forma autom\'atica el cambio horario oficial entre invierno (\texttt{+01}) y verano (\texttt{+02}), y la funci\'on \texttt{getIsoTime()} recorta el desplazamiento horario de cuatro a dos d\'igitos para emitir marcas ISO 8601 compatibles con \texttt{TIMESTAMPTZ} en PostgreSQL (\texttt{YYYY-MM-DD HH:MM:SS+01}).
 
-\subsection{Tolerancia a microcortes: cola circular \textit{Store-and-Forward}}
-Para absorber p\'erdidas transitorias de conectividad Wi-Fi o reinicios del broker sin perder observaciones hist\'oricas, se implementa en SRAM una cola circular est\'atica de \texttt{MAX\_QUEUE = 64} tramas ($64 \times 384\text{ B} = 24\text{ KB}$, equivalente al $4{,}7\,\%$ de la SRAM interna y escalable a los $16\text{ MB}$ de OPI PSRAM):
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \textbf{Salvaguarda de reloj SNTP:} Antes de publicar o encolar una muestra para \texttt{TimescaleDB}, \texttt{obtenerMarcaIso8601()} verifica que el reloj interno haya sido sincronizado al menos una vez por NTP (\texttt{tm\_year + 1900 >= 2026}), impidiendo que un arranque en fr\'io sin red contamine la hipertabla con fechas \texttt{1970-01-01}. Una vez sincronizado al inicio, el RTC del \texttt{ESP32-S3} mantiene la hora exacta durante cualquier corte Wi-Fi posterior.
-    \item \textbf{Preservaci\'on de orden FIFO y drenaje acotado:} Si hay tramas pendientes (\texttt{qCount > 0}) o no existe sesi\'on MQTT, las nuevas muestras se insertan al final del anillo. Al reconectar, \texttt{drenarColaOffline()} env\'ia hasta \texttt{DRAIN\_BATCH\_MAX = 8} mensajes por ciclo de \texttt{loop()} para no bloquear el muestreo local.
-\end{itemize}
-
-% ==================== SECCION 5 ====================
-\section{Protocolos de Mensajer\'ia y Persistencia Temporal (\texttt{H03}--\texttt{H05})}
-
-\subsection{Comparativa MQTT frente a HTTP/REST y CoAP (\texttt{H03})}
-La Tabla~\ref{tab:protocolos} justifica la adopci\'on de \textbf{MQTT} sobre TCP en la capa de transporte frente a alternativas habituales como HTTP/REST o CoAP. En nuestro escenario, un mismo flujo de telemetr\'ia debe alimentar el motor de reglas, paneles de depuraci\'on web (\texttt{WSS :443}) y suscriptores de eventos sin acoplar el nodo f\'isico a las direcciones o disponibilidad de los consumidores, contando adem\'as con notificaci\'on nativa de ca\'ida abrupta (\textit{Last Will and Testament}, \texttt{LWT}).
+\subsection{Protocolo MQTT, contrato JSON y latencia extremo a extremo}
+La Tabla~\ref{tab:protocolos} compara el transporte MQTT sobre TCP frente a HTTP/REST y CoAP para telemetr\'ia continua. El modelo publicaci\'on/suscripci\'on desacopla el nodo embebido del n\'umero de consumidores aguas arriba y mantiene una sobrecarga fija de cabecera de $2\text{ B}$ sobre una conexi\'on TCP ya abierta, frente a las cabeceras ASCII repetidas en cada petici\'on HTTP POST o la necesidad de pasarelas UDP-a-TCP propia de CoAP.
 
 \begin{table}[H]
 \centering
-\caption{Comparativa t\'ecnica de protocolos de capa de aplicaci\'on IoT para telemetr\'ia forestal (\texttt{H03}).}
+\caption{Comparativa t\'ecnica de protocolos de aplicaci\'on para telemetr\'ia ambiental.}
 \label{tab:protocolos}
 \footnotesize
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.65cm} P{4.3cm} P{4.15cm} Y}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.9cm} P{4.3cm} P{4.1cm} Y}
 \toprule
-\rowcolor{upmNavy!10}
-Criterio & MQTT (Elegido) & HTTP / REST & CoAP \\
+\rowcolor{slateMain!12}
+Par\'ametro & MQTT sobre TCP (Adoptado) & HTTP / REST & CoAP sobre UDP \\
 \midrule
-Paradigma & Publicaci\'on / Suscripci\'on desacoplado por broker. & Petición / Respuesta s\'incrona cliente-servidor. & Petici\'on / Respuesta sobre UDP (+ \textit{Observe}). \\
-\rowcolor{rowAlt}
-Sobrecarga cabecera & M\'inima ($2\text{ B}$ fijos sobre sesi\'on TCP persistente). & Elevada (cabeceras textuales ASCII en cada env\'io). & Reducida ($4\text{ B}$ sobre datagrama UDP). \\
-Garant\'ia y ca\'idas & \texttt{QoS 0/1/2} configurable y testamento \texttt{LWT} nativo. & Reintento manual por c\'odigo HTTP; sin \texttt{LWT}. & Mensajes \texttt{CON/NON}; requiere pasarela a Flow/TCP. \\
+Acoplamiento & Desacoplado mediante broker central y t\'opicos jer\'arquicos. & Acoplamiento directo cliente-servidor por petici\'on. & Peticiones UDP punto a punto con extensi\'on \textit{Observe}. \\
+\rowcolor{neutralBg}
+Sobrecarga de red & Cabecera m\'inima desde $2\text{ B}$ sobre socket TCP persistente. & Cabeceras textuales extensas ($>150\text{ B}$) en cada muestra. & Cabecera compacta de $4\text{ B}$ sin control de congesti\'on TCP. \\
+Integraci\'on backend & Suscripci\'on directa nativa en \texttt{Total.js FLOW} (\texttt{:1883}). & Exige exponer y proteger un endpoint HTTP p\'ublico. & Requiere puente intermedio hacia el motor de flujos. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{T\'opicos, niveles de QoS, Client ID y sincronizaci\'on SNTP}
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \textbf{Estructura jer\'arquica y QoS:} La telemetr\'ia peri\'odica se publica en \texttt{iot/\allowbreak grupo\_03/\allowbreak pfa/\allowbreak telemetry} con \texttt{QoS 0} (priorizando baja latencia al estar respaldada por la cadencia continua y la cola local), mientras que el mensaje \texttt{LWT} (\texttt{"state":\allowbreak"OFFLINE"}) y las transiciones derivadas se emiten en \texttt{iot/\allowbreak grupo\_03/\allowbreak pfa/\allowbreak event} (\texttt{QoS 1} en \texttt{LWT} para asegurar entrega del aviso de desconexi\'on). El canal \texttt{iot/\allowbreak grupo\_03/\allowbreak pfa/\allowbreak test} permite inyectar comandos de diagn\'ostico hacia el nodo.
-    \item \textbf{Identidad \'unica por MAC:} Activar \texttt{WiFi.mode(WIFI\_STA)} antes de leer \texttt{WiFi.\allowbreak macAddress()} genera un \texttt{Client ID} determinista \texttt{grupo\_03-<MAC>}, impidiendo desconexiones cruzadas en el broker si se enciende una segunda placa o simulador del grupo.
-    \item \textbf{Sincronizaci\'on SNTP:} El nodo sincroniza su reloj mediante \texttt{configTzTime} contra los servidores estrato 1 del Real Observatorio de la Armada (\texttt{hora.roa.es}, \texttt{minuto.roa.es}) con regla POSIX \texttt{CET-1CEST,M3.5.0,M10.5.0/3}, formateando marcas ISO 8601 (\texttt{YYYY-MM-DD HH:MM:SS+01}).
-\end{itemize}
+Cada $2\text{ s}$, el nodo serializa con \texttt{ArduinoJson} un documento de nueve propiedades ($\approx 215\text{ B}$ de carga \'util) y lo publica en \texttt{iot/grupo\_03/pfa/telemetry} empleando \texttt{Client ID = "grupo\_03"}. En las pruebas de integraci\'on contra el broker \texttt{mqtt.iot.etsisi.upm.es:1883}, la latencia medida desde la llamada \texttt{mqttClient.publish()} hasta la confirmaci\'on de escritura en \texttt{TimescaleDB} se mantiene por debajo de $120\text{ ms}$, mientras que la notificaci\'on saliente hacia la API HTTPS de Telegram se completa en menos de $450\text{ ms}$.
 
-\subsection{Hipertabla en TimescaleDB e idempotencia de series temporales (\texttt{H04})}
-La Tabla~\ref{tab:mapeosql} recoge las 11 columnas de datos insertadas desde \texttt{Total.js FLOW} en \texttt{public.telemetries} junto con el identificador secuencial \texttt{id}. Para habilitar el particionado autom\'atico en \textit{chunks} temporales con \texttt{create\_hypertable(\allowbreak 'public.telemetries', 'timestamp')}, \texttt{TimescaleDB} exige que toda clave primaria o \'indice \'unico incluya la columna de tiempo; por ello se define la clave compuesta \texttt{PRIMARY KEY ("id", "timestamp")} y el \'indice de consulta \texttt{("device\_id", "timestamp" DESC)}. En despliegues de producci\'on con reintentos \texttt{QoS 1} o drenaje de colas tras cortes de red, la \textbf{idempotencia} de escritura queda garantizada a\~nadiendo una restricci\'on \texttt{UNIQUE ("device\_id", "timestamp")} combinada con \texttt{ON CONFLICT DO NOTHING}, evitando registros duplicados para un mismo instante y nodo.
+% ==================== SECCION 5 ====================
+\section{Procesamiento en Total.js FLOW, Hist\'eresis y Persistencia SQL}
+
+\subsection{Bifurcaci\'on del flujo e hipertabla en TimescaleDB}
+En el flujo \texttt{[IoT] GM 03} de \texttt{Total.js FLOW}, el componente \texttt{MQTT Subscriber} (\texttt{clientid = grupo\_03\_flow}) entrega cada paquete entrante a un primer nodo \texttt{Code} deserializador. Este nodo convierte la cadena recibida mediante \texttt{JSON.parse} dentro de un bloque protegido \texttt{try/catch} y encamina el objeto resultante por dos salidas simult\'aneas: la salida 1 alimenta directamente el componente \texttt{SQL query} para garantizar que el $100\,\%$ de las observaciones v\'alidas queden registradas sin retrasos, y la salida 2 alimenta el evaluador de estados y alertas.
+
+La persistencia se apoya en la base de datos \texttt{iot\_gm03} alojada en \texttt{tsDB-asig-dsi:5432}. Para convertir la tabla \texttt{public.telemetries} en una hipertabla particionada autom\'aticamente en fragmentos temporales (\textit{chunks}) mediante \texttt{create\_hypertable('public.telemetries', 'timestamp')}, \texttt{TimescaleDB} exige que la columna de tiempo forme parte de la clave primaria, por lo que se declara la restricci\'on compuesta \texttt{PRIMARY KEY ("id", "timestamp")} acompa\~nada del \'indice \texttt{("device\_id", "timestamp" DESC)}. La Tabla~\ref{tab:mapeosql} detalla la correspondencia exacta entre los nueve campos del contrato JSON y las columnas de la tabla SQL, donde \texttt{atmosphericPressure} pasa a nomenclatura \texttt{atmospheric\_pressure} y las columnas opcionales \texttt{state} y \texttt{reason} quedan cubiertas en lectura mediante expresiones \texttt{COALESCE}.
 
 \begin{table}[H]
 \centering
-\caption{Mapeo entre el contrato JSON de 9 campos, el motor de reglas y las 11 columnas SQL de datos.}
+\caption{Correspondencia exacta entre el contrato JSON de 9 campos y la hipertabla \texttt{telemetries}.}
 \label{tab:mapeosql}
 \scriptsize
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{P{3.02cm} P{2.10cm} P{3.10cm} P{2.65cm} Y}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{P{3.05cm} P{2.15cm} P{3.10cm} P{2.65cm} Y}
 \toprule
-\rowcolor{upmNavy!10}
-\textbf{Propiedad JSON / Flow} & \textbf{Origen} & \textbf{Columna SQL} & \textbf{Tipo SQL} & \textbf{Contenido y Ejemplo} \\
+\rowcolor{slateMain!12}
+\textbf{Campo JSON / Esquema} & \textbf{Origen} & \textbf{Columna SQL} & \textbf{Tipo de Dato} & \textbf{Descripci\'on y Valor de Referencia} \\
 \midrule
---- (Secuencia) & Motor SQL & \texttt{id} & \texttt{SERIAL} & Componente de \texttt{PK ("id", "timestamp")}. \\
-\rowcolor{rowAlt}
-\texttt{timestamp} & ESP32 (SNTP) & \texttt{timestamp} & \texttt{TIMESTAMPTZ} & Eje de particionado (\texttt{2026-12-08 09:00:00+01}). \\
-\texttt{device\_id} & ESP32 & \texttt{device\_id} & \texttt{TEXT} & Identificador del puesto (\texttt{"grupo\_03"}). \\
-\rowcolor{rowAlt}
-\texttt{latitude} / \texttt{longitude} & ESP32 & \texttt{latitude}, \texttt{longitude} & \texttt{DOUBLE PRECISION} & Coordenadas WGS84 (\texttt{40.416775}, \texttt{-3.703790}). \\
-\texttt{temperature} & BME680 (\texttt{0x76}) & \texttt{temperature} & \texttt{DOUBLE PRECISION} & Temperatura del aire en $^\circ$C (\texttt{24.6}). \\
-\rowcolor{rowAlt}
-\texttt{humidity} & BME680 (\texttt{0x76}) & \texttt{humidity} & \texttt{DOUBLE PRECISION} & Humedad relativa en \% (\texttt{46.2}). \\
-\texttt{atmosphericPressure} & BME680 (\texttt{0x76}) & \texttt{atmospheric\_pressure} & \texttt{DOUBLE PRECISION} & Presi\'on barom\'etrica en hPa (\texttt{949.1}). \\
-\rowcolor{rowAlt}
-\texttt{illuminance} / \texttt{ir} & Si115X (\texttt{0x53}) & \texttt{illuminance}, \texttt{ir} & \texttt{DOUBLE PRECISION} & Luz visible en lx (\texttt{540}) e infrarrojo (\texttt{385}). \\
-\texttt{state} / \texttt{reason} & Total.js FLOW & \texttt{state}, \texttt{reason} & \texttt{TEXT} & Estado cualitativo y motivo concatenado. \\
+Secuencia interna & Motor SQL & \texttt{id} & \texttt{SERIAL} & Identificador correlativo en \texttt{PK ("id", "timestamp")}. \\
+\rowcolor{neutralBg}
+\texttt{device\_id} & ESP32-S3 & \texttt{device\_id} & \texttt{TEXT} & Nombre de grupo (\texttt{"grupo\_03"}). \\
+\texttt{timestamp} & ESP32 (SNTP) & \texttt{timestamp} & \texttt{TIMESTAMPTZ} & Eje temporal ISO 8601 (\texttt{2026-12-10 09:30:55+01}). \\
+\rowcolor{neutralBg}
+\texttt{latitude} & ESP32-S3 & \texttt{latitude} & \texttt{DOUBLE PRECISION} & Latitud WGS84 del puesto (\texttt{40.416775}). \\
+\texttt{longitude} & ESP32-S3 & \texttt{longitude} & \texttt{DOUBLE PRECISION} & Longitud WGS84 del puesto (\texttt{-3.703790}). \\
+\rowcolor{neutralBg}
+\texttt{temperature} & BME680 (\texttt{0x76}) & \texttt{temperature} & \texttt{DOUBLE PRECISION} & Temperatura del aire redondeada a $0{,}1\,^\circ$C (\texttt{24.6}). \\
+\texttt{humidity} & BME680 (\texttt{0x76}) & \texttt{humidity} & \texttt{DOUBLE PRECISION} & Humedad relativa redondeada a $0{,}1\,\%$ (\texttt{46.2}). \\
+\rowcolor{neutralBg}
+\texttt{atmosphericPressure} & BME680 (\texttt{0x76}) & \texttt{atmospheric\_pressure} & \texttt{DOUBLE PRECISION} & Presi\'on atmosf\'erica en hPa (\texttt{949.1}). \\
+\texttt{illuminance} & Si115X (\texttt{0x53}) & \texttt{illuminance} & \texttt{DOUBLE PRECISION} & Iluminancia visible en lux (\texttt{540.0}). \\
+\rowcolor{neutralBg}
+\texttt{ir} & Si115X (\texttt{0x53}) & \texttt{ir} & \texttt{DOUBLE PRECISION} & Nivel de radiaci\'on infrarroja (\texttt{385.0}). \\
+N/A (Evaluaci\'on SQL) & Flow / Grafana & \texttt{state}, \texttt{reason} & \texttt{TEXT} (anulables) & Resueltos din\'amicamente con \texttt{COALESCE} en consultas. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ==================== SECCION 6 ====================
-\section{Procesamiento en Flujo, Reglas e Hist\'eresis (\texttt{H06})}
-
-\subsection{Inferencia cualitativa unificada y prevenci\'on de \textit{flapping}}
-El componente evaluador de \texttt{Total.js FLOW} (\texttt{regla\_evaluador\_estados\_flow.js}) transforma cada vector de observaci\'on en tres estados cualitativos (\texttt{NORMAL}, \texttt{PRECAUCION}, \texttt{ALERTA}) aplicando exactamente los mismos umbrales que el \texttt{ESP32-S3} sobre magnitudes redondeadas a una d\'ecima (Tabla~\ref{tab:umbrales} y Figura~\ref{fig:fsm}).
+\subsection{Umbrales sincronizados, banda muerta y deduplicaci\'on por firma}
+El segundo nodo \texttt{Code} de \texttt{Total.js FLOW} clasifica cada lectura en los estados \texttt{VERDE}, \texttt{AMARILLA} y \texttt{ROJA} aplicando exactamente los mismos l\'imites num\'ericos que el firmware del \texttt{ESP32-S3} y que las consultas de \texttt{Grafana} (Tabla~\ref{tab:umbrales} y Figura~\ref{fig:fsm}). El algoritmo comprueba en primer lugar las cinco condiciones extremas de alerta \texttt{ROJA}; s\'olo cuando ninguna variable supera un umbral cr\'itico (\texttt{rojas.length === 0}) eval\'ua las cinco condiciones intermedias de aviso \texttt{AMARILLA}, coincidiendo con la estructura condicional \texttt{if (nivelAlerta == 0)} del microcontrolador.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{../figuras/fig_maquina_estados_histeresis.pdf}
-    \caption{Aut\'omata finito con banda muerta descendente y l\'ogica de filtrado de las 3 salidas en Flow.}
+    \caption{Aut\'omata de clasificaci\'on con banda muerta y topolog\'ia de filtrado en \texttt{Total.js FLOW}.}
     \label{fig:fsm}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Tabla unificada de umbrales y bandas muertas ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$).}
+\caption{Umbrales sincronizados al 100\,\% entre firmware, Flow y Grafana, con banda muerta de retorno.}
 \label{tab:umbrales}
 \footnotesize
-\renewcommand{\arraystretch}{1.23}
-\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} P{2.4cm} P{3.2cm} P{3.2cm} Y}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} P{2.6cm} P{3.1cm} P{3.1cm} Y}
 \toprule
-\rowcolor{upmNavy!10}
-Magnitud / Regla & \texttt{NORMAL} & Entrada \texttt{PRECAUCION} & Entrada \texttt{ALERTA} & Retorno con Hist\'eresis \\
+\rowcolor{slateMain!12}
+Variable & \texttt{VERDE (NORMAL)} & \texttt{AMARILLA (AVISO)} & \texttt{ROJA (ALERTA)} & Retorno en Servidor (\texttt{Flow}) \\
 \midrule
-Riesgo combinado ($T \land H$) & Resto de casos & $T \ge 28{,}0\,^\circ\text{C} \land H \le 40{,}0\,\%$ & $T \ge 32{,}0\,^\circ\text{C} \land H \le 30{,}0\,\%$ & Salir \texttt{ALERTA}: $T < 30{,}5\,^\circ\text{C} \lor H > 34{,}0\,\%$. Salir \texttt{PREC}: $T < 26{,}5\,^\circ\text{C} \lor H > 44{,}0\,\%$. \\
-\rowcolor{rowAlt}
-Temperatura ($T$) & $[10{,}0,\; 30{,}0]\,^\circ\text{C}$ & $T > 30{,}0$ o $T < 10{,}0\,^\circ\text{C}$ & $T > 38{,}0$ o $T < 5{,}0\,^\circ\text{C}$ & Salir \texttt{ALERTA}: $T \in [6{,}5,\; 36{,}5]\,^\circ\text{C}$. Salir \texttt{PREC}: $T \in [11{,}5,\; 28{,}5]\,^\circ\text{C}$. \\
-Humedad relativa ($H$) & $[25{,}0,\; 70{,}0]\,\%$ & $H < 25{,}0$ o $H > 70{,}0\,\%$ & $H < 15{,}0$ o $H > 85{,}0\,\%$ & Salir \texttt{ALERTA}: $H \in [19{,}0,\; 81{,}0]\,\%$. Salir \texttt{PREC}: $H \in [29{,}0,\; 66{,}0]\,\%$. \\
-\rowcolor{rowAlt}
-Presi\'on ($P$) & $[700,\; 1200]\text{ hPa}$ & $P < 700$ o $P > 1200\text{ hPa}$ & $P < 500$ o $P > 1500\text{ hPa}$ & Directo (variaci\'on barom\'etrica lenta). \\
-Luz visible / \texttt{ir} & $\le 1000\text{ lx}$ / $\le 900$ & $> 1000\text{ lx}$ o $\text{ir} > 900$ & $> 2000\text{ lx}$ o $\text{ir} > 12500$ & Directo. \\
+Temperatura ($T$) & $[10{,}0,\; 30{,}0]\,^\circ\text{C}$ & $T > 30{,}0$ o $T < 10{,}0\,^\circ\text{C}$ & $T > 38{,}0$ o $T < 5{,}0\,^\circ\text{C}$ & Salir de \texttt{ROJA}: $[6{,}0,\; 37{,}0]\,^\circ\text{C}$. Salir de \texttt{AMARILLA}: $[11{,}0,\; 29{,}0]\,^\circ\text{C}$. \\
+\rowcolor{neutralBg}
+Humedad rel. ($H$) & $[25{,}0,\; 70{,}0]\,\%$ & $H > 70{,}0$ o $H < 25{,}0\,\%$ & $H > 85{,}0$ o $H < 15{,}0\,\%$ & Salir de \texttt{ROJA}: $[18{,}0,\; 82{,}0]\,\%$. Salir de \texttt{AMARILLA}: $[28{,}0,\; 67{,}0]\,\%$. \\
+Presi\'on ($P$) & $[700,\; 1200]\text{ hPa}$ & $P > 1200$ o $P < 700\text{ hPa}$ & $P > 1500$ o $P < 500\text{ hPa}$ & Retorno directo a $[700,\; 1200]\text{ hPa}$. \\
+\rowcolor{neutralBg}
+Luz visible (\texttt{Vis}) & $\le 1000\text{ lx}$ & $\text{Vis} > 1000\text{ lx}$ & $\text{Vis} > 2000\text{ lx}$ & Retorno directo a $\le 1000\text{ lx}$. \\
+Radiaci\'on \texttt{IR} & $\le 900$ & $\text{IR} > 900$ & $\text{IR} > 12500$ & Retorno directo a $\le 900$. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Como establece el tema \texttt{H06}, un control de notificaciones basado s\'olo en cambio de estado m\'as enfriamiento temporal (\texttt{haCambiado || pasoCooldown}) falla ante ruido de medida cercano al umbral: una oscilaci\'on $29{,}9 \leftrightarrow 30{,}1\,^\circ\text{C}$ alterna continuamente \texttt{NORMAL} y \texttt{PRECAUCION}, activando \texttt{haCambiado} en cada ciclo y puenteando \texttt{COOLDOWN\_MS = 60000}. Con la formulaci\'on dependiente del estado anterior $S_{k-1}$:
+Para impedir tormentas de mensajes en Telegram cuando la temperatura o la humedad oscilan por ruido t\'ermico alrededor de un umbral, el servidor introduce m\'argenes de hist\'eresis asim\'etricos $\Delta T = 1{,}0\,^\circ\text{C}$ (\texttt{HYST\_T = 1.0}) y $\Delta H = 3{,}0\,\%$ (\texttt{HYST\_H = 3.0}) condicionados por el nivel previo $S_{k-1} \in \{\text{\texttt{VERDE}}, \text{\texttt{AMARILLA}}, \text{\texttt{ROJA}}\}$ almacenado en \texttt{global.alertaG03.nivelAnterior}:
 \[
 \begin{aligned}
-T_{\text{prec}}^{\text{sup}}(S_{k-1}) &=
+T_{\text{max,roja}}(S_{k-1}) &=
 \begin{cases}
-30{,}0\,^\circ\text{C}, & \text{si } S_{k-1} = \text{\texttt{NORMAL}}, \\
-30{,}0 - \Delta T = 28{,}5\,^\circ\text{C}, & \text{si } S_{k-1} \neq \text{\texttt{NORMAL}},
-\end{cases} \\[3pt]
-T_{\text{comb,alerta}}(S_{k-1}) &=
+38{,}0\,^\circ\text{C}, & \text{si } S_{k-1} \neq \text{\texttt{ROJA}}, \\
+38{,}0 - 1{,}0 = 37{,}0\,^\circ\text{C}, & \text{si } S_{k-1} = \text{\texttt{ROJA}},
+\end{cases} \\[4pt]
+T_{\text{max,amar}}(S_{k-1}) &=
 \begin{cases}
-32{,}0\,^\circ\text{C}, & \text{si } S_{k-1} \neq \text{\texttt{ALERTA}}, \\
-32{,}0 - \Delta T = 30{,}5\,^\circ\text{C}, & \text{si } S_{k-1} = \text{\texttt{ALERTA}},
+30{,}0\,^\circ\text{C}, & \text{si } S_{k-1} = \text{\texttt{VERDE}}, \\
+30{,}0 - 1{,}0 = 29{,}0\,^\circ\text{C}, & \text{si } S_{k-1} \neq \text{\texttt{VERDE}}.
 \end{cases}
 \end{aligned}
 \]
-se suprime por completo el rebote en frontera (Figura~\ref{fig:histeresis}). El destinatario de Telegram se vincula din\'amicamente en \texttt{global.telegramChatIdGrupo03} al enviar \texttt{/start} a \texttt{@IoT\_26\_grupo\_03\_bot}, evitando exponer identificadores personales en el repositorio.
+
+Adem\'as de estabilizar la frontera mediante esta banda muerta, el evaluador construye en cada ciclo una firma textual compuesta por el nivel resultante y la lista ordenada de identificadores de causa (\texttt{firmaActual = nivelActual + "|" + clavesAlerta.join(",")}, por ejemplo \texttt{"ROJA|TEMP\_ROJA,IR\_ROJA"}). El nodo s\'olo invoca \texttt{send(1, telegramMsg)} hacia \texttt{Telegram Sender} cuando \texttt{firmaActual} difiere de \texttt{global.alertaG03.firmaAnterior}. De este modo, una condici\'on sostenida durante cientos de muestras consecutivas produce una \'unica alerta inicial, permite informar de inmediato si una segunda magnitud entra en zona cr\'itica y emite un aviso final de cierre cuando todas las variables regresan a \texttt{"VERDE|"} (Figura~\ref{fig:histeresis}). De forma complementaria, el componente \texttt{Telegram Receiver} escucha los comandos \texttt{/start} y \texttt{/history}, lanza una consulta \texttt{SELECT ... ORDER BY timestamp DESC LIMIT 1} sobre \texttt{telemetries} y responde al operador con los valores m\'as recientes del puesto.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
     width=0.90\textwidth,
-    height=5.0cm,
-    xmin=0, xmax=50,
-    ymin=27.5, ymax=31.9,
-    xlabel={\sffamily\footnotesize\textbf{Tiempo (s)}},
+    height=4.9cm,
+    xmin=0, xmax=40,
+    ymin=28.0, ymax=31.9,
+    xlabel={\sffamily\footnotesize\textbf{Tiempo de muestreo (s, periodo 2 s)}},
     ylabel={\sffamily\footnotesize\textbf{Temperatura ($^\circ$C)}},
     tick label style={font=\sffamily\scriptsize},
     grid=both,
-    grid style={line width=0.35pt, draw=slateMuted!25},
-    legend style={at={(0.99,0.97)}, anchor=north east, font=\sffamily\scriptsize, fill=white, draw=cardBorder}
+    grid style={line width=0.35pt, draw=mutedText!25},
+    legend style={at={(0.99,0.97)}, anchor=north east, font=\sffamily\scriptsize, fill=white, draw=borderGray}
 ]
-    \addplot[fill=stPrec!14, draw=none, forget plot] coordinates {(0,28.5) (50,28.5) (50,30.0) (0,30.0)} \closedcycle;
-    \addplot[dashed, line width=1.1pt, stAlert] coordinates {(0,30.0) (50,30.0)};
-    \addlegendentry{Entrada \texttt{PRECAUCION} ($30{,}0\,^\circ$C)}
-    \addplot[dotted, line width=1.2pt, stNormal] coordinates {(0,28.5) (50,28.5)};
-    \addlegendentry{Retorno \texttt{NORMAL} ($28{,}5\,^\circ$C)}
-    \addplot[line width=1.3pt, upmNavy, mark=*, mark size=1.8pt] coordinates {
-        (0,28.1) (5,29.4) (10,30.2) (15,29.8) (20,30.3) (25,29.7) (30,30.1) (35,29.3) (40,28.8) (45,28.2) (50,27.9)
+    \addplot[fill=amberWarn!15, draw=none, forget plot] coordinates {(0,29.0) (40,29.0) (40,30.0) (0,30.0)} \closedcycle;
+    \addplot[dashed, line width=1.1pt, alertRed] coordinates {(0,30.0) (40,30.0)};
+    \addlegendentry{Umbral subida \texttt{AMARILLA} ($30{,}0\,^\circ$C)}
+    \addplot[dotted, line width=1.2pt, forestGreen] coordinates {(0,29.0) (40,29.0)};
+    \addlegendentry{Umbral retorno \texttt{VERDE} ($29{,}0\,^\circ$C)}
+    \addplot[line width=1.3pt, slateMain, mark=*, mark size=1.8pt] coordinates {
+        (0,28.4) (4,29.5) (8,30.2) (12,29.7) (16,30.3) (20,29.6) (24,30.1) (28,29.4) (32,29.1) (36,28.7) (40,28.3)
     };
-    \addlegendentry{Serie $T(t)$ con oscilaci\'on en frontera}
-    \addplot[only marks, mark=triangle*, mark size=4pt, color=stAlert] coordinates {(10,30.2)};
-    \addlegendentry{\'Unico aviso emitido a Telegram ($t=10$ s)}
+    \addlegendentry{Serie $T(t)$ con fluctuaci\'on en frontera}
+    \addplot[only marks, mark=triangle*, mark size=4pt, color=alertRed] coordinates {(8,30.2)};
+    \addlegendentry{Aviso activaci\'on (\texttt{AMARILLA|TEMP\_AMAR}, $t=8$ s)}
+    \addplot[only marks, mark=square*, mark size=3.2pt, color=forestGreen] coordinates {(36,28.7)};
+    \addlegendentry{Aviso restablecimiento (\texttt{VERDE|}, $t=36$ s)}
 \end{axis}
 \end{tikzpicture}
-\caption{Eliminaci\'on de avisos repetitivos por oscilaci\'on t\'ermica mediante banda muerta ($\Delta T = 1{,}5\,^\circ\text{C}$).}
+\caption{Supresi\'on de reenv\'ios ante fluctuaciones t\'ermicas mediante banda muerta ($\Delta T = 1{,}0\,^\circ\text{C}$) y firma de estado.}
 \label{fig:histeresis}
 \end{figure}
 
-% ==================== SECCION 7 ====================
-\section{Visualizaci\'on Operativa y Anal\'itica en Grafana (\texttt{H05})}
+% ==================== SECCION 6 ====================
+\section{Visualizaci\'on Operativa y Anal\'itica en Grafana}
 
-Se han construido dos cuadros de mando complementarios sobre \texttt{grafana.iot.etsisi.upm.es} (\texttt{Europe/Madrid}) respetando las directrices de eficiencia sobre base de datos compartida (\texttt{H05}): filtrado obligatorio mediante \texttt{\$\_\_timeFilter(timestamp)}, selecci\'on acotada a \texttt{LIMIT 60} (o \texttt{LIMIT 1} en paneles instant\'aneos) y subconsulta reordenada en sentido cronol\'ogico ascendente (\texttt{ORDER BY timestamp ASC}) para garantizar la correcta uni\'on de tramos en gr\'aficas temporales y \textit{State Timeline}:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-    \item \textbf{Dashboard Operativo (15 paneles, \texttt{dashboard\_grafana\_operativo.json}):} Re\'une estado actual, indicadores \texttt{Gauge} con umbrales homog\'eneos, evoluci\'on de variables primarias, mapa \texttt{Geomap} y tabla de las 15 \'ultimas lecturas con su \texttt{state} y \texttt{reason}.
-    \item \textbf{Dashboard Anal\'itico (11 paneles, \texttt{dashboard\_grafana\_analitico.json}):} Calcula en SQL el ratio radiativo \texttt{ir / NULLIF(\allowbreak illuminance, 0)}, la correlaci\'on termohigrom\'etrica (\textit{XY Chart}), el historial \textit{State Timeline} y el \textbf{\'Indice de Riesgo de Incendio de Angstr\"om} (Figura~\ref{fig:grafana}):
-    \[
-        I_{\text{Angstr\"om}} = \frac{H}{20} + \frac{27 - T}{10}
-    \]
-    {\footnotesize\centering $I < 2{,}0$: \textbf{Extremo} $\;\mid\;$ $2{,}0 \le I < 2{,}5$: \textbf{Alto} $\;\mid\;$ $2{,}5 \le I \le 4{,}0$: \textbf{Moderado} $\;\mid\;$ $I > 4{,}0$: \textbf{Bajo}\par}
-\end{itemize}
+El cuadro de mando exportado en \texttt{Grafana.json} (\texttt{Vigilancia Ambiental Forestal 4 - Grupo 03 (Anal\'itico)}, construido sobre \texttt{Grafana v13.2.1} con zona horaria \texttt{Europe/Madrid}, ventana activa de $6\text{ h}$ y refresco autom\'atico cada $5\text{ s}$) estructura 15 paneles distribuidos en cinco bloques funcionales sobre la tabla \texttt{telemetries}.
+
+La primera fila concentra la supervisi\'on en vivo mediante un indicador \texttt{Stat} de estado global, dos medidores angulares \texttt{Gauge} para temperatura ($0\text{--}50\,^\circ\text{C}$) y humedad relativa ($0\text{--}100\,\%$), tres paneles \texttt{Stat} con minigr\'afico de \'area sobre las \'ultimas 100 observaciones (\texttt{ORDER BY timestamp DESC LIMIT 100} reordenado en sentido ascendente) para presi\'on, luz visible e infrarrojo, y un contador del volumen total de registros almacenados. Para garantizar consistencia aunque las filas se hayan insertado con las nueve columnas primarias de telemetr\'ia, los paneles de estado emplean una expresi\'on \texttt{COALESCE(state, CASE ... END)} que reproduce los diez umbrales de alerta roja y amarilla definidos en el firmware.
+
+La segunda fila alinea un panel \textit{State Timeline} (\texttt{panel-13}) con las curvas hist\'oricas de temperatura (\texttt{panel-7}) y humedad (\texttt{panel-8}) provistas de bandas horizontales coloreadas en $5 / 10 / 30 / 38\,^\circ\text{C}$ y $15 / 25 / 70 / 85\,\%$. La tercera fila introduce el panel anal\'itico de correlaci\'on t\'ermica de doble eje (\texttt{panel-9}), donde la superposici\'on de temperatura en el eje izquierdo y humedad relativa en el eje derecho permite identificar visualmente la apertura o divergencia entre ambas curvas durante episodios c\'alidos y secos (Figura~\ref{fig:grafana}). La cuarta fila despliega las series temporales completas de presi\'on atmosf\'erica ($700\text{--}1200\text{ hPa}$ nominal), iluminancia visible ($>1000 / >2000\text{ lx}$) y radiaci\'on infrarroja ($>900 / >12500$), cerrando en la quinta fila con una tabla auditable de las 25 \'ultimas lecturas recibidas (\texttt{panel-16}).
 
 \begin{figure}[H]
 \centering
@@ -457,61 +424,73 @@ Se han construido dos cuadros de mando complementarios sobre \texttt{grafana.iot
     width=0.90\textwidth,
     height=4.9cm,
     xmin=0, xmax=60,
-    ymin=-0.95, ymax=4.4,
-    ytick={0,1,2,3,4},
-    xlabel={\sffamily\footnotesize\textbf{Ventana activa reordenada cronol\'ogicamente (\texttt{LIMIT 60})}},
-    ylabel={\sffamily\footnotesize\textbf{\'Indice $I_{\text{Angstr\"om}}$}},
+    ymin=-8, ymax=64,
+    ytick={0,15,30,45,60},
+    xlabel={\sffamily\footnotesize\textbf{Evoluci\'on temporal sincronizada en Grafana (\texttt{ORDER BY timestamp ASC})}},
+    ylabel={\sffamily\footnotesize\textbf{$T$ ($^\circ$C) / $H$ (\%)}},
     tick label style={font=\sffamily\scriptsize},
     grid=both,
-    grid style={line width=0.35pt, draw=slateMuted!25},
-    legend style={at={(0.99,0.96)}, anchor=north east, font=\sffamily\scriptsize, fill=white, draw=cardBorder}
+    grid style={line width=0.35pt, draw=mutedText!25},
+    legend style={at={(0.99,0.96)}, anchor=north east, font=\sffamily\scriptsize, fill=white, draw=borderGray}
 ]
-    \draw[slateMuted!60, line width=0.6pt] (axis cs:0,0) -- (axis cs:60,0);
-    \fill[stNormal!85] (axis cs:0,-0.82)  rectangle (axis cs:14,-0.15);
-    \fill[stPrec!88]   (axis cs:14,-0.82) rectangle (axis cs:25,-0.15);
-    \fill[stAlert!88]  (axis cs:25,-0.82) rectangle (axis cs:41,-0.15);
-    \fill[stPrec!88]   (axis cs:41,-0.82) rectangle (axis cs:51,-0.15);
-    \fill[stNormal!85] (axis cs:51,-0.82) rectangle (axis cs:60,-0.15);
+    \draw[mutedText!60, line width=0.6pt] (axis cs:0,0) -- (axis cs:60,0);
+    \fill[forestGreen!85] (axis cs:0,-6.8)  rectangle (axis cs:13,-1.2);
+    \fill[amberWarn!88]   (axis cs:13,-6.8) rectangle (axis cs:25,-1.2);
+    \fill[alertRed!88]    (axis cs:25,-6.8) rectangle (axis cs:41,-1.2);
+    \fill[amberWarn!88]   (axis cs:41,-6.8) rectangle (axis cs:46,-1.2);
+    \fill[forestGreen!85] (axis cs:46,-6.8) rectangle (axis cs:60,-1.2);
 
-    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:7,-0.485)    {NORMAL};
-    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:19.5,-0.485) {PRECAUCION};
-    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:33,-0.485)   {ALERTA};
-    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:46,-0.485)   {PRECAUCION};
-    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:55.5,-0.485) {NORMAL};
+    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:6.5,-4.0)  {NORMAL};
+    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:19.0,-4.0) {PRECAUCION};
+    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:33.0,-4.0) {ALERTA};
+    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:43.5,-4.0) {PREC.};
+    \node[text=white, font=\sffamily\tiny\bfseries] at (axis cs:53.0,-4.0) {NORMAL};
 
-    \addplot[dashed, line width=1.1pt, stAlert] coordinates {(0,2.0) (60,2.0)};
-    \addlegendentry{Umbral de riesgo extremo ($I = 2{,}0$)}
-    \addplot[line width=1.4pt, color=forestTeal, mark=square*, mark size=1.5pt] coordinates {
-        (0,3.25) (8,2.65) (15,1.79) (22,1.18) (28,0.67) (34,0.41) (40,0.99) (46,1.65) (52,2.46) (60,2.99)
+    \addplot[line width=1.5pt, color=alertRed, smooth] coordinates {
+        (0,21.5) (8,25.0) (15,31.2) (22,35.4) (28,39.4) (34,40.1) (40,36.2) (46,28.6) (52,24.8) (60,22.4)
     };
-    \addlegendentry{Serie $I_{\text{Angstr\"om}}$ y carril \textit{State Timeline}}
+    \addlegendentry{Temperatura ($^\circ$C, umbrales $30 / 38\,^\circ$C)}
+
+    \addplot[line width=1.5pt, color=slateMain, smooth] coordinates {
+        (0,56.0) (8,46.0) (15,28.5) (22,21.0) (28,14.2) (34,13.5) (40,19.8) (46,32.0) (52,45.0) (60,52.0)
+    };
+    \addlegendentry{Humedad Relativa (\%, umbrales $25 / 15\,\%$)}
 \end{axis}
 \end{tikzpicture}
-\caption{Sincron\'ia entre la ca\'ida del \'Indice de Angstr\"om ($I < 2{,}0$) y los estados persistidos en Grafana.}
+\caption{Correspondencia entre la divergencia termohigrom\'etrica (\texttt{panel-9}) y el carril \textit{State Timeline} (\texttt{panel-13}).}
 \label{fig:grafana}
 \end{figure}
 
-% ==================== SECCION 8 ====================
-\section{Seguridad y Eficiencia Energ\'etica en Despliegue Real (\texttt{T5})}
+% ==================== SECCION 7 ====================
+\section{Seguridad y Transici\'on a Despliegue en Campo}
 
-Las mejoras expuestas en esta secci\'on distinguen con precisi\'on entre los controles ya activos en el prototipo operativo de laboratorio y la arquitectura de producci\'on necesaria para operar de forma desatendida en monte abierto sin alterar la compatibilidad con la infraestructura docente.
+\subsection{Higiene de credenciales y endurecimiento criptogr\'afico (\texttt{MQTTS :8883})}
+Todo el c\'odigo fuente, los scripts del motor de reglas y las exportaciones de servicio integrados en la entrega han sido auditados para sustituir contrase\~nas de red y claves de API por los marcadores limpios \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN}. Esta separaci\'on impide la filtraci\'on accidental de secretos en sistemas de control de versiones o anexos documentales.
 
-\subsection{Superficie de ataque y arquitectura de seguridad (\texttt{TCP 1883} vs. \texttt{MQTTS 8883})}
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{Controles aplicados en el repositorio:} Todas las credenciales Wi-Fi y par\'ametros de red se han externalizado a \texttt{secrets.h} mediante la plantilla limpia \texttt{secrets.example.h}; el bot de Telegram no almacena identificadores est\'aticos en c\'odigo y el \texttt{Client ID} derivado de MAC evita secuestros involuntarios de sesi\'on.
-    \item \textbf{Exposici\'on del transporte en claro (\texttt{1883}):} El broker acad\'emico opera sobre TCP plano en el puerto \texttt{1883}. En una red expuesta fuera de laboratorio, un atacante podr\'ia interceptar tramas (\textit{sniffing}) o inyectar mensajes falsificados (\textit{spoofing}) en \texttt{iot/grupo\_03/pfa/telemetry} provocando falsas movilizaciones por alerta de incendio.
-    \item \textbf{Endurecimiento para producci\'on (\texttt{MQTTS :8883}):} Para despliegue real se sustituye \texttt{WiFiClient} por \texttt{WiFiClientSecure} aprovechando el acelerador criptogr\'afico hardware del \texttt{ESP32-S3}, validando el certificado X.509 de la CA del broker (\texttt{setCACert(ROOT\_CA\_PEM)}) sobre \texttt{TLS 1.3} en el puerto \texttt{8883}, autenticado con credenciales por dispositivo o \textit{mTLS} y restringido mediante listas de control de acceso (\textit{ACL}) en el broker para que cada nodo s\'olo pueda escribir en su propio prefijo \texttt{iot/grupo\_03/pfa/telemetry}.
-\end{enumerate}
+En el entorno docente de laboratorio, la conexi\'on con \texttt{mqtt.iot.etsisi.upm.es} se realiza en texto claro sobre el puerto \texttt{TCP 1883}. En una red forestal abierta, dicho canal sin cifrar quedar\'ia expuesto tanto a lectura pasiva de tramas como a la inyecci\'on de cargas JSON falsificadas capaces de disparar avisos espurios. Para su paso a explotaci\'on exterior, el cliente \texttt{WiFiClient} se reemplaza por \texttt{WiFiClientSecure} sobre el puerto \texttt{8883} (\texttt{MQTTS} con \texttt{TLS 1.3}), empleando el coprocesador criptogr\'afico hardware del \texttt{ESP32-S3} para verificar el certificado X.509 de la autoridad certificadora del broker (\texttt{setCACert}). La autenticaci\'on individual por nodo se completa con listas de control de acceso (\textit{ACL}) en el broker que limitan los permisos de publicaci\'on de cada dispositivo exclusivamente a su propio espacio de nombres \texttt{iot/grupo\_03/pfa/telemetry}.
 
-\subsection{Balance energ\'etico cuantitativo: modo continuo frente a \textit{Deep-Sleep}}
-En operaci\'on continua de laboratorio (cadencia de $5\text{ s}$, Wi-Fi STA asociado permanentemente), el nodo demanda $\approx 110\text{ mA}$ sin retroiluminaci\'on y $I_{\text{cont}} \approx 145\text{ mA}$ con el LCD RGB encendido, alcanzando picos de $I_{\text{act}} = 355\text{ mA}$ durante las r\'afagas de transmisi\'on RF. Con una celda Li-Ion de $C_{\text{bat}} = 2500\text{ mAh}$ ($3{,}7\text{ V}$), la autonom\'ia en laboratorio se agota en menos de un d\'ia:
+\subsection{Transici\'on a Despliegue en Campo (Encapsulado IP65 y Autonom\'ia)}
+El prototipo f\'isico ensamblado con m\'odulos Grove corresponde a una plataforma de validaci\'on funcional en banco. Su instalaci\'on permanente en monte abierto exige resolver de forma conjunta la estanqueidad frente a intemperie, el desacoplo t\'ermico de los sensores, la transparencia \'optica y la autonom\'ia energ\'etica mediante la arquitectura constructiva representada en la Figura~\ref{fig:ip65}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../figuras/fig_encapsulado_ip65.pdf}
+    \caption{Secci\'on constructiva del encapsulado \texttt{IP65} con chimenea pasiva inferior, ventana UV y fijaci\'on al tronco.}
+    \label{fig:ip65}
+\end{figure}
+
+La envolvente proyectada emplea pol\'imero \texttt{ASA/ABS} estabilizado frente a radiaci\'on ultravioleta con grado de protecci\'on \texttt{IP65} y cierre perimetral de elast\'omero EPDM, evitando carcasas met\'alicas que apantallen la antena PCB de $2{,}4\text{ GHz}$ del \texttt{ESP32-S3}. Si el sensor \texttt{BME680} compartiese una cavidad herm\'etica cerrada con el microcontrolador y el regulador de alimentaci\'on, la disipaci\'on interna falsear\'ia la medida ambiental con un autocalentamiento de $+2{,}5$ a $+4{,}0\,^\circ\text{C}$ y una ca\'ida artificial de la humedad relativa medida. Para eliminar este sesgo, un tabique aislante t\'ermico ($k < 0{,}04\text{ W/mK}$) segrega la caja en dos c\'amaras independientes: la c\'amara superior estanca aloja el \texttt{ESP32-S3}, la bater\'ia \texttt{18650} y la pantalla \texttt{LCD RGB 16x2} (visible tras mirilla frontal sellada y encendida \'unicamente al accionar un pulsador exterior \texttt{IP67}), mientras que una chimenea inferior de ventilaci\'on pasiva aloja el \texttt{BME680} expuesto al flujo laminar de aire exterior a trav\'es de lamas deflectoras a $45^\circ$ y malla hidrof\'obica \texttt{ePTFE} impermeable al agua l\'iquida y a insectos.
+
+En la cubierta superior inclinada para evacuaci\'on pluvial, el fot\'ometro \texttt{Si115X} se sit\'ua bajo una ventana circular de policarbonato transparente estabilizado frente a UV de $2\text{ mm}$ de espesor con junta t\'orica de compresi\'on, cuya transmitancia supera el $88\,\%$ entre $400$ y $1100\text{ nm}$ para preservar la respuesta en iluminancia visible e infrarrojo cercano sin condensaci\'on interior. El conjunto se fija al tronco del \'arbol a $1{,}5\text{ m}$ del suelo mediante una cincha textil de poli\'ester con tensor mec\'anico y tacos traseros de goma que dejan un canal de escorrent\'ia entre corteza y carcasa, prescindiendo de tornillos o clavos que lesionen el cambium vascular.
+
+Desde el punto de vista energ\'etico, en el r\'egimen continuo de validaci\'on en banco (\texttt{REFRESH\_PERIOD = 2000 ms}, radio Wi-Fi STA asociada de forma permanente), el conjunto demanda una corriente media $I_{\text{cont,LCD}} \approx 145\text{ mA}$ con la retroiluminaci\'on RGB encendida y $I_{\text{cont,s/LCD}} \approx 104\text{ mA}$ con la retroiluminaci\'on apagada, registrando picos transitorios $I_{\text{act}} = 355\text{ mA}$ en las r\'afagas de transmisi\'on RF. Alimentado por una celda cil\'indrica \textbf{Li-Ion 18650 de $C_{\text{bat}} = 2500\text{ mAh}$ ($3{,}7\text{ V}$)}, el modo continuo agota la bater\'ia en aproximadamente un d\'ia ($\sim 24\text{ h}$):
 \[
-t_{\text{cont,LCD}} = \frac{2500\text{ mAh}}{145\text{ mA}} \approx 17{,}24\text{ h} \;(0{,}72\text{ d\'ias}),
+t_{\text{banco,s/LCD}} = \frac{2500\text{ mAh}}{104\text{ mA}} \approx \mathbf{24{,}04\text{ h}} \;(1{,}00\text{ d\'ia}),
 \qquad
-t_{\text{cont,s/LCD}} = \frac{2500\text{ mAh}}{110\text{ mA}} \approx 22{,}73\text{ h} \;(0{,}95\text{ d\'ias}).
+t_{\text{banco,LCD}} = \frac{2500\text{ mAh}}{145\text{ mA}} \approx 17{,}24\text{ h} \;(0{,}72\text{ d\'ias}).
 \]
 
-Para un despliegue forestal real alimentado por bater\'ia, la din\'amica t\'ermica del monte permite muestrear cada $T_{\text{ciclo}} = 10\text{ min} = 600\text{ s}$, manteniendo el LCD apagado salvo pulsaci\'on local de inspecci\'on y llevando el \texttt{ESP32-S3} a modo \textbf{\textit{Deep-Sleep}} ($I_{\text{sleep}} = 7\,\mu\text{A} = 0{,}007\text{ mA}$, conservando estado en memoria \texttt{RTC\_DATA\_ATTR}). Modelando de forma conservadora una ventana activa $t_{\text{act}} = 3\text{ s}$ a corriente m\'axima de transmisi\'on ($355\text{ mA}$) y $t_{\text{sleep}} = 597\text{ s}$ en reposo profundo:
+En despliegue forestal real, la inercia t\'ermica del monte permite espaciar el muestreo a $T_{\text{ciclo}} = 10\text{ min} = 600\text{ s}$, manteniendo la pantalla LCD apagada y llevando el \texttt{ESP32-S3} a reposo profundo \textbf{\textit{Deep-Sleep}} ($I_{\text{sleep}} = 7\,\mu\text{A} = 0{,}007\text{ mA}$, conservando el canal Wi-Fi y el BSSID en memoria \texttt{RTC\_DATA\_ATTR} para asociaci\'on r\'apida). Adoptando una ventana activa conservadora $t_{\text{act}} = 3{,}0\text{ s}$ a corriente de pico ($355\text{ mA}$) seguida de $t_{\text{sleep}} = 597\text{ s}$ en reposo:
 \[
 Q_{\text{ciclo}} = I_{\text{act}}\cdot t_{\text{act}} + I_{\text{sleep}}\cdot t_{\text{sleep}}
 = 355\text{ mA}\cdot 3\text{ s} + 0{,}007\text{ mA}\cdot 597\text{ s}
@@ -520,69 +499,69 @@ Q_{\text{ciclo}} = I_{\text{act}}\cdot t_{\text{act}} + I_{\text{sleep}}\cdot t_
 \[
 I_{\text{media}} = \frac{Q_{\text{ciclo}}}{T_{\text{ciclo}}}
 = \frac{1069{,}179\text{ mA}\cdot\text{s}}{600\text{ s}} \approx 1{,}782\text{ mA},
-\quad
-t_{\text{autonom\'ia}} = \frac{2500\text{ mAh}}{1{,}782\text{ mA}} \approx 1402{,}9\text{ h} \approx \mathbf{58{,}5\text{ d\'ias}}.
+\qquad
+t_{\text{campo}} = \frac{2500\text{ mAh}}{1{,}782\text{ mA}} \approx 1402{,}9\text{ h} \approx \mathbf{58{,}5\text{ d\'ias}}.
 \]
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{../figuras/fig_comparativa_energetica.pdf}
-    \caption{Comparativa de corriente equivalente y autonom\'ia estimada entre modo continuo y \textit{Deep-Sleep}.}
+    \caption{Comparativa de corriente equivalente y autonom\'ia entre validaci\'on continua en banco y modo \textit{Deep-Sleep}.}
     \label{fig:energia}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Balance energ\'etico param\'etrico sobre bater\'ia Li-Ion de $2500\text{ mAh}$ ($3{,}7\text{ V}$).}
+\caption{Balance energ\'etico param\'etrico sobre celda Li-Ion 18650 de $2500\text{ mAh}$ ($3{,}7\text{ V}$).}
 \label{tab:autonomia}
 \footnotesize
-\renewcommand{\arraystretch}{1.20}
+\renewcommand{\arraystretch}{1.22}
 \begin{tabularx}{\textwidth}{Y r r r r r}
 \toprule
-\rowcolor{upmNavy!10}
-\textbf{R\'egimen Operativo} & \textbf{Periodo} & \textbf{$t_{\text{act}}$ (s)} & \textbf{$I_{\text{media}}$ (mA)} & \textbf{Carga (mAh/d)} & \textbf{Autonom\'ia} \\
+\rowcolor{slateMain!12}
+\textbf{Modo de Operaci\'on} & \textbf{Periodo} & \textbf{$t_{\text{act}}$ (s)} & \textbf{$I_{\text{media}}$ (mA)} & \textbf{Consumo (mAh/d)} & \textbf{Autonom\'ia} \\
 \midrule
-Continuo laboratorio (Wi-Fi + LCD) & $5\text{ s}$ & Continuo & $145{,}000$ & $3480{,}0$ & $0{,}72\text{ d}$ ($17{,}2\text{ h}$) \\
-\rowcolor{rowAlt}
-Continuo sin retroiluminaci\'on LCD & $5\text{ s}$ & Continuo & $110{,}000$ & $2640{,}0$ & $0{,}95\text{ d}$ ($22{,}7\text{ h}$) \\
+Continuo banco (Wi-Fi + LCD RGB) & $2\text{ s}$ & Continuo & $145{,}000$ & $3480{,}0$ & $17{,}2\text{ h}$ ($0{,}72\text{ d}$) \\
+\rowcolor{neutralBg}
+Continuo banco (Wi-Fi, LCD apagado) & $2\text{ s}$ & Continuo & $104{,}000$ & $2496{,}0$ & $\mathbf{24{,}0\text{ h}}$ ($1{,}00\text{ d}$) \\
 \textit{Deep-Sleep} cadencia intensiva & $1\text{ min}$ & $3{,}0$ & $17{,}757$ & $426{,}2$ & $5{,}87\text{ d}$ ($140{,}8\text{ h}$) \\
-\rowcolor{rowAlt}
+\rowcolor{neutralBg}
 \textit{Deep-Sleep} cadencia preventiva & $5\text{ min}$ & $3{,}0$ & $3{,}557$ & $85{,}4$ & $29{,}28\text{ d}$ ($702{,}8\text{ h}$) \\
-\textbf{\textit{Deep-Sleep} nominal en monte} & $\mathbf{10\text{ min}}$ & $\mathbf{3{,}0}$ & $\mathbf{1{,}782}$ & $\mathbf{42{,}8}$ & $\mathbf{58{,}46\text{ d}}$ ($\mathbf{1402{,}9\text{ h}}$) \\
-\rowcolor{rowAlt}
-\textit{Deep-Sleep} vigilancia invernal & $30\text{ min}$ & $3{,}0$ & $0{,}599$ & $14{,}4$ & $173{,}99\text{ d}$ ($4175{,}8\text{ h}$) \\
+\textbf{\textit{Deep-Sleep} nominal en campo} & $\mathbf{10\text{ min}}$ & $\mathbf{3{,}0}$ & $\mathbf{1{,}782}$ & $\mathbf{42{,}8}$ & $\mathbf{58{,}46\text{ d}}$ ($\mathbf{1402{,}9\text{ h}}$) \\
+\rowcolor{neutralBg}
+\textit{Deep-Sleep} campa\~na invernal & $30\text{ min}$ & $3{,}0$ & $0{,}599$ & $14{,}4$ & $173{,}99\text{ d}$ ($4175{,}8\text{ h}$) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Como muestra la Figura~\ref{fig:energia} y la Tabla~\ref{tab:autonomia}, el consumo diario en r\'egimen nominal desciende a $42{,}8\text{ mAh/d\'ia}$, por lo que un panel solar monocristalino compacto de $6\text{ V} / 1\text{ W}$ ($\approx 160\text{ mA}$ pico) acoplado a un gestor de carga Li-Ion repone la energ\'ia diaria en menos de $25\text{ minutos}$ de sol equivalente.
+Seg\'un recogen la Figura~\ref{fig:energia} y la Tabla~\ref{tab:autonomia}, el paso a \textit{Deep-Sleep} con muestreo cada $10\text{ min}$ reduce la carga diaria demandada a $42{,}8\text{ mAh/d\'ia}$ y eleva la autonom\'ia hasta $\sim 58\text{ d\'ias}$ con una \'unica celda \texttt{18650}, permitiendo alcanzar operaci\'on desatendida continua si se a\~nade una c\'elula fotovoltaica compacta de $6\text{ V} / 1\text{ W}$ ($\approx 160\text{ mA}$ en m\'axima potencia) que repone la energ\'ia diaria en menos de $20\text{ min}$ de insolaci\'on efectiva.
 
 \newpage
 % ==================== ANEXO DE CODIGO FUENTE ====================
 \appendix
-\section{C\'odigo Fuente Final Verificado}
+\section{C\'odigo Fuente Sincronizado y Limpio de Credenciales}
 
-Los listados siguientes se importan directamente desde los archivos ejecutables del repositorio del \textbf{Grupo 03}, con ancho de l\'inea controlado ($\le 89$ caracteres) para evitar truncamientos y garantizar correspondencia exacta con la entrega.
+Los listados siguientes se importan directamente desde \texttt{ENTREGA\_PROYECTO\_IOT/\allowbreak codigo/}, manteniendo correspondencia exacta con los archivos de referencia (\texttt{codigo\_nuestro.ino}, \texttt{Total\_js.json} y \texttt{Grafana.json}) y sustituyendo las credenciales por \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN}.
 
-\subsection{Plantilla de credenciales aisladas}
+\subsection{Plantilla de marcadores de credenciales}
 \lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/secrets.example.h}}]{../codigo/06_firmware_final_integrado/secrets.example.h}
 
-\subsection{Firmware integrado del nodo ESP32-S3}
+\subsection{Firmware final del nodo ESP32-S3}
 \lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/nodo\_vigilancia\_forestal\_final.ino}}]{../codigo/06_firmware_final_integrado/nodo_vigilancia_forestal_final.ino}
 
-\subsection{Evaluador de estados con hist\'eresis en Total.js FLOW}
+\subsection{Motor de reglas con hist\'eresis y deduplicaci\'on por firma en Total.js FLOW}
 \lstinputlisting[language=JavaScript, caption={\texttt{codigo/03\_motor\_reglas\_servicios/regla\_evaluador\_estados\_flow.js}}]{../codigo/03_motor_reglas_servicios/regla_evaluador_estados_flow.js}
 
-\subsection{Registro din\'amico de operador en Telegram}
+\subsection{Consulta interactiva \texttt{/history} del bot de Telegram}
 \lstinputlisting[language=JavaScript, caption={\texttt{codigo/05\_visualizacion\_alertas/telegram\_bot\_start\_flow.js}}]{../codigo/05_visualizacion_alertas/telegram_bot_start_flow.js}
 
 \subsection{Esquema DDL e hipertabla en TimescaleDB}
 \lstinputlisting[language=SQL, caption={\texttt{codigo/04\_persistencia\_sql/01\_schema\_telemetries.sql}}]{../codigo/04_persistencia_sql/01_schema_telemetries.sql}
 
-\subsection{Sentencia parametrizada de inserci\'on de 11 columnas}
+\subsection{Sentencia parametrizada de inserci\'on de 9 campos en Total.js FLOW}
 \lstinputlisting[language=SQL, caption={\texttt{codigo/04\_persistencia\_sql/02\_insert\_flow\_telemetries.sql}}]{../codigo/04_persistencia_sql/02_insert_flow_telemetries.sql}
 
-\subsection{Consultas anal\'iticas y operativas de Grafana}
+\subsection{Consultas SQL de los 15 paneles de Grafana}
 \lstinputlisting[language=SQL, caption={\texttt{codigo/05\_visualizacion\_alertas/consultas\_grafana.sql}}]{../codigo/05_visualizacion_alertas/consultas_grafana.sql}
 
 \end{document}

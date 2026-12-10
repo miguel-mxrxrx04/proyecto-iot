@@ -1,5 +1,6 @@
 -- Esquema de persistencia temporal en PostgreSQL / TimescaleDB (Grupo 03)
--- La clave primaria compuesta incluye timestamp para permitir particionado en chunks.
+-- Base de datos iot_gm03 en tsDB-asig-dsi:5432.
+-- La clave primaria compuesta incluye timestamp para el particionado en chunks.
 
 CREATE TABLE IF NOT EXISTS "public"."telemetries" (
   "id"                   SERIAL,

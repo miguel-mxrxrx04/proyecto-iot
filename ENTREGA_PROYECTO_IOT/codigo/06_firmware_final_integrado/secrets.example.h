@@ -1,15 +1,13 @@
 /*
- * Plantilla de configuracion de red e identificacion del nodo (Grupo 03).
- * Copiar como secrets.h en este directorio antes de compilar.
- * Excluir secrets.h de entregas y control de versiones.
+ * Plantilla de credenciales y parametros de entorno (Grupo 03 - ETSISI UPM).
+ * Sustituir los placeholders por los valores reales solo en el entorno local.
+ * No almacenar credenciales activas en el repositorio entregado.
  */
-#ifndef SECRETS_H
-#define SECRETS_H
+#ifndef SECRETS_EXAMPLE_H
+#define SECRETS_EXAMPLE_H
 
-#define SECRET_WIFI_SSID     "TU_WIFI_SSID"
-#define SECRET_WIFI_PASSWORD "TU_WIFI_PASSWORD"
-#define SECRET_MQTT_HOST     "mqtt.iot.etsisi.upm.es"
-#define SECRET_MQTT_PORT     1883
-#define SECRET_GROUP_NAME    "grupo_03"
+#define PLACEHOLDER_WIFI_SSID          "WIFI_SSID"
+#define PLACEHOLDER_WIFI_PASSWORD      "WIFI_PASSWORD"
+#define PLACEHOLDER_TELEGRAM_BOT_TOKEN "TELEGRAM_BOT_TOKEN"
 
 #endif

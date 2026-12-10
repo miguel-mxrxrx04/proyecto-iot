@@ -1,4 +1,4 @@
-\documentclass[tikz,border=14pt]{standalone}
+\documentclass[tikz,border=12pt]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -8,14 +8,13 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc}
 
-% Paleta sobria de ingenieria
-\definecolor{navSlate}{HTML}{1B365D}
-\definecolor{forestGrn}{HTML}{2E6F40}
-\definecolor{warnAmber}{HTML}{D97706}
-\definecolor{critRed}{HTML}{B91C1C}
-\definecolor{gndDark}{HTML}{1E293B}
-\definecolor{panelBg}{HTML}{F8FAFC}
-\definecolor{cardBorder}{HTML}{CBD5E1}
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
+\definecolor{borderGray}{HTML}{CFD8DC}
 
 \begin{document}
 \begin{tikzpicture}[
@@ -30,7 +29,7 @@
         minimum width=1.95cm,
         minimum height=0.52cm,
         font=\scriptsize\bfseries,
-        text=gndDark
+        text=slateMain
     },
     devcard/.style={
         fill=white,
@@ -41,144 +40,144 @@
     },
     lcdscreen/.style={
         draw=#1,
-        fill=#1!16,
+        fill=#1!14,
         line width=1.1pt,
         rounded corners=3pt,
         minimum width=5.2cm,
         minimum height=1.35cm,
         font=\ttfamily\scriptsize\bfseries,
-        text=gndDark,
+        text=slateMain,
         align=left
     }
 ]
 
 % ==================== CABECERA ====================
-\fill[navSlate, rounded corners=5pt] (0, 12.15) rectangle (26.0, 13.25);
+\fill[slateMain, rounded corners=5pt] (0, 12.15) rectangle (26.0, 13.25);
+\fill[forestGreen] (0, 12.03) rectangle (17.5, 12.15);
+\fill[amberWarn] (17.5, 12.03) rectangle (26.0, 12.15);
+
 \node[anchor=west, text=white, font=\bfseries\normalsize] at (0.5, 12.82)
-    {INTERCONEXI\'ON F\'ISICA DEL BUS I2C COMPARTIDO Y L\'OGICA LOCAL DE LA INTERFAZ LCD RGB};
-\node[anchor=west, text=white!85, font=\scriptsize] at (0.5, 12.42)
-    {Topolog\'ia colector abierto (open-drain) de 7 bits sobre ESP32-S3-DevKitC-1-N32R16V (SDA = GPIO 8, SCL = GPIO 9, Vdd = 3,3 V)};
-\node[anchor=east, text=white, font=\bfseries\footnotesize] at (25.5, 12.70)
+    {INTERCONEXI\'ON DEL BUS I2C COMPARTIDO Y CODIFICACI\'ON LOCAL EN PANTALLA LCD RGB};
+\node[anchor=west, text=white!88, font=\scriptsize] at (0.5, 12.40)
+    {Topolog\'ia colector abierto de 7 bits sobre ESP32-S3-DevKitC-1 (SDA = GPIO 8, SCL = GPIO 9, Vdd = 3,3 V, muestreo cada 2000 ms)};
+\node[anchor=east, text=white, font=\bfseries\footnotesize] at (25.5, 12.68)
     {GRUPO 03 (\texttt{grupo\_03})};
 
-% ==================== BLOQUE MCU ESP32-S3 (x: 0.2 -> 6.2, y: 4.5 -> 11.7) ====================
-\filldraw[devcard=navSlate] (0.2, 4.5) rectangle (6.2, 11.7);
-\fill[navSlate, rounded corners=4pt] (0.35, 10.85) rectangle (6.05, 11.55);
+% ==================== BLOQUE MCU ESP32-S3 ====================
+\filldraw[devcard=slateMain] (0.2, 4.5) rectangle (6.2, 11.7);
+\fill[slateMain, rounded corners=4pt] (0.35, 10.85) rectangle (6.05, 11.55);
 \node[text=white, font=\bfseries\small] at (3.2, 11.20) {\texttt{ESP32-S3-DevKitC-1}};
 
-\node[anchor=north, text=gndDark, font=\scriptsize, align=center] at (3.2, 10.65)
-    {M\'odulo \texttt{N32R16V} (Xtensa LX7 Dual)\\32 MB Flash $\cdot$ 16 MB OPI PSRAM\\Puerto nativo \texttt{USB CDC} (\texttt{115200 bps})};
+\node[anchor=north, text=slateMain, font=\scriptsize, align=center] at (3.2, 10.65)
+    {Doble n\'ucleo Xtensa LX7 (240 MHz)\\Wi-Fi IEEE 802.11 b/g/n (2,4 GHz)\\Consola \texttt{USB CDC} (\texttt{115200 bps})};
 
-% Pines de salida hacia el bus I2C (alineados con los 4 carriles horizontales)
-% Carriles Y: VCC = 9.20, GND = 8.40, SDA = 7.60, SCL = 6.80
-\node[pinbox=critRed, anchor=east]   (pVcc) at (6.05, 9.20) {\texttt{3V3 (3.3 V)}};
-\node[pinbox=gndDark, anchor=east]   (pGnd) at (6.05, 8.40) {\texttt{GND (0 V)}};
-\node[pinbox=forestGrn, anchor=east] (pSda) at (6.05, 7.60) {\texttt{GPIO 8 (SDA)}};
-\node[pinbox=navSlate, anchor=east]  (pScl) at (6.05, 6.80) {\texttt{GPIO 9 (SCL)}};
+\node[pinbox=alertRed, anchor=east]    (pVcc) at (6.05, 9.20) {\texttt{3V3 (3,3 V)}};
+\node[pinbox=slateMain, anchor=east]   (pGnd) at (6.05, 8.40) {\texttt{GND (0 V)}};
+\node[pinbox=forestGreen, anchor=east] (pSda) at (6.05, 7.60) {\texttt{GPIO 8 (SDA)}};
+\node[pinbox=slateMain, anchor=east]   (pScl) at (6.05, 6.80) {\texttt{GPIO 9 (SCL)}};
 
-\node[anchor=south, text=gndDark, font=\scriptsize, text width=5.4cm, align=left] at (3.2, 4.72)
-    {\textbf{Protecci\'on en firmware:}\\
-     $\bullet$ Sondeo \texttt{ACK} previo (\texttt{0x76}, \texttt{0x53})\\
-     $\bullet$ Rechazo de \texttt{NaN} y \texttt{0xFFFF}\\
-     $\bullet$ Temporizaci\'on \texttt{millis()} sin bloqueo};
+\node[anchor=south, text=slateMain, font=\scriptsize, text width=5.4cm, align=left] at (3.2, 4.72)
+    {\textbf{Ejecuci\'on en firmware:}\\
+     $\bullet$ Inicializaci\'on \texttt{Wire.begin(8, 9)}\\
+     $\bullet$ Ciclo \texttt{millis()} (\texttt{REFRESH\_PERIOD=2000})\\
+     $\bullet$ Buffers fijos \texttt{char[17]} con \texttt{snprintf}};
 
-% ==================== BUS I2C TRONCAL DE 4 HILOS (x: 6.05 -> 24.4) ====================
-\draw[line width=1.4pt, critRed]   (6.05, 9.20) -- (24.6, 9.20) node[right, font=\scriptsize\bfseries, text=critRed]   {\texttt{3.3V}};
-\draw[line width=1.4pt, gndDark]   (6.05, 8.40) -- (24.6, 8.40) node[right, font=\scriptsize\bfseries, text=gndDark]   {\texttt{GND}};
-\draw[line width=1.4pt, forestGrn] (6.05, 7.60) -- (24.6, 7.60) node[right, font=\scriptsize\bfseries, text=forestGrn] {\texttt{SDA}};
-\draw[line width=1.4pt, navSlate]  (6.05, 6.80) -- (24.6, 6.80) node[right, font=\scriptsize\bfseries, text=navSlate]  {\texttt{SCL}};
+% ==================== BUS I2C TRONCAL DE 4 HILOS ====================
+\draw[line width=1.4pt, alertRed]    (6.05, 9.20) -- (24.6, 9.20) node[right, font=\scriptsize\bfseries, text=alertRed]    {\texttt{3,3V}};
+\draw[line width=1.4pt, slateMain]   (6.05, 8.40) -- (24.6, 8.40) node[right, font=\scriptsize\bfseries, text=slateMain]   {\texttt{GND}};
+\draw[line width=1.4pt, forestGreen] (6.05, 7.60) -- (24.6, 7.60) node[right, font=\scriptsize\bfseries, text=forestGreen] {\texttt{SDA}};
+\draw[line width=1.4pt, slateMain]   (6.05, 6.80) -- (24.6, 6.80) node[right, font=\scriptsize\bfseries, text=slateMain]   {\texttt{SCL}};
 
-% Resistencias Pull-Up del bus I2C (x = 7.1 y x = 7.9) entre 3.3V y SDA/SCL
-\fill[critRed]   (7.15, 9.20) circle (2.1pt);
-\draw[line width=0.9pt, gndDark] (7.15, 9.20) -- (7.15, 8.85);
-\filldraw[fill=white, draw=forestGrn, line width=0.85pt] (6.98, 8.15) rectangle (7.32, 8.85);
-\draw[line width=0.9pt, forestGrn] (7.15, 8.15) -- (7.15, 7.60);
-\fill[forestGrn] (7.15, 7.60) circle (2.1pt);
+% Resistencias Pull-Up
+\fill[alertRed]    (7.15, 9.20) circle (2.1pt);
+\draw[line width=0.9pt, slateMain] (7.15, 9.20) -- (7.15, 8.85);
+\filldraw[fill=white, draw=forestGreen, line width=0.85pt] (6.98, 8.15) rectangle (7.32, 8.85);
+\draw[line width=0.9pt, forestGreen] (7.15, 8.15) -- (7.15, 7.60);
+\fill[forestGreen] (7.15, 7.60) circle (2.1pt);
 
-\fill[critRed]   (8.05, 9.20) circle (2.1pt);
-\draw[line width=0.9pt, gndDark] (8.05, 9.20) -- (8.05, 8.85);
-\filldraw[fill=white, draw=navSlate, line width=0.85pt] (7.88, 8.15) rectangle (8.22, 8.85);
-\draw[line width=0.9pt, navSlate] (8.05, 8.15) -- (8.05, 6.80);
-\fill[navSlate]  (8.05, 6.80) circle (2.1pt);
+\fill[alertRed]  (8.05, 9.20) circle (2.1pt);
+\draw[line width=0.9pt, slateMain] (8.05, 9.20) -- (8.05, 8.85);
+\filldraw[fill=white, draw=slateMain, line width=0.85pt] (7.88, 8.15) rectangle (8.22, 8.85);
+\draw[line width=0.9pt, slateMain] (8.05, 8.15) -- (8.05, 6.80);
+\fill[slateMain] (8.05, 6.80) circle (2.1pt);
 
-\node[fill=panelBg, draw=cardBorder, rounded corners=2pt, inner sep=2.5pt,
-      font=\scriptsize, text=gndDark, align=center] at (7.60, 10.15)
+\node[fill=neutralBg, draw=borderGray, rounded corners=2pt, inner sep=2.5pt,
+      font=\scriptsize, text=slateMain, align=center] at (7.60, 10.15)
     {Pull-ups I2C\\$R_p = 4{,}7\text{ k}\Omega$};
-\draw[->, thin, draw=gndDark!60] (7.60, 9.72) -- (7.60, 9.30);
+\draw[->, thin, draw=slateMain!60] (7.60, 9.72) -- (7.60, 9.30);
 
 % ==================== 3 PERIFERICOS ESCLAVOS GROVE ====================
-% Esclavo 1: Grove BME680 (x centro = 11.4, caja x: 8.9 -> 13.9, y: 3.35 -> 5.95)
-\foreach \dx/\col/\yb in {-0.9/critRed/9.20, -0.3/gndDark/8.40, 0.3/forestGrn/7.60, 0.9/navSlate/6.80} {
+% Esclavo 1: Grove BME680
+\foreach \dx/\col/\yb in {-0.9/alertRed/9.20, -0.3/slateMain/8.40, 0.3/forestGreen/7.60, 0.9/slateMain/6.80} {
     \fill[\col] ({11.4+\dx}, \yb) circle (2.2pt);
     \draw[line width=1.05pt, \col] ({11.4+\dx}, \yb) -- ({11.4+\dx}, 5.95);
 }
-\filldraw[devcard=forestGrn] (8.9, 3.35) rectangle (13.9, 5.95);
-\fill[forestGrn, rounded corners=3pt] (9.05, 5.30) rectangle (13.75, 5.82);
+\filldraw[devcard=forestGreen] (8.9, 3.35) rectangle (13.9, 5.95);
+\fill[forestGreen, rounded corners=3pt] (9.05, 5.30) rectangle (13.75, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (11.4, 5.56) {Grove BME680 (\texttt{0x76})};
-\node[text=gndDark, font=\scriptsize, text width=4.5cm, align=left] at (11.4, 4.30)
-    {\textbf{Driver:} \texttt{seeed\_bme680.h}\\
-     $\bullet$ Temp.: $-40\text{..}+85\,^\circ\text{C}$\\
-     $\bullet$ Humedad: $0\text{..}100\,\%$ HR\\
+\node[text=slateMain, font=\scriptsize, text width=4.5cm, align=left] at (11.4, 4.30)
+    {\textbf{Biblioteca:} \texttt{seeed\_bme680.h}\\
+     $\bullet$ Temperatura: $-40\text{ a }+85\,^\circ\text{C}$\\
+     $\bullet$ Humedad rel.: $0\text{ a }100\,\%$\\
      $\bullet$ Presi\'on: $\text{Pa}/100 \to \text{hPa}$};
 
-% Esclavo 2: Grove Sunlight v2.0 Si115X (x centro = 17.1, caja x: 14.6 -> 19.6)
-\foreach \dx/\col/\yb in {-0.9/critRed/9.20, -0.3/gndDark/8.40, 0.3/forestGrn/7.60, 0.9/navSlate/6.80} {
+% Esclavo 2: Grove Sunlight v2.0 Si115X
+\foreach \dx/\col/\yb in {-0.9/alertRed/9.20, -0.3/slateMain/8.40, 0.3/forestGreen/7.60, 0.9/slateMain/6.80} {
     \fill[\col] ({17.1+\dx}, \yb) circle (2.2pt);
     \draw[line width=1.05pt, \col] ({17.1+\dx}, \yb) -- ({17.1+\dx}, 5.95);
 }
-\filldraw[devcard=warnAmber!90!black] (14.6, 3.35) rectangle (19.6, 5.95);
-\fill[warnAmber!90!black, rounded corners=3pt] (14.75, 5.30) rectangle (19.45, 5.82);
+\filldraw[devcard=amberWarn] (14.6, 3.35) rectangle (19.6, 5.95);
+\fill[amberWarn, rounded corners=3pt] (14.75, 5.30) rectangle (19.45, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (17.1, 5.56) {Sunlight Si115X (\texttt{0x53})};
-\node[text=gndDark, font=\scriptsize, text width=4.5cm, align=left] at (17.1, 4.30)
-    {\textbf{Driver:} \texttt{Si115X.h}\\
-     $\bullet$ Luz visible: \texttt{illuminance} (lx)\\
-     $\bullet$ Infrarrojo: \texttt{ir} (\texttt{uint16\_t})\\
-     $\bullet$ Filtro desconexi\'on: $\neq \texttt{0xFFFF}$};
+\node[text=slateMain, font=\scriptsize, text width=4.5cm, align=left] at (17.1, 4.30)
+    {\textbf{Biblioteca:} \texttt{Si115X.h}\\
+     $\bullet$ Luz visible: \texttt{ReadVisible()} (lx)\\
+     $\bullet$ Infrarrojo: \texttt{ReadIR()} (\texttt{uint16\_t})\\
+     $\bullet$ Conversi\'on a \texttt{float} en JSON};
 
-% Esclavo 3: Grove LCD RGB 16x2 (x centro = 22.8, caja x: 20.3 -> 25.6)
-\foreach \dx/\col/\yb in {-0.9/critRed/9.20, -0.3/gndDark/8.40, 0.3/forestGrn/7.60, 0.9/navSlate/6.80} {
+% Esclavo 3: Grove LCD RGB 16x2
+\foreach \dx/\col/\yb in {-0.9/alertRed/9.20, -0.3/slateMain/8.40, 0.3/forestGreen/7.60, 0.9/slateMain/6.80} {
     \fill[\col] ({22.8+\dx}, \yb) circle (2.2pt);
     \draw[line width=1.05pt, \col] ({22.8+\dx}, \yb) -- ({22.8+\dx}, 5.95);
 }
-\filldraw[devcard=navSlate] (20.3, 3.35) rectangle (25.6, 5.95);
-\fill[navSlate, rounded corners=3pt] (20.45, 5.30) rectangle (25.45, 5.82);
+\filldraw[devcard=slateMain] (20.3, 3.35) rectangle (25.6, 5.95);
+\fill[slateMain, rounded corners=3pt] (20.45, 5.30) rectangle (25.45, 5.82);
 \node[text=white, font=\bfseries\footnotesize] at (22.95, 5.56) {LCD RGB 16$\times$2 (\texttt{0x3E/0x62})};
-\node[text=gndDark, font=\scriptsize, text width=4.8cm, align=left] at (22.95, 4.30)
-    {\textbf{Driver:} \texttt{rgb\_lcd.h}\\
-     $\bullet$ Matriz caracteres: dir. \texttt{0x3E}\\
-     $\bullet$ Retroiluminaci\'on PWM: \texttt{0x62}\\
-     $\bullet$ Formateo fijo: \texttt{snprintf} 16 cols};
+\node[text=slateMain, font=\scriptsize, text width=4.8cm, align=left] at (22.95, 4.30)
+    {\textbf{Biblioteca:} \texttt{rgb\_lcd.h}\\
+     $\bullet$ Controlador texto: dir. \texttt{0x3E}\\
+     $\bullet$ Retroiluminaci\'on RGB: \texttt{0x62}\\
+     $\bullet$ Salida formateada a 16 columnas};
 
-% Etiqueta superior de conectores Grove
-\node[fill=panelBg, draw=cardBorder, rounded corners=3pt, inner sep=4pt,
-      font=\scriptsize, text=gndDark, text width=15.8cm, align=left] at (17.2, 10.85)
-    {\textbf{Ventaja del bus I2C frente a SPI/UART (\texttt{T2.1}):} Los 3 dispositivos comparten \'unicamente 2 l\'ineas de se\~nal (\texttt{GPIO 8} y \texttt{GPIO 9}) mediante direccionamiento un\'ivoco de 7 bits (\texttt{0x76}, \texttt{0x53}, \texttt{0x3E/0x62}), sin requerir l\'ineas dedicadas \texttt{CS} por esclavo ni m\'ultiples controladores serie as\'incronos.};
+\node[fill=neutralBg, draw=borderGray, rounded corners=3pt, inner sep=4pt,
+      font=\scriptsize, text=slateMain, text width=15.8cm, align=left] at (17.2, 10.85)
+    {\textbf{Econom\'ia de interconexi\'on en bus I2C:} Los tres m\'odulos Grove comparten dos \'unicas l\'ineas digitales (\texttt{GPIO 8} y \texttt{GPIO 9}) con transacci\'on completa inferior a $8\text{ ms}$ a $100\text{ kHz}$, frente a las 6 l\'ineas que requerir\'ia SPI o los tres puertos serie independientes de UART.};
 
-% ==================== FRANJA INFERIOR: LOGICA VISUAL DEL LCD RGB ====================
-\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
+% ==================== FRANJA INFERIOR: PANTALLAS LCD ====================
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
     (0.2, 0.15) rectangle (25.6, 2.85);
-\node[anchor=west, font=\bfseries\footnotesize, text=navSlate] at (0.55, 2.48)
-    {CODIFICACI\'ON VISUAL AUT\'ONOMA EN PANTALLA GROVE LCD RGB 16$\times$2 (REQUISITO R2 --- OPERATIVA 100\,\% OFFLINE)};
+\node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.55, 2.48)
+    {ESTADOS VISUALES EN PANTALLA GROVE LCD RGB 16$\times$2 (LECTURA LOCAL DIRECTA)};
 
-\node[lcdscreen=forestGrn] (l1) at (3.45, 1.35)
+\node[lcdscreen=slateMain] (l0) at (3.45, 1.35)
+    {Inicializando...\\Wi-Fi / SNTP\ \ \ \ };
+\node[font=\scriptsize\bfseries, text=slateMain] at (3.45, 0.42)
+    {Arranque: \texttt{RGB(0, 150, 255)}};
+
+\node[lcdscreen=forestGreen] (l1) at (9.75, 1.35)
     {ESTADO: NORMAL\ \ \\T:24.6C H:46\%\ \ \ };
-\node[font=\scriptsize\bfseries, text=forestGrn] at (3.45, 0.42)
-    {\texttt{NORMAL} --- \texttt{RGB(0, 255, 0)}};
+\node[font=\scriptsize\bfseries, text=forestGreen] at (9.75, 0.42)
+    {Nivel 0 (Verde): \texttt{RGB(0, 255, 0)}};
 
-\node[lcdscreen=warnAmber] (l2) at (9.75, 1.35)
-    {AVISO: TEMPERAT.\\T:30.4C H:38\%\ \ \ };
-\node[font=\scriptsize\bfseries, text=warnAmber!90!black] at (9.75, 0.42)
-    {\texttt{PRECAUCION} --- \texttt{RGB(255, 180, 0)}};
+\node[lcdscreen=amberWarn] (l2) at (16.05, 1.35)
+    {AVISO: TEMPERAT.\\31.4 C\ \ \ \ \ \ \ \ \ \ };
+\node[font=\scriptsize\bfseries, text=amberWarn] at (16.05, 0.42)
+    {Nivel 1 (Amarillo): \texttt{RGB(255, 180, 0)}};
 
-\node[lcdscreen=critRed] (l3) at (16.05, 1.35)
-    {ALERTA INCENDIO\ \\T:33.2C H:26\%\ \ \ };
-\node[font=\scriptsize\bfseries, text=critRed] at (16.05, 0.42)
-    {\texttt{ALERTA} --- \texttt{RGB(255, 0, 0)}};
-
-\node[lcdscreen=navSlate] (l4) at (22.35, 1.35)
-    {ERROR SENSOR I2C\\Revisar 0x76\ \ \ \ };
-\node[font=\scriptsize\bfseries, text=navSlate] at (22.35, 0.42)
-    {\texttt{FALLO BUS} --- \texttt{RGB(0, 0, 255)}};
+\node[lcdscreen=alertRed] (l3) at (22.35, 1.35)
+    {EXTREMO: TEMP\ \ \ \\39.2 C\ \ \ \ \ \ \ \ \ \ };
+\node[font=\scriptsize\bfseries, text=alertRed] at (22.35, 0.42)
+    {Nivel 2 (Rojo): \texttt{RGB(255, 0, 0)}};
 
 \end{tikzpicture}
 \end{document}

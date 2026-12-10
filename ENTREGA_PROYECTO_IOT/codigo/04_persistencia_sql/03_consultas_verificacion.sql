@@ -1,27 +1,33 @@
--- ============================================================================
--- Fase 04: Consultas de Verificación Operativa en DbGate
--- ============================================================================
+-- Consultas de verificacion y mantenimiento en PostgreSQL / TimescaleDB (Grupo 03)
 
--- 1. Comprobar las 20 últimas lecturas insertadas
-SELECT id, timestamp, device_id, temperature, humidity,
-       atmospheric_pressure, illuminance, ir, state, reason
-FROM public.telemetries
+-- 1. Consulta ejecutada por el comando /history del bot de Telegram en Total.js FLOW
+SELECT timestamp, device_id, temperature, humidity,
+       atmospheric_pressure, illuminance, ir,
+       COALESCE(state, 'NORMAL') AS state,
+       COALESCE(reason, 'Condiciones ambientales estables') AS reason
+FROM telemetries
 ORDER BY timestamp DESC
-LIMIT 20;
+LIMIT 1;
 
--- 2. Recuento de observaciones por estado cualitativo
-SELECT COALESCE(state, 'SIN ESTADO') AS estado,
-       COUNT(*) AS total_registros,
-       MIN(timestamp) AS primera_lectura,
-       MAX(timestamp) AS ultima_lectura
-FROM public.telemetries
-GROUP BY estado
-ORDER BY total_registros DESC;
+-- 2. Auditoria de las 25 ultimas lecturas con clasificacion dinamica de estado
+SELECT timestamp, device_id,
+       COALESCE(state,
+         CASE
+           WHEN temperature > 38 OR temperature < 5
+             OR humidity > 85 OR humidity < 15
+             OR atmospheric_pressure > 1500 OR atmospheric_pressure < 500
+             OR illuminance > 2000 OR ir > 12500 THEN 'ALERTA'
+           WHEN temperature > 30 OR temperature < 10
+             OR humidity > 70 OR humidity < 25
+             OR atmospheric_pressure > 1200 OR atmospheric_pressure < 700
+             OR illuminance > 1000 OR ir > 900 THEN 'PRECAUCION'
+           ELSE 'NORMAL'
+         END
+       ) AS estado_calculado,
+       temperature, humidity, atmospheric_pressure, illuminance, ir
+FROM telemetries
+ORDER BY timestamp DESC
+LIMIT 25;
 
--- 3. Último valor registrado (compatible con TimescaleDB LAST)
-SELECT device_id,
-       LAST(temperature, timestamp) AS ultima_temp,
-       LAST(humidity, timestamp)    AS ultima_hum,
-       LAST(state, timestamp)       AS ultimo_estado
-FROM public.telemetries
-GROUP BY device_id;
+-- 3. Reinicio controlado de tabla desde trigger manual en Total.js FLOW
+-- TRUNCATE TABLE telemetries RESTART IDENTITY;

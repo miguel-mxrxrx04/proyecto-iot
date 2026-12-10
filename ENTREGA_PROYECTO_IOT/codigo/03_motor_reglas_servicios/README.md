@@ -1,12 +1,5 @@
-# Fase 03: Motor de Reglas en Total.js FLOW (Retos 4 y 5 — Requisitos R8, R9, R10)
+# Fase 03: Procesamiento en Flujo y Motor de Reglas (`Total.js FLOW`)
 
-## Topología del flujo `[IoT] GM 03`
-1. **`MQTT Client` + `MQTT Subscriber`:** Suscripción activa a `iot/grupo_03/pfa/telemetry` en `mqtt.iot.etsisi.upm.es:1883`.
-2. **Componente `Code` (`regla_evaluador_estados_flow.js`, 3 salidas):**
-   - **Salida 1:** Objeto validado y enriquecido con `state` y `reason` hacia `SQL query` (inserción de 11 columnas en `TimescaleDB`).
-   - **Salida 2:** Publicación en `iot/grupo_03/pfa/event` vía `MQTT Publisher` únicamente ante transiciones efectivas de estado.
-   - **Salida 3:** Notificación hacia `Telegram: Send` para estados `PRECAUCION` o `ALERTA`, filtrada por histéresis descendente ($\Delta T = 1.5\,^\circ\text{C}$, $\Delta H = 4.0\%$), temporizador `COOLDOWN_MS = 60000` y sesión activa en `global.telegramChatIdGrupo03`.
+Implementacion del flujo `[IoT] GM 03` suscrito a `iot/grupo_03/pfa/telemetry` (`clientid = grupo_03_flow`). Un primer nodo `Code` deserializa la carga JSON y bifurca el mensaje hacia la escritura en `TimescaleDB` y hacia el evaluador de alertas.
 
-## Archivos incluidos
-- `regla_evaluador_estados_flow.js`: Implementación del evaluador cualitativo y filtro anti-saturación.
-- `componente_print_flow.json`: Nodo auxiliar `Print` para inspección de cargas JSON en el lienzo de Total.js FLOW.
+El archivo `regla_evaluador_estados_flow.js` reproduce los umbrales del firmware con banda muerta de histeresis en servidor (`HYST_T = 1.0 C`, `HYST_H = 3.0 %`) y deduplicacion por firma compuesta (`nivel|causas`) antes de notificar por Telegram (`TELEGRAM_BOT_TOKEN`). Se adjunta ademas la exportacion limpia del flujo en `flujo_totaljs_gm03.json` y el nodo auxiliar `componente_print_flow.json`.

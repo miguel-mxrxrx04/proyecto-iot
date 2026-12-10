@@ -1,4 +1,4 @@
-\documentclass[tikz,border=14pt]{standalone}
+\documentclass[tikz,border=12pt]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -8,14 +8,13 @@
 \usepackage{xcolor}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
 
-% Paleta sobria de ingenieria
-\definecolor{navSlate}{HTML}{1B365D}
-\definecolor{forestGrn}{HTML}{2E6F40}
-\definecolor{warnAmber}{HTML}{D97706}
-\definecolor{critRed}{HTML}{B91C1C}
-\definecolor{gndDark}{HTML}{1E293B}
-\definecolor{panelBg}{HTML}{F8FAFC}
-\definecolor{cardBorder}{HTML}{CBD5E1}
+% Paleta corporativa sobria (#1E4D3B, #2B3A42, #C87D14, #A62626, #F8F9FA)
+\definecolor{forestGreen}{HTML}{1E4D3B}
+\definecolor{slateMain}{HTML}{2B3A42}
+\definecolor{amberWarn}{HTML}{C87D14}
+\definecolor{alertRed}{HTML}{A62626}
+\definecolor{neutralBg}{HTML}{F8F9FA}
+\definecolor{borderGray}{HTML}{CFD8DC}
 
 \begin{document}
 \begin{tikzpicture}[
@@ -27,165 +26,155 @@
         fill=#1!12,
         line width=1.4pt,
         rounded corners=6pt,
-        minimum width=5.4cm,
+        minimum width=5.5cm,
         minimum height=2.0cm,
         align=center,
-        text=gndDark
+        text=slateMain
     },
     procbox/.style={
         draw=#1,
         fill=white,
         line width=0.95pt,
         rounded corners=4pt,
-        inner sep=5pt,
+        inner sep=5.5pt,
         font=\scriptsize,
-        text=gndDark,
+        text=slateMain,
         align=center
     },
     decbox/.style={
         diamond,
         aspect=2.15,
-        draw=navSlate,
-        fill=navSlate!7,
+        draw=slateMain,
+        fill=white,
         line width=0.95pt,
-        inner sep=2pt,
+        inner sep=2.5pt,
         font=\scriptsize\bfseries,
-        text=gndDark,
+        text=slateMain,
         align=center
     },
     rulelbl/.style={
         fill=white,
-        draw=cardBorder,
+        draw=borderGray,
         rounded corners=3pt,
         inner sep=3.5pt,
         font=\scriptsize,
-        text=gndDark,
+        text=slateMain,
         align=center
     }
 ]
 
 % ==================== CABECERA ====================
-\fill[navSlate, rounded corners=5pt] (0, 12.95) rectangle (26.8, 14.05);
+\fill[slateMain, rounded corners=5pt] (0, 12.95) rectangle (26.8, 14.05);
+\fill[forestGreen] (0, 12.83) rectangle (18.2, 12.95);
+\fill[amberWarn] (18.2, 12.83) rectangle (26.8, 12.95);
+
 \node[anchor=west, text=white, font=\bfseries\normalsize] at (0.5, 13.62)
-    {M\'AQUINA DE ESTADOS CON HIST\'ERESIS ASIM\'ETRICA Y CONTROL ANTI-SATURACI\'ON EN TOTAL.JS FLOW};
-\node[anchor=west, text=white!85, font=\scriptsize] at (0.5, 13.22)
-    {Alineaci\'on exacta Edge/Backend, banda muerta descendente ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$) y enfriamiento de avisos (\texttt{COOLDOWN\_MS = 60000})};
+    {M\'AQUINA DE ESTADOS CON HIST\'ERESIS Y FILTRO DE FIRMA EN TOTAL.JS FLOW};
+\node[anchor=west, text=white!88, font=\scriptsize] at (0.5, 13.20)
+    {Umbrales id\'enticos en firmware y servidor, banda muerta ($\Delta T = 1{,}0\,^\circ\text{C}$, $\Delta H = 3{,}0\,\%$) y deduplicaci\'on por firma de causas};
 \node[anchor=east, text=white, font=\bfseries\footnotesize] at (26.3, 13.50)
-    {REQUISITOS \texttt{R8}--\texttt{R10}};
+    {GRUPO 03 (\texttt{grupo\_03})};
 
 % ==================== BLOQUE SUPERIOR: AUTOMATA DE ESTADOS ====================
-\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
-    (0.0, 6.20) rectangle (26.8, 12.60);
-\node[anchor=west, font=\bfseries\footnotesize, text=navSlate] at (0.45, 12.22)
-    {A. AUT\'OMATA FINITO DE CLASIFICACI\'ON AMBIENTAL (ID\'ENTICO EN \texttt{ESP32-S3} Y \texttt{TOTAL.JS FLOW})};
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
+    (0.0, 6.20) rectangle (26.8, 12.55);
+\node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.45, 12.18)
+    {A. CLASIFICACI\'ON DE RIESGO AMBIENTAL Y BANDA MUERTA DE RETORNO (\texttt{HYST\_T = 1,0 C}, \texttt{HYST\_H = 3,0 \%})};
 
-\node[stnode=forestGrn] (N) at (3.9, 9.20) {
-    {\bfseries\normalsize\color{forestGrn} NORMAL}\\[3pt]
-    {\scriptsize LCD Verde $\cdot$ \texttt{RGB(0,255,0)}}\\
-    {\scriptsize Condiciones estables}
+\node[stnode=forestGreen] (N) at (3.9, 9.20) {
+    {\bfseries\normalsize\color{forestGreen} VERDE (NORMAL)}\\[3pt]
+    {\scriptsize LCD \texttt{RGB(0,255,0)}}\\
+    {\scriptsize Rangos nominales}
 };
 
-\node[stnode=warnAmber] (P) at (13.4, 9.20) {
-    {\bfseries\normalsize\color{warnAmber!90!black} PRECAUCION}\\[3pt]
-    {\scriptsize LCD \'Ambar $\cdot$ \texttt{RGB(255,180,0)}}\\
+\node[stnode=amberWarn] (P) at (13.4, 9.20) {
+    {\bfseries\normalsize\color{amberWarn} AMARILLA (AVISO)}\\[3pt]
+    {\scriptsize LCD \texttt{RGB(255,180,0)}}\\
     {\scriptsize Vigilancia preventiva}
 };
 
-\node[stnode=critRed] (A) at (22.9, 9.20) {
-    {\bfseries\normalsize\color{critRed} ALERTA}\\[3pt]
-    {\scriptsize LCD Rojo $\cdot$ \texttt{RGB(255,0,0)}}\\
-    {\scriptsize Peligro cr\'itico / incendio}
+\node[stnode=alertRed] (A) at (22.9, 9.20) {
+    {\bfseries\normalsize\color{alertRed} ROJA (ALERTA)}\\[3pt]
+    {\scriptsize LCD \texttt{RGB(255,0,0)}}\\
+    {\scriptsize Umbral extremo superado}
 };
 
-% Transiciones ascendentes (arriba con margen amplio)
-\draw[->, line width=1.35pt, warnAmber!90!black]
+% Transiciones ascendentes
+\draw[->, line width=1.35pt, amberWarn]
     ([yshift=0.58cm]N.east) to[out=24, in=156]
     node[rulelbl, above=6pt] {
-        \textbf{Entrada a \texttt{PRECAUCION}:}\\
-        $(T \ge 28\,^\circ\text{C} \land H \le 40\,\%) \;\lor\; T \notin [10,30]\,^\circ\text{C}$\\
-        $H \notin [25,70]\,\% \;\lor\; P \notin [700,1200]\text{ hPa} \;\lor\; \text{vis}>1000 \;\lor\; \text{ir}>900$
+        \textbf{Entrada a \texttt{AMARILLA} (sin rojas):}\\
+        $T > 30\text{ o }<10\,^\circ\text{C} \;\lor\; H > 70\text{ o }<25\,\%$\\
+        $P > 1200\text{ o }<700\text{ hPa} \;\lor\; \text{Vis}>1000\text{ lx} \;\lor\; \text{IR}>900$
     } ([yshift=0.58cm]P.west);
 
-\draw[->, line width=1.35pt, critRed]
+\draw[->, line width=1.35pt, alertRed]
     ([yshift=0.58cm]P.east) to[out=24, in=156]
     node[rulelbl, above=6pt] {
-        \textbf{Entrada a \texttt{ALERTA} (tambi\'en directa desde \texttt{NORMAL}):}\\
-        $(T \ge 32\,^\circ\text{C} \land H \le 30\,\%) \;\lor\; T \notin [5,38]\,^\circ\text{C}$\\
-        $H \notin [15,85]\,\% \;\lor\; P \notin [500,1500]\text{ hPa} \;\lor\; \text{vis}>2000 \;\lor\; \text{ir}>12500$
+        \textbf{Entrada a \texttt{ROJA} (tambi\'en directa desde \texttt{VERDE}):}\\
+        $T > 38\text{ o }<5\,^\circ\text{C} \;\lor\; H > 85\text{ o }<15\,\%$\\
+        $P > 1500\text{ o }<500\text{ hPa} \;\lor\; \text{Vis}>2000\text{ lx} \;\lor\; \text{IR}>12500$
     } ([yshift=0.58cm]A.west);
 
-% Transiciones descendentes con banda muerta (abajo con margen amplio)
-\draw[->, line width=1.35pt, warnAmber!90!black]
+% Transiciones descendentes con banda muerta
+\draw[->, line width=1.35pt, amberWarn]
     ([yshift=-0.58cm]A.west) to[out=-156, in=-24]
     node[rulelbl, below=6pt] {
-        \textbf{Retorno con banda muerta ($\Delta T = 1{,}5\,^\circ\text{C}$, $\Delta H = 4{,}0\,\%$):}\\
-        $(T < 30{,}5\,^\circ\text{C} \lor H > 34\,\%) \;\land\; T \in [6{,}5, 36{,}5]\,^\circ\text{C} \;\land\; H \in [19, 81]\,\%$
+        \textbf{Salida de \texttt{ROJA} con banda muerta:}\\
+        $T \in [6{,}0,\; 37{,}0]\,^\circ\text{C} \;\land\; H \in [18{,}0,\; 82{,}0]\,\%$\\
+        $P \in [500,\; 1500]\text{ hPa} \;\land\; \text{Vis}\le 2000 \;\land\; \text{IR}\le 12500$
     } ([yshift=-0.58cm]P.east);
 
-\draw[->, line width=1.35pt, forestGrn]
+\draw[->, line width=1.35pt, forestGreen]
     ([yshift=-0.58cm]P.west) to[out=-156, in=-24]
     node[rulelbl, below=6pt] {
-        \textbf{Recuperaci\'on a \texttt{NORMAL} (banda muerta):}\\
-        $(T < 26{,}5\,^\circ\text{C} \lor H > 44\,\%) \;\land\; T \in [11{,}5, 28{,}5]\,^\circ\text{C} \;\land\; H \in [29, 66]\,\%$
+        \textbf{Restablecimiento a \texttt{VERDE}:}\\
+        $T \in [11{,}0,\; 29{,}0]\,^\circ\text{C} \;\land\; H \in [28{,}0,\; 67{,}0]\,\%$\\
+        $P \in [700,\; 1200]\text{ hPa} \;\land\; \text{Vis}\le 1000 \;\land\; \text{IR}\le 900$
     } ([yshift=-0.58cm]N.east);
 
-% ==================== BLOQUE INFERIOR: FLUJO DE SALIDAS Y COOLDOWN ====================
-\filldraw[fill=panelBg, draw=cardBorder, line width=1pt, rounded corners=5pt]
+% ==================== BLOQUE INFERIOR: TOPOLOGIA REAL EN TOTAL.JS FLOW ====================
+\filldraw[fill=neutralBg, draw=borderGray, line width=1pt, rounded corners=5pt]
     (0.0, 0.15) rectangle (26.8, 5.85);
-\node[anchor=west, font=\bfseries\footnotesize, text=navSlate] at (0.45, 5.47)
-    {B. ENRUTAMIENTO DE LAS 3 SALIDAS Y POL\'ITICA ANTI-SATURACI\'ON DE TELEGRAM (\texttt{regla\_evaluador\_estados\_flow.js})};
+\node[anchor=west, font=\bfseries\footnotesize, text=slateMain] at (0.45, 5.47)
+    {B. TOPOLOG\'IA DE PROCESAMIENTO Y ANTI-SATURACI\'ON EN TOTAL.JS FLOW (\texttt{[IoT] GM 03})};
 
-% Nodo inicial (x = 1.95)
-\node[procbox=navSlate, fill=navSlate!10, text width=2.7cm, font=\scriptsize\bfseries] (in) at (1.95, 2.75)
-    {Trama evaluada\\Estado $S_k$ y \texttt{reason}};
+\node[procbox=slateMain, text width=3.1cm, font=\scriptsize\bfseries] (sub) at (2.25, 3.00)
+    {\texttt{MQTT Subscriber}\\\texttt{.../pfa/telemetry}};
 
-% Rama superior izquierda: Output 1 SQL (x = 5.55 -> borde derecho ~7.7, totalmente a la izq de x = 9.0)
-\node[procbox=forestGrn, text width=3.95cm] (out1) at (5.55, 4.55)
-    {\textbf{\color{forestGrn}\texttt{Output 1} $\to$ \texttt{SQL query}}\\Inserci\'on continua (11 cols)\\en \texttt{public.telemetries}};
-\draw[->, line width=1.15pt, forestGrn] (in.north) |- (out1.west)
-    node[pos=0.32, left, font=\scriptsize\bfseries, text=forestGrn] {100\,\%};
+\node[procbox=slateMain, text width=3.2cm] (c1) at (6.75, 3.00)
+    {\textbf{\texttt{Code 1} (Parser)}\\Valida \texttt{JSON.parse}\\y bifurca 2 salidas};
 
-% Rombo 1: Cambio de estado en x = 9.05 (pasillo vertical libre en x = 9.05!)
-\node[decbox] (dChg) at (9.05, 2.75) {$S_k \neq S_{k-1}$};
-\draw[->, line width=1.15pt, navSlate] (in.east) -- (dChg.west);
+\draw[->, line width=1.15pt, slateMain] (sub.east) -- (c1.west);
 
-% Output 2 en x = 13.75 (borde izq ~11.4, camino libre desde x = 9.05!)
-\node[procbox=navSlate, text width=4.3cm] (out2) at (13.75, 4.55)
-    {\textbf{\color{navSlate}\texttt{Output 2} $\to$ \texttt{MQTT Publisher}}\\Evento de transici\'on en\\\texttt{iot/grupo\_03/pfa/event}};
-\draw[->, line width=1.15pt, navSlate] (dChg.north) |- (out2.west)
-    node[pos=0.35, right, font=\scriptsize\bfseries, text=navSlate] {S\'i};
+\node[procbox=forestGreen, text width=4.4cm] (sql) at (12.25, 4.55)
+    {\textbf{\color{forestGreen}\texttt{Out 1} $\to$ \texttt{SQL query}}\\\texttt{INSERT INTO telemetries}\\(9 campos del contrato JSON)};
 
-% Rombo 2: Nivel distinto de NORMAL en x = 14.15
-\node[decbox] (dLvl) at (14.15, 2.75) {$S_k \neq \text{\texttt{NORMAL}}$};
-\draw[->, line width=1.15pt, navSlate] (dChg.east) -- (dLvl.west)
-    node[midway, above, font=\scriptsize] {Evaluar};
+\draw[->, line width=1.15pt, forestGreen] (c1.north) |- (sql.west)
+    node[pos=0.35, left, font=\scriptsize\bfseries, text=forestGreen] {100\,\%};
 
-% Rombo 3: Cambio o Cooldown en x = 19.35
-\node[decbox] (dCool) at (19.35, 2.75) {Cambio $\;\lor$\\$\Delta t \ge 60\text{ s}$};
-\draw[->, line width=1.15pt, warnAmber!90!black] (dLvl.east) -- (dCool.west)
-    node[midway, above, font=\scriptsize\bfseries, text=forestGrn] {S\'i};
+\node[procbox=amberWarn, text width=4.4cm] (c2) at (12.25, 1.65)
+    {\textbf{\color{amberWarn}\texttt{Out 2} $\to$ \texttt{Code 2} (Reglas)}\\Calcula \texttt{nivelActual} y firma\\\texttt{nivel + "|" + clavesAlerta}};
 
-% Rombo 4: chatId activo en x = 19.35, y = 0.98
-\node[decbox] (dChat) at (19.35, 0.98) {\texttt{chatId}\\activo};
-\draw[->, line width=1.15pt, warnAmber!90!black] (dCool.south) -- (dChat.north)
-    node[midway, right, font=\scriptsize\bfseries, text=forestGrn] {S\'i};
+\draw[->, line width=1.15pt, amberWarn] (c1.south) |- (c2.west);
 
-% Output 3 Telegram en x = 24.20
-\node[procbox=critRed, fill=critRed!6, text width=4.15cm] (out3) at (24.20, 2.75)
-    {\textbf{\color{critRed}\texttt{Output 3} $\to$ \texttt{Telegram: Send}}\\Aviso a \texttt{@IoT\_26\_grupo\_03\_bot}\\\texttt{ultimoAvisoMs = ahora}};
-\draw[->, line width=1.25pt, critRed] (dChat.east) -| (out3.south)
-    node[pos=0.25, below, font=\scriptsize\bfseries, text=forestGrn] {S\'i (\texttt{/start})};
+\node[decbox] (dfirma) at (18.45, 1.65) {\texttt{firmaActual}\\$\neq$ \texttt{firmaAnt}};
+\draw[->, line width=1.15pt, slateMain] (c2.east) -- (dfirma.west);
 
-% Nodo de supresion de spam en x = 14.15, y = 0.98
-\node[procbox=navSlate!70, fill=white, text width=4.05cm] (mute) at (14.15, 0.98)
-    {\textbf{Env\'io suprimido (0 spam)}\\Se actualiza $S_{k-1} \leftarrow S_k$\\sin saturar al operador};
+\node[procbox=alertRed, text width=4.3cm] (tgsend) at (24.05, 3.15)
+    {\textbf{\color{alertRed}\texttt{Telegram Sender}}\\Notifica alerta o retorno\\a \texttt{VERDE} y actualiza firma};
 
-\draw[->, line width=0.95pt, dashed, gndDark!75] (dLvl.south) -- (mute.north)
-    node[midway, right, font=\scriptsize] {No};
-\draw[->, line width=0.95pt, dashed, gndDark!75] (dCool.south west) -- (mute.north east)
-    node[midway, above, font=\scriptsize] {No};
-\draw[->, line width=0.95pt, dashed, gndDark!75] (dChat.west) -- (mute.east)
-    node[midway, above, font=\scriptsize] {No};
+\draw[->, line width=1.25pt, alertRed] (dfirma.north) |- (tgsend.west)
+    node[pos=0.35, left, font=\scriptsize\bfseries, text=forestGreen] {S\'i};
+
+\node[procbox=slateMain, text width=4.3cm] (mute) at (24.05, 1.15)
+    {\textbf{Mensaje suprimido}\\Sin reenv\'io repetitivo ante\\estado y causas constantes};
+
+\draw[->, line width=1.0pt, dashed, slateMain] (dfirma.east) -- (21.1, 1.65) |- (mute.west)
+    node[pos=0.14, above=2pt, font=\scriptsize\bfseries] {No};
+
+\node[procbox=slateMain, text width=5.6cm] (hist) at (19.65, 4.55)
+    {\textbf{Canal interactivo \texttt{/history}:} \texttt{Telegram Receiver} $\to$ \texttt{SELECT ... ORDER BY timestamp DESC LIMIT 1} $\to$ \texttt{Sender}};
 
 \end{tikzpicture}
 \end{document}

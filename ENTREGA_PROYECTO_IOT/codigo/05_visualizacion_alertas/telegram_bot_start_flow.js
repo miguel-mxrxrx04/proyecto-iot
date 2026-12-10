@@ -1,24 +1,40 @@
 /*
- * Total.js FLOW - Registro dinamico de operador con /start (@IoT_26_grupo_03_bot)
- * Almacena chat_id en global.telegramChatIdGrupo03 sin credenciales fijas en codigo.
+ * Total.js FLOW ([IoT] GM 03) - Consulta bajo demanda (/history) en Telegram
+ *
+ * Conecta Telegram Receiver (/history y /start) con SQL query (LIMIT 1) y
+ * formatea la respuesta hacia Telegram Sender usando el chatid activo.
  */
 
-const text = String(
-    data.text ||
-    (data.message && data.message.text) ||
-    ''
-).trim();
+// 1. Almacena el contexto del mensaje entrante desde Telegram Receiver
+if (data && !Array.isArray(data) && data.chatid) {
+    global.telegram_msg = Object.assign({}, data);
+    global.telegram_msg.token = 'TELEGRAM_BOT_TOKEN';
+    return;
+}
 
-const chatId =
-    data.chatid ||
-    data.chat_id ||
-    (data.chat && data.chat.id) ||
-    (data.message && data.message.chat && data.message.chat.id);
+// 2. Al recibir la fila de SQL query, compone la respuesta y la envia a Sender
+if (Array.isArray(data)) {
+    var telegram = global.telegram_msg
+        ? Object.assign({}, global.telegram_msg)
+        : { token: 'TELEGRAM_BOT_TOKEN', chatid: 'TELEGRAM_CHAT_ID', type: 'private' };
 
-if (text.startsWith('/start') && chatId) {
-    global.telegramChatIdGrupo03 = chatId;
-    send(1, {
-        chatid: chatId,
-        text: '[GRUPO 03] Bot de vigilancia ambiental vinculado. Alertas activas.'
-    });
+    var row = data[0];
+
+    if (!row) {
+        telegram.text = 'No hay lecturas disponibles en la base de datos.';
+        send(1, telegram);
+        return;
+    }
+
+    telegram.text =
+        'Ultima lectura (' + row.device_id + ')\n' +
+        'Fecha: ' + new Date(row.timestamp).toLocaleString('es-ES') + '\n' +
+        'Temperatura: ' + row.temperature + ' C\n' +
+        'Humedad: ' + row.humidity + ' %\n' +
+        'Presion: ' + row.atmospheric_pressure + ' hPa\n' +
+        'Iluminacion: ' + row.illuminance + ' lx\n' +
+        'IR: ' + row.ir + '\n' +
+        'Estado: ' + row.state + ' (' + row.reason + ')';
+
+    send(1, telegram);
 }
