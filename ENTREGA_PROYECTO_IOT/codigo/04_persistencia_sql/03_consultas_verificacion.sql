@@ -6,6 +6,7 @@ SELECT timestamp, device_id, temperature, humidity,
        COALESCE(state, 'NORMAL') AS state,
        COALESCE(reason, 'Condiciones ambientales estables') AS reason
 FROM telemetries
+WHERE device_id = 'grupo_03'
 ORDER BY timestamp DESC
 LIMIT 1;
 
@@ -26,6 +27,7 @@ SELECT timestamp, device_id,
        ) AS estado_calculado,
        temperature, humidity, atmospheric_pressure, illuminance, ir
 FROM telemetries
+WHERE device_id = 'grupo_03'
 ORDER BY timestamp DESC
 LIMIT 25;
 

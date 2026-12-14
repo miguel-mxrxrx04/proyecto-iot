@@ -23,13 +23,12 @@ void actualizarLecturaLocal() {
   float temp = bme680.sensor_result_value.temperature;
   float hum  = bme680.sensor_result_value.humidity;
   float pres = bme680.sensor_result_value.pressure / 100.0;
-  float gas  = bme680.sensor_result_value.gas;
 
   uint16_t ir  = si1151.ReadIR();
   uint16_t vis = si1151.ReadVisible();
 
-  Serial.printf("T:%.1f C | H:%.1f %% | P:%.1f hPa | Gas:%.0f | Vis:%u lx | IR:%u\n",
-                temp, hum, pres, gas, vis, ir);
+  Serial.printf("T:%.1f C | H:%.1f %% | P:%.1f hPa | Vis:%u lx | IR:%u\n",
+                temp, hum, pres, vis, ir);
 
   int nivelAlerta = 0;
   String tituloAlerta = "";
@@ -77,7 +76,7 @@ void actualizarLecturaLocal() {
   } else {
     lcd.setRGB(0, 255, 0);
     snprintf(bufferL1, sizeof(bufferL1), "%-16s", "ESTADO: NORMAL");
-    snprintf(bufferL2, sizeof(bufferL2), "T:%.1fC H:%.0f%%", temp, hum);
+    snprintf(bufferL2, sizeof(bufferL2), "T:%.1fC H:%.0f%%    ", temp, hum);
   }
 
   lcd.setCursor(0, 0);

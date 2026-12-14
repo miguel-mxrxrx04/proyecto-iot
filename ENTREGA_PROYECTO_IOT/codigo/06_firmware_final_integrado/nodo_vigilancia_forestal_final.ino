@@ -1,5 +1,4 @@
-// Librerías 
-
+// Librerías
 #include <Arduino.h>
 #include <Wire.h>
 #include <WiFi.h>
@@ -10,13 +9,15 @@
 #include <seeed_bme680.h>
 #include <Si115X.h>
 
-// Configuración de Red 
-const char* WIFI_SSID     = "SBC";       
-const char* WIFI_PASSWORD = "SBCwifi$";  
+#include "secrets.h"
 
-const char* MQTT_HOST     = "mqtt.iot.etsisi.upm.es";        // Dominio del broker MQTT
-const uint16_t MQTT_PORT  = 1883;                            // Puerto MQTT 
-const String GROUP_NAME   = "grupo_03";         
+// Configuración de Red (credenciales cargadas desde secrets.h)
+const char* WIFI_SSID     = SECRET_WIFI_SSID;
+const char* WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
+
+const char* MQTT_HOST     = "mqtt.iot.etsisi.upm.es"; // Dominio del broker MQTT
+const uint16_t MQTT_PORT  = 1883;                     // Puerto MQTT
+const String GROUP_NAME   = "grupo_03";
 
 // Coordenadas del sensor
 const float LATITUDE  = 40.416775;
@@ -25,7 +26,6 @@ const float LONGITUDE = -3.703790;
 // Topics de MQTT
 const String TOPIC_TELEMETRY = "iot/" + GROUP_NAME + "/pfa/telemetry";
 const String TOPIC_TEST      = "iot/" + GROUP_NAME + "/pfa/test";
-
 
 // Definimos variables de red
 WiFiClient wifiClient;
@@ -38,15 +38,14 @@ Seeed_BME680 bme680(I2C_ADDR);
 Si115X si1151;
 
 // Temporizador para que no bloquee al conectarse
-const unsigned long REFRESH_PERIOD = 2000;      // Cada 2 segundos 
+const unsigned long REFRESH_PERIOD = 2000; // Cada 2 segundos
 unsigned long lastRefresh = 0;
 
-
-// Funciones para conectarse a Wifi y MQTT
+// Funciones para conectarse a WiFi y MQTT
 void initWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  
+
   Serial.println("Conectándose a la red Wi-Fi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(1000);
@@ -71,7 +70,7 @@ void iniciarSNTP() {
   Serial.println("Hora sincronizada");
 }
 
-// Devuelve formato "YYYY-MM-DD HH:MM:SS+01" 
+// Devuelve formato "YYYY-MM-DD HH:MM:SS+01"
 String getIsoTime() {
   struct tm timeinfo;
   if (!getLocalTime(&timeinfo)) {
@@ -92,7 +91,6 @@ void mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
   serializeJson(json, Serial);
   Serial.println("");
   Serial.println("");
-
 }
 
 void reconnectMqtt() {
@@ -119,17 +117,16 @@ void initMqtt() {
 
 // Parte de Sensores
 void procesarYEnviarTelemetria() {
-  // Lectura 
+  // Lectura
   bme680.read_sensor_data();
   float temp = bme680.sensor_result_value.temperature;
   float hum  = bme680.sensor_result_value.humidity;
   float pres = bme680.sensor_result_value.pressure / 100.0; // Conversión a hPa
-  float gas  = bme680.sensor_result_value.gas;
 
   uint16_t ir  = si1151.ReadIR();
   uint16_t vis = si1151.ReadVisible();
 
-  // Alertas 
+  // Alertas
   int nivelAlerta = 0;
   String tituloAlerta = "";
   String valorAlerta = "";
@@ -177,7 +174,7 @@ void procesarYEnviarTelemetria() {
   } else {
     lcd.setRGB(0, 255, 0); // Verde
     snprintf(bufferL1, sizeof(bufferL1), "%-16s", "ESTADO: NORMAL");
-    snprintf(bufferL2, sizeof(bufferL2), "T:%.1fC H:%.0f%%", temp, hum);
+    snprintf(bufferL2, sizeof(bufferL2), "T:%.1fC H:%.0f%%    ", temp, hum);
   }
 
   lcd.setCursor(0, 0);
@@ -185,15 +182,15 @@ void procesarYEnviarTelemetria() {
   lcd.setCursor(0, 1);
   lcd.print(bufferL2);
 
-  // Creación del JSON y publicación MQTT 
+  // Creación del JSON y publicación MQTT
   JsonDocument json;
 
-  // Campos 
+  // Campos
   json["device_id"]           = GROUP_NAME;
   json["timestamp"]           = getIsoTime();
   json["latitude"]            = LATITUDE;
   json["longitude"]           = LONGITUDE;
-  json["temperature"]         = round(temp * 10.0) / 10.0; 
+  json["temperature"]         = round(temp * 10.0) / 10.0;
   json["humidity"]            = round(hum * 10.0) / 10.0;
   json["atmosphericPressure"] = round(pres * 10.0) / 10.0;
   json["illuminance"]         = (float)vis;
@@ -210,14 +207,12 @@ void procesarYEnviarTelemetria() {
   mqttClient.publish(TOPIC_TELEMETRY.c_str(), payload.c_str());
 }
 
-
-// SetUp y Loop 
+// Setup y Loop
 void setup() {
-  
   Serial.begin(115200);
-  
+
   Wire.begin(8, 9);
-  
+
   // LCD
   lcd.begin(16, 2);
   lcd.setRGB(0, 150, 255);
@@ -236,7 +231,6 @@ void setup() {
 }
 
 void loop() {
-  
   if (!mqttClient.connected()) {
     reconnectMqtt();
   }

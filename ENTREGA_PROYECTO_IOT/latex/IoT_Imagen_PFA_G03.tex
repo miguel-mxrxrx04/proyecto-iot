@@ -92,7 +92,7 @@
 \node[anchor=west, text=white!90, font=\footnotesize] at (0.5, 14.25)
     {A. Flujo verificado: ESP32-S3 (I2C, 2 s) $\to$ Broker MQTT (:1883) $\to$ Total.js FLOW (Code) $\to$ TimescaleDB, Grafana y Telegram};
 \node[anchor=west, text=white!85, font=\scriptsize] at (0.5, 13.84)
-    {\textbf{Autores (Grupo 03):} Miguel Morera $\cdot$ Daniel Moraleda $\cdot$ David Santiago $\cdot$ V\'ictor Pastor $\cdot$ Alejandro Blanco};
+    {\textbf{Autores (Grupo 03):} Miguel Morera $\cdot$ David Santiago $\cdot$ Daniel Moraleda $\cdot$ Alejandro Blanco $\cdot$ V\'ictor Pastor};
 
 \filldraw[fill=forestGreen, draw=white!45, line width=0.7pt, sharp corners] (26.6, 13.84) rectangle (32.2, 14.95);
 \node[text=white, font=\bfseries\footnotesize, align=center] at (29.4, 14.58)
@@ -141,7 +141,7 @@
     $\bullet$ Evaluaci\'on local aut\'onoma de umbrales:\\
     \hspace*{0.22cm}\texttt{ROJA} ($>38/<5\,^\circ$C, $>85/<15\,\%$, $\text{IR}>12500$)\\
     \hspace*{0.22cm}\texttt{AMARILLA} ($>30/<10\,^\circ$C, $>70/<25\,\%$, $\text{IR}>900$)\\
-    $\bullet$ Placeholders limpios: \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD}\par}
+    $\bullet$ Credenciales aisladas: \texttt{\#include "secrets.h"}\par}
 };
 
 \draw[flowI2C] (i2cbox.south) -- node[lbl] {Bus I2C (\texttt{GPIO 8 / 9})} (esp32.north);

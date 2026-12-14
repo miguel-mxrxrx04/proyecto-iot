@@ -25,7 +25,7 @@
 \usepackage[
   hidelinks,
   pdftitle={Memoria Tecnica PFA IoT - Grupo 03 - Vigilancia Ambiental Forestal},
-  pdfauthor={Miguel Morera, Daniel Moraleda, David Santiago, Victor Pastor y Alejandro Blanco (Grupo 03 - ETSISI UPM)},
+  pdfauthor={Miguel Morera, David Santiago, Daniel Moraleda, Alejandro Blanco y Victor Pastor (Grupo 03 - ETSISI UPM)},
   pdfsubject={Proyecto Fin de Asignatura - Internet of Things (ETSISI-UPM)}
 ]{hyperref}
 
@@ -138,7 +138,7 @@
     \begin{tabularx}{0.94\textwidth}{>{\bfseries\color{slateMain}}p{4.3cm} Y}
     \toprule
     Equipo e identificador: & \textbf{Grupo 03} (\texttt{device\_id = "grupo\_03"}, \texttt{40.416775, -3.703790}) \\
-    Autores del proyecto: & Miguel Morera, Daniel Moraleda, David Santiago, V\'ictor Pastor y Alejandro Blanco \\
+    Autores del proyecto: & Miguel Morera, David Santiago, Daniel Moraleda, Alejandro Blanco y V\'ictor Pastor \\
     Plataforma embebida: & \texttt{ESP32-S3-DevKitC-1}, bus I2C (\texttt{SDA = GPIO 8}, \texttt{SCL = GPIO 9}), $T_s = 2000\text{ ms}$ \\
     Instrumentaci\'on I2C: & \texttt{Grove BME680} (\texttt{0x76}), \texttt{Grove Sunlight Si115X} (\texttt{0x53}), \texttt{LCD RGB 16x2} (\texttt{0x3E/0x62}) \\
     Servicios de servidor: & \texttt{mqtt.iot.etsisi.upm.es:1883}, \texttt{Total.js FLOW}, \texttt{TimescaleDB} (\texttt{iot\_gm03}), \texttt{Grafana} \\
@@ -419,7 +419,7 @@ En cada ejecuci\'on, el nodo concatena el estado calculado y las claves de alert
 
 El cuadro de mando definido en \texttt{Grafana.json} (\texttt{Vigilancia Ambiental Forestal 4 - Grupo 03 (Anal\'itico)}, desplegado sobre \texttt{Grafana v13.2.1} con zona horaria \texttt{Europe/Madrid}, ventana temporal de $6\text{ h}$ y refresco autom\'atico cada $5\text{ s}$) agrupa 15 paneles en cinco niveles horizontales sobre la tabla \texttt{telemetries}. La primera fila ofrece lectura inmediata mediante un panel \texttt{Stat} de estado general resuelto con \texttt{COALESCE(state, CASE ... END)}, dos indicadores \texttt{Gauge} para temperatura ($0\text{--}50\,^\circ\text{C}$) y humedad relativa ($0\text{--}100\,\%$), tres tarjetas \texttt{Stat} con minigr\'afico de \'area sobre las \'ultimas 100 muestras (\texttt{ORDER BY timestamp DESC LIMIT 100} reordenado ascendentemente) para presi\'on, luz visible e infrarrojo, y el recuento total de filas almacenadas.
 
-La segunda fila sincroniza temporalmente un diagrama \textit{State Timeline} (\texttt{panel-13}) con las curvas hist\'oricas de temperatura (\texttt{panel-7}) y humedad (\texttt{panel-8}), incorporando umbrales sombreados en $5/10/30/38\,^\circ\text{C}$ y $15/25/70/85\,\%$. En la tercera fila, la gr\'afica anal\'itica de doble eje (\texttt{panel-9}) superpone temperatura en el eje izquierdo y humedad relativa en el derecho para evidenciar la divergencia entre ascenso t\'ermico y descenso higrom\'etrico caracter\'istica de episodios secos de alto peligro (Figura~\ref{fig:grafana}). Las filas cuarta y quinta completan la supervisi\'on con las series hist\'oricas de presi\'on barom\'etrica, iluminancia visible y radiaci\'on infrarroja, seguidas de una tabla de auditor\'ia con los 25 registros m\'as recientes (\texttt{panel-16}).
+La segunda fila sincroniza temporalmente un diagrama \textit{State Timeline} (\texttt{panel-13}) con las curvas hist\'oricas de temperatura (\texttt{panel-7}) y humedad (\texttt{panel-8}), incorporando umbrales sombreados en $5/10/30/38\,^\circ\text{C}$ y $15/25/70/85\,\%$. En la tercera fila, la gr\'afica anal\'itica de doble eje (\texttt{panel-9}) superpone temperatura en el eje izquierdo y humedad relativa en el derecho para evidenciar la divergencia entre ascenso t\'ermico y descenso higrom\'etrico caracter\'istica de episodios secos de alto peligro (Figura~\ref{fig:grafana}). Las filas cuarta y quinta completan la supervisi\'on con las series hist\'oricas de presi\'on barom\'etrica, iluminancia visible y radiaci\'on infrarroja (acotadas por \texttt{device\_id = 'grupo\_03'} y el rango \texttt{\$\_\_timeFrom()::timestamptz} a \texttt{\$\_\_timeTo()::timestamptz}), seguidas de una tabla de auditor\'ia con los 25 registros m\'as recientes (\texttt{panel-16}).
 
 \begin{figure}[H]
 \centering
@@ -469,7 +469,7 @@ La segunda fila sincroniza temporalmente un diagrama \textit{State Timeline} (\t
 \section{Seguridad y Transici\'on a Despliegue en Campo}
 
 \subsection{Higiene de credenciales y endurecimiento criptogr\'afico (\texttt{MQTTS :8883})}
-Todos los programas fuente, scripts del motor de reglas y exportaciones incluidos en la entrega sustituyen las credenciales reales de red y mensajer\'ia por los marcadores \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN}, impidiendo la exposici\'on de secretos en repositorios o documentaci\'on.
+El firmware final externaliza las credenciales mediante \texttt{\#include "secrets.h"} a partir de la plantilla \texttt{secrets.example.h} (\texttt{SECRET\_WIFI\_SSID}, \texttt{SECRET\_WIFI\_PASSWORD} y \texttt{SECRET\_TELEGRAM\_BOT\_TOKEN}), sustituyendo tambi\'en cualquier clave en flujos y scripts por marcadores limpios para impedir la exposici\'on de secretos en el repositorio entregado.
 
 En el entorno acad\'emico de laboratorio, la sesi\'on con \texttt{mqtt.iot.etsisi.upm.es} se establece en claro sobre el puerto \texttt{TCP 1883}. Su paso a una red exterior exige sustituir \texttt{WiFiClient} por \texttt{WiFiClientSecure} sobre el puerto \texttt{8883} (\texttt{MQTTS} con \texttt{TLS 1.3}), verificando el certificado X.509 de la autoridad certificadora del broker (\texttt{setCACert}) mediante el acelerador criptogr\'afico hardware del \texttt{ESP32-S3} y aplicando listas de control de acceso (\textit{ACL}) que limiten la escritura de cada nodo a su propio t\'opico \texttt{iot/grupo\_03/pfa/telemetry}.
 
@@ -569,7 +569,7 @@ La evoluci\'on hacia una red forestal en explotaci\'on contempla la migraci\'on 
 \appendix
 \section{C\'odigo Fuente Sincronizado y Limpio de Credenciales}
 
-Los listados siguientes se importan desde \texttt{ENTREGA\_PROYECTO\_IOT/\allowbreak codigo/}, guardan correspondencia directa con \texttt{codigo\_nuestro.ino}, \texttt{Total\_js.json} y \texttt{Grafana.json}, e incorporan los marcadores limpios \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN}.
+Los listados siguientes se importan directamente desde \texttt{ENTREGA\_PROYECTO\_IOT/\allowbreak codigo/}, verificando el aislamiento de credenciales mediante \texttt{secrets.h} (\texttt{secrets.example.h}) y los marcadores \texttt{WIFI\_SSID}, \texttt{WIFI\_PASSWORD} y \texttt{TELEGRAM\_BOT\_TOKEN}.
 
 \subsection{Plantilla de marcadores de credenciales}
 \lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/secrets.example.h}}]{../codigo/06_firmware_final_integrado/secrets.example.h}
