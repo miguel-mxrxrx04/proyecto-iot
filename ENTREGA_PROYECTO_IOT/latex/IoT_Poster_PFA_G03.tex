@@ -1,389 +1,213 @@
-\documentclass[12pt]{article}
+\documentclass[10pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{mathpazo} % Tipografia serif academica clasica (Palatino)
+\usepackage{mathpazo}
 \usepackage[scaled=0.92]{helvet}
-\usepackage[paperwidth=59.4cm,paperheight=84.1cm,margin=0cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{array}
 \usepackage{colortbl}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\usepackage[
-  hidelinks,
-  pdftitle={Poster Tecnico PFA IoT - Grupo 03 - Vigilancia Ambiental Forestal},
-  pdfauthor={Miguel Morera, David Santiago, Daniel Moraleda, Alejandro Blanco y Victor Pastor (Grupo 03 - ETSISI UPM)}
+\usepackage[paperwidth=29.7cm,paperheight=42.0cm,margin=0cm]{geometry}
+\usepackage[hidelinks,
+  pdftitle={Poster IoT - Vigilancia Ambiental Forestal y Proteccion Preventiva (Grupo 03)},
+  pdfauthor={Miguel Morera, David Santiago, Daniel Moraleda, Alejandro Blanco, Victor Pastor},
+  pdfsubject={Proyecto Final de Asignatura - Internet de las Cosas (ETSISI-UPM)}
 ]{hyperref}
 
 \pagestyle{empty}
-\setlength{\parindent}{0pt}
 
-% Paleta academica clasica: Verde Bosque #1E4D3B, Pizarra #22303C, fondo marfil #FAF9F5
-\definecolor{forestGreen}{HTML}{1E4D3B}
-\definecolor{slateMain}{HTML}{22303C}
-\definecolor{amberWarn}{HTML}{B4690E}
-\definecolor{alertRed}{HTML}{9B2226}
-\definecolor{ivoryBg}{HTML}{FAF9F5}
-\definecolor{cardBg}{HTML}{FFFFFF}
-\definecolor{rowTint}{HTML}{F4F6F8}
-\definecolor{borderGray}{HTML}{BCC6D0}
-\definecolor{mutedText}{HTML}{475569}
-
-\newcommand{\pfont}[2]{\fontsize{#1}{#2}\selectfont}
+% Paleta academica clasica
+\definecolor{forest}{HTML}{1E4D3B}
+\definecolor{slate}{HTML}{22303C}
+\definecolor{amber}{HTML}{B4690E}
+\definecolor{crimson}{HTML}{9B2226}
+\definecolor{ivory}{HTML}{FAF9F5}
+\definecolor{cardbg}{HTML}{FFFFFF}
+\definecolor{bordergray}{HTML}{C8D0D8}
+\definecolor{muted}{HTML}{52606D}
+\definecolor{softgreen}{HTML}{EAF3EE}
+\definecolor{softamber}{HTML}{FDF5E6}
+\definecolor{softred}{HTML}{FBECEC}
+\definecolor{codebg}{HTML}{F2F5F7}
+\definecolor{footbg}{HTML}{E9EDF1}
 
 \begin{document}
 \noindent
-\begin{tikzpicture}[x=1cm, y=1cm, >=Latex]
+\begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}]
 
-% Lienzo A1 vertical (59.4 x 84.1 cm) sobre fondo marfil academico
-\useasboundingbox (0,0) rectangle (59.4, 84.1);
-\fill[ivoryBg] (0,0) rectangle (59.4, 84.1);
+% Fondo marfil uniforme DIN A3 (29.7 x 42.0 cm)
+\fill[ivory] (0,0) rectangle (29.7,42.0);
 
-% ==================== CABECERA ACADEMICA CLASICA (y: 75.2 -> 84.1) ====================
-\fill[slateMain] (0, 75.35) rectangle (59.4, 84.1);
-\fill[forestGreen] (0, 74.95) rectangle (59.4, 75.35);
+% ============================================================================
+% CABECERA SUPERIOR (y = 38.45 .. 42.0)
+% ============================================================================
+\fill[slate] (0,38.45) rectangle (29.7,42.0);
+\fill[forest] (0,38.28) rectangle (29.7,38.45);
 
-\node[anchor=west, text=white!86] at (2.0, 82.85)
-    {\pfont{16.5}{20}\textsc{Universidad Polit\'ecnica de Madrid $\;\cdot\;$ ETSISI $\;\cdot\;$ Internet of Things (Curso 2026/2027)}};
+\node[anchor=west, text=white!80!ivory, font=\sffamily\fontsize{9.2}{11}\selectfont] at (0.95, 41.40)
+  {UNIVERSIDAD POLIT\'ECNICA DE MADRID \textperiodcentered{} ETSISI \textperiodcentered{} INTERNET DE LAS COSAS \textperiodcentered{} GRUPO 03 (\texttt{device\_id: grupo\_03})};
 
-\node[anchor=west, text=white] at (2.0, 80.55)
-    {\pfont{36}{42}\bfseries Vigilancia Ambiental Forestal y Protecci\'on Preventiva};
+\node[anchor=west, text=white, font=\rmfamily\bfseries\fontsize{22.5}{26}\selectfont] at (0.95, 40.42)
+  {Vigilancia Ambiental Forestal y Protecci\'on Preventiva};
 
-\node[anchor=west, text=white!92] at (2.0, 78.30)
-    {\pfont{17.5}{22}\itshape Adquisici\'on I2C sobre ESP32-S3, telemetr\'ia MQTT/JSON, reglas con hist\'eresis en Total.js FLOW, TimescaleDB, Grafana y Telegram};
+\node[anchor=west, text=white!88!ivory, font=\sffamily\fontsize{10.5}{13}\selectfont] at (0.95, 39.52)
+  {Prototipo IoT de alerta temprana: ESP32-S3, bus I2C, MQTT, Total.js FLOW, TimescaleDB, Grafana y Telegram};
 
-\node[anchor=west, text=white] at (2.0, 76.40)
-    {\pfont{15.8}{20}\textbf{Autores (Grupo 03):} Miguel Morera $\;\cdot\;$ David Santiago $\;\cdot\;$ Daniel Moraleda $\;\cdot\;$ Alejandro Blanco $\;\cdot\;$ V\'ictor Pastor};
+\node[anchor=west, text=white, font=\rmfamily\fontsize{10.8}{13}\selectfont] at (0.95, 38.82)
+  {\textbf{Autores:} Miguel Morera \textperiodcentered{} David Santiago \textperiodcentered{} Daniel Moraleda \textperiodcentered{} Alejandro Blanco \textperiodcentered{} V\'ictor Pastor};
 
-% Recuadro institucional de bordes rectos finos a la derecha
-\filldraw[fill=forestGreen, draw=white!55, line width=1.0pt, sharp corners]
-    (46.0, 76.25) rectangle (57.8, 83.05);
-\node[text=white, align=center] at (51.9, 79.65) {
-    {\pfont{14.5}{18}\textsc{Proyecto Fin de Asignatura}}\\[5pt]
-    {\pfont{24}{28}\bfseries GRUPO 03}\\[4pt]
-    {\pfont{14.5}{18}\texttt{device\_id = "grupo\_03"}}\\[3pt]
-    {\pfont{13}{16}\texttt{40.416775, -3.703790}}
+% ============================================================================
+% BLOQUE SUPERIOR A ANCHO COMPLETO: ARQUITECTURA DE 4 CAPAS
+% x = 0.85 .. 28.85 (ancho 28.0 cm), y = 25.10 .. 37.85 (alto 12.75 cm)
+% ============================================================================
+\fill[cardbg] (0.85,25.10) rectangle (28.85,37.85);
+\draw[bordergray, line width=0.9pt] (0.85,25.10) rectangle (28.85,37.85);
+
+\fill[forest] (0.85,37.05) rectangle (28.85,37.85);
+\node[anchor=west, text=white, font=\sffamily\bfseries\fontsize{10.8}{12.5}\selectfont] at (1.20, 37.45)
+  {1. ARQUITECTURA Y RECORRIDO EXTREMO A EXTREMO DEL DATO (4 CAPAS)};
+
+% fig_arquitectura_4capas.pdf (ratio 2.125): width=24.0cm -> height=11.29cm
+% Espacio interior y = 25.10 .. 37.05 (11.95 cm) -> centrado en y = 31.08
+\node[anchor=center] at (14.85, 31.08)
+  {\includegraphics[width=24.0cm]{../figuras/fig_arquitectura_4capas.pdf}};
+
+% ============================================================================
+% COLUMNA IZQUIERDA (x = 0.85 .. 14.55, ancho 13.7 cm)
+% ============================================================================
+
+% --- Bloque 2: Edge y cableado fisico (y = 10.65 .. 24.55, alto 13.90 cm) ---
+\fill[cardbg] (0.85,10.65) rectangle (14.55,24.55);
+\draw[bordergray, line width=0.9pt] (0.85,10.65) rectangle (14.55,24.55);
+
+\fill[forest] (0.85,23.75) rectangle (14.55,24.55);
+\node[anchor=west, text=white, font=\sffamily\bfseries\fontsize{10.2}{12}\selectfont] at (1.18, 24.15)
+  {2. CAPA EDGE Y CABLEADO F\'ISICO (PROTOTIPO)};
+
+% fig_conexionado_hardware.pdf (ratio 1.923): width=12.8cm -> height=6.66cm
+% Centrado en y = 20.15 -> y = 16.82 .. 23.48
+\node[anchor=center] at (7.70, 20.15)
+  {\includegraphics[width=12.8cm]{../figuras/fig_conexionado_hardware.pdf}};
+
+\draw[bordergray!70!white, line width=0.5pt] (1.18,16.58) -- (14.22,16.58);
+
+\node[anchor=north west, text width=13.05cm, align=justify, text=slate, font=\rmfamily\fontsize{9.2}{12.6}\selectfont] at (1.18, 16.40) {%
+  \textbf{Hardware y bus I2C:} placa \texttt{ESP32-S3-DevKitC-1} alimentada a 3,3\,V con bus I2C dedicado (\texttt{SDA = GPIO 8}, \texttt{SCL = GPIO 9}) conectado a un concentrador Grove sin conflictos de direcci\'on.\\[4pt]
+  \textbf{Sensores y actuador local:} \texttt{BME680} (\texttt{0x76}) para temperatura, humedad relativa y presi\'on atmosf\'erica; \texttt{Si115X} (\texttt{0x53}) para iluminancia visible e infrarrojo (detecci\'on t\'ermica/llama); \texttt{LCD 16x2 RGB} (\texttt{0x3E} texto / \texttt{0x62} retroiluminaci\'on) como sem\'aforo local.\\[4pt]
+  \textbf{Ejecuci\'on no bloqueante:} adquisici\'on y publicaci\'on cada \texttt{2000 ms} controlada con \texttt{millis()}, manteniendo activo \texttt{client.loop()} sin bloqueos.\\[4pt]
+  \textbf{Estabilidad visual:} cadenas formateadas con \texttt{snprintf} en buffers de 16 columnas fijas (\texttt{char bufferL1[17], bufferL2[17]}), eliminando residuos de caracteres en pantalla.%
 };
 
-% ==================== FILA 1 (y: 53.0 -> 74.0) ====================
-% === MODULO 1: CONTEXTO Y PROTOTIPO EN BANCO (x: 1.6 -> 19.6) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (1.6, 53.0) rectangle (19.6, 74.0);
-\fill[forestGreen] (1.6, 72.55) rectangle (19.6, 74.0);
-\node[anchor=west, text=white] at (2.15, 73.27)
-    {\pfont{19}{23}\bfseries 1. CONTEXTO Y PROTOTIPO EN BANCO};
+% --- Bloque 3: Comunicaciones (y = 0.95 .. 10.10, alto 9.15 cm) ---
+\fill[cardbg] (0.85,0.95) rectangle (14.55,10.10);
+\draw[bordergray, line width=0.9pt] (0.85,0.95) rectangle (14.55,10.10);
 
-\node[anchor=north west, text=slateMain, text width=16.9cm] at (2.15, 72.10) {
-    \pfont{14.2}{18.4}\raggedright
-    En Espa\~na ardieron \textbf{267.947 ha} forestales en 2022, \textbf{354.747 ha} en 2025 y \textbf{255.604 ha} hasta agosto de 2026 ($3{,}11$ veces la media decenal). El nodo del \textbf{Grupo 03} mide temperatura, humedad, presi\'on, iluminancia visible e infrarrojo cada \textbf{2000 ms} con \texttt{millis()}, actualiza la pantalla \texttt{LCD RGB 16$\times$2} en menos de \textbf{8 ms} y publica tramas JSON de \textbf{215 B} con latencia a base de datos inferior a \textbf{120 ms}.\par
+\fill[slate] (0.85,9.30) rectangle (14.55,10.10);
+\node[anchor=west, text=white, font=\sffamily\bfseries\fontsize{10.2}{12}\selectfont] at (1.18, 9.70)
+  {3. COMUNICACIONES: WI-FI, SNTP, MQTT Y SEGURIDAD};
+
+\node[anchor=north west, text width=13.05cm, align=justify, text=slate, font=\rmfamily\fontsize{9.2}{12.5}\selectfont] at (1.18, 9.08) {%
+  \textbf{Wi-Fi STA y reloj SNTP:} conexi\'on inal\'ambrica en modo estaci\'on con sincronizaci\'on horaria oficial (\texttt{hora.roa.es} / \texttt{minuto.roa.es}, zona \texttt{CET-1CEST}) generando marcas \texttt{ISO 8601} listas para TimescaleDB.\\[4pt]
+  \textbf{Broker y topics MQTT:} enlace con \texttt{mqtt.iot.etsisi.upm.es:1883} (\texttt{Client ID: grupo\_03}); publicaci\'on peri\'odica en \texttt{iot/grupo\_03/pfa/telemetry} y suscripci\'on bidireccional de comprobaci\'on en \texttt{iot/grupo\_03/pfa/test}.\\[4pt]
+  \textbf{Aislamiento de credenciales:} las claves Wi-Fi y el token de Telegram se desacoplan en \texttt{secrets.h} (excluido de la entrega), distribuyendo \'unicamente \texttt{secrets.example.h} con marcadores seguros.\\[5pt]
+  \textbf{Trama JSON normalizada (9 campos exactos):}%
 };
 
-% Esquema 2D de conexionado fisico Grove integrado en Modulo 1
-\node[anchor=north] at (10.6, 63.95) {
-    \setlength{\fboxsep}{2.5pt}
-    \fcolorbox{borderGray}{white}{\includegraphics[width=14.6cm]{../figuras/esquema_conexionado_2d.png}}
-};
-\node[text=mutedText, align=center] at (10.6, 55.55)
-    {\pfont{11.8}{14.5}\itshape Topolog\'ia f\'isica en banco: \texttt{ESP32-S3}, hub pasivo Grove I2C (\texttt{GPIO 8/9}), \texttt{LCD 16$\times$2}, \texttt{BME680} y \texttt{Si115X}.};
-
-% Barra inferior de cifras clave con bordes rectos finos
-\filldraw[fill=rowTint, draw=borderGray, line width=0.75pt, sharp corners]
-    (2.15, 53.45) rectangle (19.05, 54.95);
-\node[text=slateMain, align=center] at (10.6, 54.20) {
-    \pfont{12.8}{15.5}\textbf{Muestreo:} \texttt{2000 ms} ($0{,}5\text{ Hz}$) $\;\mid\;$ \textbf{Bus I2C:} \texttt{0x76, 0x53, 0x3E} $\;\mid\;$ \textbf{Reloj:} SNTP \texttt{hora.roa.es}
+\fill[codebg] (1.18,1.22) rectangle (14.22,3.45);
+\draw[bordergray, line width=0.6pt] (1.18,1.22) rectangle (14.22,3.45);
+\node[anchor=west, text width=12.7cm, text=slate, font=\ttfamily\fontsize{8.1}{11.2}\selectfont] at (1.35, 2.34) {%
+  \{"device\_id":"grupo\_03", "timestamp":"2026-04-12 18:10:02+01",\\
+  \phantom{\{}"latitude":40.416775, "longitude":-3.703790, "temperature":24.6,\\
+  \phantom{\{}"humidity":46.2, "atmosphericPressure":1013.4,\\
+  \phantom{\{}"illuminance":310, "ir":420\}%
 };
 
-% === MODULO 2: ARQUITECTURA DE CUATRO CAPAS (x: 20.4 -> 57.8) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (20.4, 53.0) rectangle (57.8, 74.0);
-\fill[slateMain] (20.4, 72.55) rectangle (57.8, 74.0);
-\node[anchor=west, text=white] at (20.95, 73.27)
-    {\pfont{19}{23}\bfseries 2. ARQUITECTURA EN CUATRO CAPAS Y CONTRATO DE TELEMETR\'IA};
+% ============================================================================
+% COLUMNA DERECHA (x = 15.15 .. 28.85, ancho 13.7 cm)
+% ============================================================================
 
-\node[anchor=north] at (39.1, 72.25) {
-    \includegraphics[width=36.2cm]{../figuras/fig_arquitectura_4capas.pdf}
+% --- Bloque 4: Reglas, persistencia y visualizacion (y = 9.90 .. 24.55, alto 14.65 cm) ---
+\fill[cardbg] (15.15,9.90) rectangle (28.85,24.55);
+\draw[bordergray, line width=0.9pt] (15.15,9.90) rectangle (28.85,24.55);
+
+\fill[forest] (15.15,23.75) rectangle (28.85,24.55);
+\node[anchor=west, text=white, font=\sffamily\bfseries\fontsize{10.2}{12}\selectfont] at (15.48, 24.15)
+  {4. REGLAS, PERSISTENCIA Y VISUALIZACI\'ON};
+
+% fig_maquina_estados_histeresis.pdf (ratio 1.875): width=11.4cm -> height=6.08cm
+% Centrado en y = 20.52 -> y = 17.48 .. 23.56
+\node[anchor=center] at (22.00, 20.52)
+  {\includegraphics[width=11.4cm]{../figuras/fig_maquina_estados_histeresis.pdf}};
+
+% Tabla compacta de umbrales sincronizados con nodo_vigilancia_forestal.ino
+\node[anchor=north, inner sep=0pt] at (22.00, 17.28) {%
+  \fontsize{8.1}{10.2}\selectfont\sffamily
+  \setlength{\tabcolsep}{4.8pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}l >{\columncolor{softgreen}}c >{\columncolor{softamber}}c >{\columncolor{softred}}c@{}}
+    \toprule
+    \textbf{Magnitud} & \textbf{\textcolor{forest}{VERDE}} & \textbf{\textcolor{amber}{AMARILLA}} & \textbf{\textcolor{crimson}{ROJA}} \\
+    \midrule
+    Temperatura & $[10.0,\;30.0]\,^\circ\mathrm{C}$ & $>30.0\;\text{o}\;<10.0\,^\circ\mathrm{C}$ & $>38.0\;\text{o}\;<5.0\,^\circ\mathrm{C}$ \\
+    Humedad rel. & $[25.0,\;70.0]\,\%$ & $>70.0\;\text{o}\;<25.0\,\%$ & $>85.0\;\text{o}\;<15.0\,\%$ \\
+    Presi\'on atm. & $[700,\;1200]\,\mathrm{hPa}$ & $>1200\;\text{o}\;<700\,\mathrm{hPa}$ & $>1500\;\text{o}\;<500\,\mathrm{hPa}$ \\
+    Luz visible & $\le 1000\,\mathrm{lx}$ & $>1000\,\mathrm{lx}$ & $>2000\,\mathrm{lx}$ \\
+    Infrarrojo (IR) & $\le 900$ & $>900$ & $>12500$ \\
+    \bottomrule
+  \end{tabular}%
 };
 
-\filldraw[fill=rowTint, draw=borderGray, line width=0.8pt, sharp corners]
-    (20.95, 53.45) rectangle (57.25, 55.20);
-\node[anchor=west, text=slateMain, text width=35.6cm] at (21.35, 54.32) {
-    \pfont{13.0}{16.4}\raggedright
-    \textbf{Contrato JSON de 9 propiedades (\texttt{iot/grupo\_03/pfa/telemetry}):}
-    \texttt{\{"device\_id":"grupo\_03", "timestamp":"2026-12-10 09:30:55+01", "latitude":40.416775, "longitude":-3.703790, "temperature":24.6, "humidity":46.2, "atmosphericPressure":949.1, "illuminance":540.0, "ir":385.0\}}\par
+\node[anchor=north west, text width=13.05cm, align=justify, text=slate, font=\rmfamily\fontsize{8.9}{12.0}\selectfont] at (15.48, 13.78) {%
+  \textbf{Motor de reglas (Total.js FLOW):} valida el JSON y aplica hist\'eresis ($\Delta T = 1.0\,^\circ\mathrm{C}$, $\Delta H = 3.0\,\%$) junto con firma de estado (\texttt{nivel|claves}) para evitar notificaciones duplicadas.\\[3.5pt]
+  \textbf{Persistencia SQL y auditor\'ia:} inserci\'on en \texttt{TimescaleDB} (\texttt{iot\_gm03}, tabla \texttt{public.telemetries}, \texttt{PK ("id","timestamp")}) verificada directamente en \texttt{DbGate}.\\[3.5pt]
+  \textbf{Grafana y Telegram:} cuadro de mando de \textbf{15 paneles} (\texttt{device\_id = 'grupo\_03'}) con respaldo \texttt{COALESCE}, series temporales \texttt{LIMIT 100}, l\'inea de estados y tabla \texttt{LIMIT 25}. Bot de Telegram con alertas autom\'aticas y comando bajo demanda \texttt{/history}.%
 };
 
-% ==================== FILA 2 (y: 27.0 -> 52.1) ====================
-% === MODULO 3: UMBRALES, HISTERESIS Y FILTRO DE FIRMA (x: 1.6 -> 29.3) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (1.6, 27.0) rectangle (29.3, 52.1);
-\fill[slateMain] (1.6, 50.65) rectangle (29.3, 52.1);
-\node[anchor=west, text=white] at (2.15, 51.37)
-    {\pfont{19}{23}\bfseries 3. UMBRALES SINCRONIZADOS, HIST\'ERESIS Y ANTI-SATURACI\'ON};
+% --- Bloque 5: Despliegue hipotetico en campo (y = 0.95 .. 9.35, alto 8.40 cm) ---
+\fill[cardbg] (15.15,0.95) rectangle (28.85,9.35);
+\draw[bordergray, line width=0.9pt] (15.15,0.95) rectangle (28.85,9.35);
 
-% Automata de bordes rectos finos
-\begin{scope}[shift={(2.15, 46.25)}]
-    \node[draw=forestGreen, fill=forestGreen!9, line width=1.15pt, sharp corners,
-          minimum width=5.6cm, minimum height=1.95cm, align=center] (N) at (3.0, 1.70)
-        {{\pfont{15.2}{18.5}\bfseries\color{forestGreen} VERDE (NORMAL)}\\[2pt]{\pfont{12}{14.5}\texttt{RGB(0,255,0)}}};
+\fill[amber] (15.15,8.55) rectangle (28.85,9.35);
+\node[anchor=west, text=white, font=\sffamily\bfseries\fontsize{10.0}{12}\selectfont] at (15.48, 8.95)
+  {5. DESPLIEGUE HIPOT\'ETICO EN CAMPO (TRABAJO FUTURO)};
 
-    \node[draw=amberWarn, fill=amberWarn!9, line width=1.15pt, sharp corners,
-          minimum width=5.8cm, minimum height=1.95cm, align=center] (P) at (13.2, 1.70)
-        {{\pfont{15.2}{18.5}\bfseries\color{amberWarn} AMARILLA (AVISO)}\\[2pt]{\pfont{12}{14.5}\texttt{RGB(255,180,0)}}};
+% Dos figuras en paralelo de igual altura (3.65 cm):
+% montage (ratio 1.392) -> width 5.08 cm, centro x = 18.22 (15.68 .. 20.76)
+% encapsulado (ratio 1.933) -> width 7.06 cm, centro x = 24.79 (21.26 .. 28.32)
+% Centradas en y = 6.50 -> y = 4.68 .. 8.32
+\node[anchor=center] at (18.22, 6.50)
+  {\includegraphics[height=3.65cm]{../figuras/montaje_campo_ip65.png}};
+\node[anchor=center] at (24.79, 6.50)
+  {\includegraphics[height=3.65cm]{../figuras/fig_encapsulado_ip65.pdf}};
 
-    \node[draw=alertRed, fill=alertRed!9, line width=1.15pt, sharp corners,
-          minimum width=5.6cm, minimum height=1.95cm, align=center] (A) at (23.4, 1.70)
-        {{\pfont{15.2}{18.5}\bfseries\color{alertRed} ROJA (ALERTA)}\\[2pt]{\pfont{12}{14.5}\texttt{RGB(255,0,0)}}};
+\node[anchor=center, text=muted, font=\sffamily\fontsize{7.8}{9.5}\selectfont] at (18.22, 4.42)
+  {Montaje conceptual sobre tronco (IP65)};
+\node[anchor=center, text=muted, font=\sffamily\fontsize{7.8}{9.5}\selectfont] at (24.79, 4.42)
+  {Secci\'on funcional propuesta (ASA/ABS)};
 
-    \draw[->, line width=1.25pt, draw=amberWarn] ([yshift=0.35cm]N.east) -- ([yshift=0.35cm]P.west)
-        node[midway, above=2pt, font=\fontsize{11.2}{13}\selectfont\bfseries] {Supera rango};
-    \draw[->, line width=1.25pt, draw=forestGreen] ([yshift=-0.35cm]P.west) -- ([yshift=-0.35cm]N.east)
-        node[midway, below=2pt, font=\fontsize{10.8}{13}\selectfont] {$\Delta T=1{,}0\,^\circ\text{C},\;\Delta H=3{,}0\,\%$};
+% Nota clara de propuesta conceptual no fabricada (y = 1.20 .. 4.10)
+\fill[softamber] (15.48,1.20) rectangle (28.52,4.10);
+\fill[amber] (15.48,1.20) rectangle (15.64,4.10);
+\draw[amber!50!white, line width=0.5pt] (15.48,1.20) rectangle (28.52,4.10);
 
-    \draw[->, line width=1.25pt, draw=alertRed] ([yshift=0.35cm]P.east) -- ([yshift=0.35cm]A.west)
-        node[midway, above=2pt, font=\fontsize{11.2}{13}\selectfont\bfseries] {Umbral extremo};
-    \draw[->, line width=1.25pt, draw=amberWarn] ([yshift=-0.35cm]A.west) -- ([yshift=-0.35cm]P.east)
-        node[midway, below=2pt, font=\fontsize{10.8}{13}\selectfont] {$\Delta T=1{,}0\,^\circ\text{C},\;\Delta H=3{,}0\,\%$};
-\end{scope}
-
-% Tabla exacta de las 5 variables
-\node[anchor=north west] at (2.15, 46.20) {
-    \pfont{12.6}{15.8}
-    \renewcommand{\arraystretch}{1.22}
-    \begin{tabular}{>{\bfseries\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{5.9cm}}
-        \toprule
-        \rowcolor{slateMain!10}
-        Variable Medida & \texttt{VERDE (NORMAL)} & \texttt{AMARILLA (AVISO)} & \texttt{ROJA (ALERTA)} & Retorno en Servidor \\
-        \midrule
-        Temperatura ($T$) & $[10{,}0,\; 30{,}0]\,^\circ\text{C}$ & $>30{,}0$ o $<10{,}0\,^\circ\text{C}$ & $>38{,}0$ o $<5{,}0\,^\circ\text{C}$ & \texttt{ROJA}: $[6{,}0, 37{,}0]$; \texttt{AM}: $[11{,}0, 29{,}0]$ \\
-        \rowcolor{rowTint}
-        Humedad rel. ($H$) & $[25{,}0,\; 70{,}0]\,\%$ & $>70{,}0$ o $<25{,}0\,\%$ & $>85{,}0$ o $<15{,}0\,\%$ & \texttt{ROJA}: $[18{,}0, 82{,}0]$; \texttt{AM}: $[28{,}0, 67{,}0]$ \\
-        Presi\'on ($P$) & $[700,\; 1200]\text{ hPa}$ & $>1200$ o $<700\text{ hPa}$ & $>1500$ o $<500\text{ hPa}$ & Directo ($[700, 1200]\text{ hPa}$) \\
-        \rowcolor{rowTint}
-        Luz visible (\texttt{Vis}) & $\le 1000\text{ lx}$ & $> 1000\text{ lx}$ & $> 2000\text{ lx}$ & Directo ($\le 1000\text{ lx}$) \\
-        Infrarrojo (\texttt{IR}) & $\le 900$ & $> 900$ & $> 12500$ & Directo ($\le 900$) \\
-        \bottomrule
-    \end{tabular}
+\node[anchor=north west, text width=12.60cm, align=justify, text=slate, font=\rmfamily\fontsize{8.9}{12.0}\selectfont] at (15.80, 3.94) {%
+  \textbf{Propuesta conceptual no fabricada:} el hardware desplegado y medido en la asignatura corresponde \'unicamente al prototipo de banco de laboratorio. Para una futura instalaci\'on forestal se proyecta un encapsulado estanco \textbf{ASA/ABS IP65} sujeto mediante cincha no invasiva, equipado con \textbf{ventana superior de policarbonato transparente UV/IR} para el \texttt{Si115X} y \textbf{c\'amara inferior con ventilaci\'on pasiva} orientada a evitar el autocalentamiento del \texttt{BME680}.%
 };
 
-% Grafica pgfplots de histeresis
-\begin{scope}[shift={(3.5, 28.30)}]
-\begin{axis}[
-    width=24.6cm,
-    height=9.2cm,
-    xmin=0, xmax=40,
-    ymin=28.0, ymax=32.0,
-    xlabel={\pfont{12.5}{14.5}\textbf{Tiempo de muestreo (s, cadencia 2 s)}},
-    ylabel={\pfont{12.5}{14.5}\textbf{Temperatura ($^\circ$C)}},
-    tick label style={font=\fontsize{11.8}{14}\selectfont},
-    grid=both,
-    grid style={line width=0.35pt, draw=mutedText!25},
-    legend style={at={(0.99,0.97)}, anchor=north east, font=\fontsize{11}{13.2}\selectfont, fill=white, draw=borderGray},
-    title={\pfont{13.4}{16}\bfseries Banda muerta ($\Delta T = 1{,}0\,^\circ\text{C}$) y firma \texttt{nivel|clavesAlerta} en Total.js FLOW}
-]
-    \addplot[fill=amberWarn!14, draw=none, forget plot] coordinates {(0,29.0) (40,29.0) (40,30.0) (0,30.0)} \closedcycle;
-    \addplot[dashed, line width=1.35pt, alertRed] coordinates {(0,30.0) (40,30.0)};
-    \addlegendentry{Entrada \texttt{AMARILLA} ($30{,}0\,^\circ$C)}
-    \addplot[dotted, line width=1.45pt, forestGreen] coordinates {(0,29.0) (40,29.0)};
-    \addlegendentry{Retorno \texttt{VERDE} ($29{,}0\,^\circ$C)}
+% ============================================================================
+% PIE DE PAGINA (y = 0.0 .. 0.62)
+% ============================================================================
+\fill[footbg] (0,0) rectangle (29.7,0.62);
+\draw[bordergray, line width=0.5pt] (0,0.62) -- (29.7,0.62);
 
-    \addplot[line width=1.7pt, slateMain, mark=*, mark size=2.2pt] coordinates {
-        (0,28.4) (4,29.5) (8,30.2) (12,29.7) (16,30.3) (20,29.6) (24,30.1) (28,29.4) (32,29.1) (36,28.7) (40,28.3)
-    };
-    \addlegendentry{Lectura $T(t)$ con oscilaci\'on}
+\node[anchor=west, text=muted, font=\sffamily\fontsize{8.2}{10}\selectfont] at (0.90, 0.31)
+  {ETSISI-UPM \textperiodcentered{} Proyecto Final de Asignatura \textperiodcentered{} Grupo 03 (\texttt{grupo\_03}) \textperiodcentered{} Referencia: \texttt{nodo\_vigilancia\_forestal.ino}};
 
-    \addplot[only marks, mark=triangle*, mark size=5.2pt, color=alertRed] coordinates {(8,30.2)};
-    \addlegendentry{Aviso Telegram (\texttt{AMARILLA|TEMP\_AMAR})}
-
-    \addplot[only marks, mark=square*, mark size=4.0pt, color=forestGreen] coordinates {(36,28.7)};
-    \addlegendentry{Aviso retorno (\texttt{VERDE|}, $t=36$ s)}
-\end{axis}
-\end{scope}
-
-% === MODULO 4: MONITORIZACION EN GRAFANA Y CONSULTA /history (x: 30.1 -> 57.8) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (30.1, 27.0) rectangle (57.8, 52.1);
-\fill[forestGreen] (30.1, 50.65) rectangle (57.8, 52.1);
-\node[anchor=west, text=white] at (30.65, 51.37)
-    {\pfont{19}{23}\bfseries 4. MONITORIZACI\'ON EN GRAFANA Y CONSULTA \texttt{/history}};
-
-\node[anchor=north west, text=slateMain, text width=26.5cm] at (30.65, 50.20) {
-    \pfont{13.9}{18.0}\raggedright
-    El panel de \textbf{Grafana v13.2.1} (\texttt{Europe/Madrid}, refresco de \textbf{5 s}, ventana \texttt{now-6h}) estructura \textbf{15 paneles} sobre \texttt{telemetries}: estado resuelto con \texttt{COALESCE}, medidores \texttt{Gauge}, minigr\'aficos de las \'ultimas 100 muestras, l\'inea temporal continua (\textit{State Timeline}), correlaci\'on de doble eje temperatura-humedad y tabla de las 25 \'ultimas lecturas. El comando \texttt{/history} en Telegram consulta la \'ultima fila SQL (\texttt{LIMIT 1}) en menos de \textbf{450 ms}.\par
-};
-
-\begin{scope}[shift={(32.0, 35.80)}]
-\begin{axis}[
-    width=24.4cm,
-    height=7.8cm,
-    xmin=0, xmax=60,
-    ymin=10, ymax=65,
-    ylabel={\pfont{12.2}{14}\textbf{$T$ ($^\circ$C) / $H$ (\%)}},
-    xtick={0,10,20,30,40,50,60},
-    xticklabels={},
-    tick label style={font=\fontsize{11.8}{14}\selectfont},
-    grid=both,
-    grid style={line width=0.35pt, draw=mutedText!25},
-    legend style={at={(0.99,0.96)}, anchor=north east, font=\fontsize{11.2}{13.5}\selectfont, fill=white, draw=borderGray},
-    title={\pfont{13.4}{16}\bfseries Panel 9 Grafana: Divergencia Temperatura vs. Humedad Relativa (episodio seco)}
-]
-    \addplot[line width=2.0pt, color=alertRed, smooth] coordinates {
-        (0,21.5) (8,25.0) (15,31.2) (22,35.4) (28,39.4) (34,40.1) (40,36.2) (46,28.6) (52,24.8) (60,22.4)
-    };
-    \addlegendentry{Temperatura ($^\circ$C, umbrales $30 / 38\,^\circ$C)}
-
-    \addplot[line width=2.0pt, color=slateMain, smooth] coordinates {
-        (0,56.0) (8,46.0) (15,28.5) (22,21.0) (28,14.2) (34,13.5) (40,19.8) (46,32.0) (52,45.0) (60,52.0)
-    };
-    \addlegendentry{Humedad Relativa (\%, umbrales $25 / 15\,\%$)}
-\end{axis}
-\end{scope}
-
-\begin{scope}[shift={(32.0, 28.30)}]
-\begin{axis}[
-    width=24.4cm,
-    height=7.1cm,
-    xmin=0, xmax=60,
-    ymin=-3600, ymax=16500,
-    ytick={0,5000,10000,15000},
-    xlabel={\pfont{12.2}{14}\textbf{Tiempo de observaci\'on (\texttt{ORDER BY timestamp ASC})}},
-    ylabel={\pfont{12.2}{14}\textbf{Radiaci\'on \texttt{IR}}},
-    tick label style={font=\fontsize{11.8}{14}\selectfont},
-    grid=both,
-    grid style={line width=0.35pt, draw=mutedText!25},
-    legend style={at={(0.99,0.96)}, anchor=north east, font=\fontsize{11}{13.2}\selectfont, fill=white, draw=borderGray}
-]
-    \draw[mutedText!60, line width=0.7pt] (axis cs:0,0) -- (axis cs:60,0);
-
-    \fill[forestGreen!88] (axis cs:0,-3150)  rectangle (axis cs:13,-550);
-    \fill[amberWarn!88]   (axis cs:13,-3150) rectangle (axis cs:25,-550);
-    \fill[alertRed!88]    (axis cs:25,-3150) rectangle (axis cs:41,-550);
-    \fill[amberWarn!88]   (axis cs:41,-3150) rectangle (axis cs:46,-550);
-    \fill[forestGreen!88] (axis cs:46,-3150) rectangle (axis cs:60,-550);
-
-    \node[text=white, font=\sffamily\fontsize{10}{12}\selectfont\bfseries] at (axis cs:6.5,-1850)  {NORMAL};
-    \node[text=white, font=\sffamily\fontsize{10}{12}\selectfont\bfseries] at (axis cs:19.0,-1850) {PRECAUCION};
-    \node[text=white, font=\sffamily\fontsize{10}{12}\selectfont\bfseries] at (axis cs:33.0,-1850) {ALERTA};
-    \node[text=white, font=\sffamily\fontsize{9}{11}\selectfont\bfseries]  at (axis cs:43.5,-1850) {PREC.};
-    \node[text=white, font=\sffamily\fontsize{10}{12}\selectfont\bfseries] at (axis cs:53.0,-1850) {NORMAL};
-
-    \addplot[dashed, line width=1.35pt, alertRed] coordinates {(0,12500) (60,12500)};
-    \addlegendentry{Umbral extremo \texttt{IR} ($12500$)}
-
-    \addplot[line width=1.9pt, color=forestGreen, mark=square*, mark size=2pt] coordinates {
-        (0,410) (8,680) (15,1450) (22,4200) (28,13400) (34,14850) (40,9600) (46,780) (52,510) (60,390)
-    };
-    \addlegendentry{Serie \texttt{IR} (Panel 15) + \textit{State Timeline} (Panel 13)}
-\end{axis}
-\end{scope}
-
-% ==================== FILA 3 (y: 2.2 -> 26.1) ====================
-% === MODULO 5: DISENO MECANICO CONCEPTUAL IP65 Y MONTAJE EN ARBOL (x: 1.6 -> 34.2) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (1.6, 2.2) rectangle (34.2, 26.1);
-\fill[forestGreen] (1.6, 24.65) rectangle (34.2, 26.1);
-\node[anchor=west, text=white] at (2.15, 25.37)
-    {\pfont{19}{23}\bfseries 5. DISE\~NO MEC\'ANICO CONCEPTUAL IP65 Y MONTAJE EN \'ARBOL};
-
-% Vista izquierda: Plano CAD ortogonal e isometrico (ancho ~16.4 cm -> x: 2.15..18.58)
-\node[anchor=north west] at (2.15, 24.05) {
-    \setlength{\fboxsep}{3pt}
-    \fcolorbox{borderGray}{white}{\includegraphics[height=9.85cm]{../figuras/plano_cad_encapsulado.png}}
-};
-\node[text=mutedText, align=center] at (10.36, 13.35)
-    {\pfont{11.8}{14.5}\itshape (a) Proyecciones ortogonales e isom\'etrica CAD (\texttt{IP65} y cincha).};
-
-% Vista derecha: Recreacion conceptual en tronco de pino (ancho ~13.96 cm -> x: 19.69..33.65, separacion 1.11 cm)
-\node[anchor=north east] at (33.65, 24.05) {
-    \setlength{\fboxsep}{3pt}
-    \fcolorbox{borderGray}{white}{\includegraphics[height=9.85cm]{../figuras/montaje_campo_ip65.png}}
-};
-\node[text=mutedText, align=center] at (26.67, 13.35)
-    {\pfont{11.8}{14.5}\itshape (b) Fijaci\'on no invasiva a $1{,}5\text{ m}$ con panel solar y mirilla LCD.};
-
-% Explicacion sobria y limpia sin saturar
-\filldraw[fill=rowTint, draw=borderGray, line width=0.8pt, sharp corners]
-    (2.15, 2.75) rectangle (33.65, 12.45);
-\node[anchor=north west, text=slateMain, text width=30.7cm] at (2.55, 11.95) {
-    \pfont{13.6}{17.8}\raggedright
-    \textbf{Aislamiento t\'ermico y protecci\'on ambiental:} La envolvente \texttt{ASA/ABS IP65} (transparente a $2{,}4\text{ GHz}$) separa mediante un tabique aislante ($k < 0{,}04\text{ W/mK}$) la electr\'onica superior respecto a la chimenea inferior de ventilaci\'on pasiva (lamas a $45^\circ$ con malla hidrof\'obica \texttt{ePTFE}), evitando el autocalentamiento de $+2{,}5$ a $+4{,}0\,^\circ\text{C}$ sobre el sensor \texttt{BME680}.\\[5pt]
-    \textbf{Captaci\'on \'optica, sujeci\'on y seguridad en red exterior:} El fot\'ometro \texttt{Si115X} opera bajo ventana de policarbonato UV ($e = 2\text{ mm}$, transmitancia $>88\,\%$), complementada con panel solar de mantenimiento y sujeci\'on por cincha de poli\'ester sin perforar la corteza. El paso a campo migra \texttt{TCP 1883} a \texttt{MQTTS :8883} (\texttt{TLS 1.3}, validaci\'on X.509 y reglas \textit{ACL} por nodo).\par
-};
-
-% === MODULO 6: BALANCE ENERGETICO Y AUTONOMIA (x: 35.0 -> 57.8) ===
-\filldraw[fill=cardBg, draw=slateMain!45, line width=0.9pt, sharp corners]
-    (35.0, 2.2) rectangle (57.8, 26.1);
-\fill[slateMain] (35.0, 24.65) rectangle (57.8, 26.1);
-\node[anchor=west, text=white] at (35.55, 25.37)
-    {\pfont{19}{23}\bfseries 6. BALANCE ENERG\'ETICO (\texttt{LI-ION 18650})};
-
-\node[anchor=north west, text=slateMain, text width=21.7cm] at (35.55, 24.15) {
-    \pfont{13.7}{17.8}\raggedright
-    Con celda \textbf{Li-Ion 18650 de $2500\text{ mAh}$ ($3{,}7\text{ V}$)}, el modo continuo en banco ($2\text{ s}$) demanda $145\text{ mA}$ con retroiluminaci\'on RGB ($17{,}2\text{ h}$) y $104\text{ mA}$ sin luz LCD ($\mathbf{24{,}0\text{ h}}$). En \textbf{\textit{Deep-Sleep}} ($I_{\text{sleep}} = 7\,\mu\text{A}$) muestreando cada $T = 600\text{ s}$ ($3\text{ s}$ activos a $355\text{ mA}$):
-    \[
-        I_{\text{media}} = \frac{355\cdot 3 + 0{,}007\cdot 597}{600} = 1{,}782\text{ mA}
-        \;\Rightarrow\;
-        t_{\text{aut}} = \frac{2500}{1{,}782} \approx \mathbf{58{,}5\text{ d\'ias}}
-    \]
-    \vspace{-6pt}
-    {\pfont{12.4}{15.5}
-    \renewcommand{\arraystretch}{1.15}
-    \begin{tabular}{l r r r}
-        \toprule
-        \rowcolor{slateMain!10}
-        \textbf{R\'egimen de Trabajo} & \textbf{Ciclo} & \textbf{$I_{\text{media}}$} & \textbf{Autonom\'ia} \\
-        \midrule
-        Continuo banco (Wi-Fi + LCD) & $2\text{ s}$ & $145{,}00\text{ mA}$ & $17{,}2\text{ h}$ ($0{,}72\text{ d}$) \\
-        \rowcolor{rowTint}
-        Continuo banco (sin luz LCD) & $2\text{ s}$ & $104{,}00\text{ mA}$ & $24{,}0\text{ h}$ ($1{,}00\text{ d}$) \\
-        \textit{Deep-Sleep} intensivo & $1\text{ min}$ & $17{,}76\text{ mA}$ & $5{,}9\text{ d\'ias}$ ($141\text{ h}$) \\
-        \rowcolor{rowTint}
-        \textit{Deep-Sleep} preventivo & $5\text{ min}$ & $3{,}56\text{ mA}$ & $29{,}3\text{ d\'ias}$ ($703\text{ h}$) \\
-        \textbf{\textit{Deep-Sleep} nominal campo} & $\mathbf{10\text{ min}}$ & $\mathbf{1{,}78\text{ mA}}$ & $\mathbf{58{,}5\text{ d\'ias}}$ ($\mathbf{1403\text{ h}}$) \\
-        \bottomrule
-    \end{tabular}}\par
-};
-
-\begin{scope}[shift={(37.2, 3.25)}]
-\begin{axis}[
-    ybar,
-    bar width=1.12cm,
-    width=19.6cm,
-    height=7.3cm,
-    ymin=0, ymax=72,
-    ylabel={\pfont{11.8}{14}\textbf{D\'ias}},
-    symbolic x coords={LCD ON, LCD OFF, DS 1m, DS 5m, DS 10m},
-    xtick=data,
-    tick label style={font=\fontsize{11.2}{13}\selectfont\bfseries},
-    ymajorgrids=true,
-    grid style={line width=0.35pt, draw=mutedText!30},
-    nodes near coords,
-    point meta=explicit symbolic,
-    every node near coord/.append style={font=\fontsize{11.2}{13}\selectfont\bfseries, text=slateMain}
-]
-    \addplot[fill=forestGreen!85, draw=forestGreen, line width=0.9pt] coordinates {
-        (LCD ON,  0.72)  [17,2 h]
-        (LCD OFF, 1.00)  [24,0 h]
-        (DS 1m,   5.87)  [5,9 d]
-        (DS 5m,   29.28) [29,3 d]
-        (DS 10m,  58.46) [58,5 d]
-    };
-\end{axis}
-\end{scope}
-
-% ==================== PIE INSTITUCIONAL ====================
-\fill[slateMain] (0, 0) rectangle (59.4, 1.50);
-\node[anchor=west, text=white!90] at (2.0, 0.75)
-    {\pfont{13.2}{16}\bfseries Escuela T\'ecnica Superior de Ingenier\'ia de Sistemas Inform\'aticos (ETSISI $\cdot$ UPM)};
-\node[text=white!90] at (33.5, 0.75)
-    {\pfont{12.8}{15.5}T\'opico MQTT: \texttt{iot/grupo\_03/pfa/telemetry} $\;\cdot\;$ Base de datos: \texttt{TimescaleDB} (\texttt{iot\_gm03})};
-\node[anchor=east, text=white!90] at (57.6, 0.75)
-    {\pfont{13.2}{16}\bfseries Grupo 03 (\texttt{grupo\_03}) $\;\cdot\;$ Diciembre 2026};
+\node[anchor=east, text=muted, font=\sffamily\fontsize{8.2}{10}\selectfont] at (28.80, 0.31)
+  {P\'oster DIN A3 (297 $\times$ 420 mm) \textperiodcentered{} Sin credenciales expuestas (\texttt{secrets.h})};
 
 \end{tikzpicture}
 \end{document}

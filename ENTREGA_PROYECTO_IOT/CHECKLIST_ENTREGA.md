@@ -6,8 +6,8 @@
 
 ## 1. Entregables Oficiales y Documentación de Defensa (`grupo_03`)
 - [x] `IoT_Dosier_PFA_G03.pdf` — Compilado en doble pasada desde `latex/IoT_Dosier_PFA_G03.tex` sin errores ni desbordamientos tipográficos.
-- [x] `IoT_Poster_PFA_G03.png` — Póster técnico A1 vertical exportado a 300 DPI (`7016 x 9934 px`) desde `latex/IoT_Poster_PFA_G03.tex`.
-- [x] `IoT_Imagen_PFA_G03.png` — Esquema vectorial de 4 capas exportado a 300 DPI (`3972 x 1896 px`) desde `figuras/fig_arquitectura_4capas.tex`.
+- [x] `IoT_Poster_PFA_G03.png` (y `.pdf`) — Póster técnico DIN A3 vertical (`297 × 420 mm`) exportado a 300 DPI (`3508 × 4961 px`) desde `latex/IoT_Poster_PFA_G03.tex`.
+- [x] `IoT_Imagen_PFA_G03.png` — Esquema vectorial `16:9` de 4 capas y mejoras exportado a 300 DPI (`4535 × 2551 px`) desde `latex/IoT_Imagen_PFA_G03.tex`.
 - [x] `figuras/fig_*.{tex,pdf,png}` — Cuatro esquemas modulares vectoriales y PNG a 300 DPI (arquitectura 4 capas, conexionado I2C/LCD, autómata con histéresis y comparativa energética).
 - [x] `GUION_PRESENTACION_G03.md` — Guion cronometrado de 8–10 minutos para defensa oral, vídeo demostración y preguntas del tribunal.
 

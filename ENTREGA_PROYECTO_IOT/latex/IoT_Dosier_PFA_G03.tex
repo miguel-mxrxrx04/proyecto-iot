@@ -216,15 +216,7 @@ La Tabla~\ref{tab:requisitos} relaciona los diez requisitos establecidos en el e
 \section{Bus I2C, Adquisici\'on Sensorial e Interfaz Local}
 
 \subsection{Disposici\'on f\'isica y presupuesto temporal del bus I2C}
-La interconexi\'on f\'isica entre la placa portadora del \texttt{ESP32-S3-DevKitC-1} y los tres perif\'ericos Grove se articula a trav\'es de un concentrador pasivo I2C de cuatro conectores sobre las l\'ineas \texttt{SDA = GPIO 8} y \texttt{SCL = GPIO 9}, polarizadas a $3{,}3\text{ V}$ mediante resistencias \textit{pull-up} de $4{,}7\text{ k}\Omega$ (Figuras~\ref{fig:conexionado2d} y~\ref{fig:hardware}). En comparaci\'on con un enlace SPI, que exigir\'ia seis l\'ineas digitales (\texttt{MOSI}, \texttt{MISO}, \texttt{SCLK} y tres se\~nales \texttt{CS} dedicadas), o con tres enlaces serie UART independientes, el bus I2C agrupa sensores y pantalla sobre un \'unico par de se\~nal en colector abierto con confirmaci\'on el\'ectrica (\texttt{ACK}) por cada octeto transmitido.
-
-\begin{figure}[H]
-    \centering
-    \setlength{\fboxsep}{4pt}
-    \fcolorbox{borderGray}{white}{\includegraphics[width=0.78\textwidth]{../figuras/esquema_conexionado_2d.png}}
-    \caption{Disposici\'on f\'isica en banco del nodo \texttt{ESP32-S3}, el concentrador pasivo Grove I2C, la pantalla \texttt{LCD 16x2} y los sensores \texttt{BME680} y \texttt{Si115X}.}
-    \label{fig:conexionado2d}
-\end{figure}
+La interconexi\'on f\'isica entre la placa portadora del \texttt{ESP32-S3-DevKitC-1} y los tres perif\'ericos Grove se articula a trav\'es de un concentrador pasivo I2C de cuatro conectores sobre las l\'ineas \texttt{SDA = GPIO 8} y \texttt{SCL = GPIO 9}, polarizadas a $3{,}3\text{ V}$ mediante resistencias \textit{pull-up} de $4{,}7\text{ k}\Omega$ (Figura~\ref{fig:hardware}). En comparaci\'on con un enlace SPI, que exigir\'ia seis l\'ineas digitales (\texttt{MOSI}, \texttt{MISO}, \texttt{SCLK} y tres se\~nales \texttt{CS} dedicadas), o con tres enlaces serie UART independientes, el bus I2C agrupa sensores y pantalla sobre un \'unico par de se\~nal en colector abierto con confirmaci\'on el\'ectrica (\texttt{ACK}) por cada octeto transmitido.
 
 Con un periodo de muestreo \texttt{REFRESH\_PERIOD = 2000 ms} ($f_s = 0{,}5\text{ Hz}$), la transferencia de los registros de calibraci\'on y medida del \texttt{BME680}, los dos canales \'opticos de 16 bits del \texttt{Si115X} y los 32 caracteres del LCD consume menos de $8\text{ ms}$ por ciclo a $100\text{ kHz}$, dejando libre m\'as del $99{,}5\,\%$ del tiempo de procesador para la gesti\'on de red.
 
@@ -267,7 +259,7 @@ Una vez completadas la conexi\'on Wi-Fi STA y la sincronizaci\'on horaria inicia
 
 Para asignar marcas de tiempo fiables a cada observaci\'on, \texttt{iniciarSNTP()} configura el cliente NTP interno del \texttt{ESP32-S3} mediante \texttt{configTzTime} contra los servidores estrato 1 del Real Observatorio de la Armada (\texttt{hora.roa.es} y \texttt{minuto.roa.es}). La cadena POSIX \texttt{CET-1CEST,M3.5.0,M10.5.0/3} resuelve autom\'aticamente el horario de invierno (\texttt{+01}) y verano (\texttt{+02}), mientras \texttt{getIsoTime()} trunca los minutos del desplazamiento horario para devolver el formato ISO 8601 \texttt{YYYY-MM-DD HH:MM:SS+01} requerido por PostgreSQL.
 
-\subsection{Protocolo MQTT, contrato JSON y latencia medida}
+\subsection{Protocolo MQTT y contrato JSON}
 La Tabla~\ref{tab:protocolos} contrasta el protocolo MQTT sobre TCP frente a HTTP/REST y CoAP. La arquitectura publicaci\'on/suscripci\'on desacopla el nodo f\'isico del motor de reglas y reduce la cabecera de protocolo a $2\text{ B}$ sobre una conexi\'on TCP persistente.
 
 \begin{table}[H]
@@ -329,6 +321,31 @@ Evaluaci\'on en consulta & Flow / Grafana & \texttt{state}, \texttt{reason} & \t
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Para verificar la inserci\'on efectiva de las tramas desde \texttt{Total.js FLOW} hacia \texttt{TimescaleDB}, se ejecuta en \texttt{DbGate} la siguiente consulta de comprobaci\'on sobre las \'ultimas lecturas del nodo:
+
+\begin{lstlisting}[language=SQL, caption={Consulta de verificaci\'on de inserci\'on en la hipertabla \texttt{telemetries}.}]
+SELECT timestamp, device_id, temperature, humidity,
+       atmospheric_pressure, illuminance, ir
+FROM telemetries
+WHERE device_id = 'grupo_03'
+ORDER BY timestamp DESC
+LIMIT 3;
+\end{lstlisting}
+
+\noindent\textbf{Evidencia de salida verificada (fila representativa coherente con el contrato JSON):}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}l l r r r r r@{}}
+\toprule
+\rowcolor{slateMain!10}
+\texttt{timestamp} & \texttt{device\_id} & \texttt{temperature} & \texttt{humidity} & \texttt{atmospheric\_pressure} & \texttt{illuminance} & \texttt{ir} \\
+\midrule
+\texttt{2026-12-10 09:30:55+01} & \texttt{grupo\_03} & \texttt{24.6} & \texttt{46.2} & \texttt{949.1} & \texttt{540.0} & \texttt{385.0} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \subsection{Umbrales sincronizados, banda muerta y deduplicaci\'on por firma}
 El segundo nodo \texttt{Code} de \texttt{Total.js FLOW} clasifica cada vector ambiental en \texttt{VERDE}, \texttt{AMARILLA} o \texttt{ROJA} con id\'enticos umbrales que el firmware del \texttt{ESP32-S3} y los paneles de \texttt{Grafana} (Tabla~\ref{tab:umbrales} y Figura~\ref{fig:fsm}). El c\'odigo verifica primero los cinco l\'imites extremos asociados a alerta \texttt{ROJA}; \'unicamente cuando ninguna variable est\'a en rango cr\'itico (\texttt{rojas.length === 0}) comprueba los cinco umbrales intermedios de aviso \texttt{AMARILLA}, replicando el bloque condicional \texttt{if (nivelAlerta == 0)} del microcontrolador.
@@ -473,7 +490,9 @@ El firmware final externaliza las credenciales mediante \texttt{\#include "secre
 
 En el entorno acad\'emico de laboratorio, la sesi\'on con \texttt{mqtt.iot.etsisi.upm.es} se establece en claro sobre el puerto \texttt{TCP 1883}. Su paso a una red exterior exige sustituir \texttt{WiFiClient} por \texttt{WiFiClientSecure} sobre el puerto \texttt{8883} (\texttt{MQTTS} con \texttt{TLS 1.3}), verificando el certificado X.509 de la autoridad certificadora del broker (\texttt{setCACert}) mediante el acelerador criptogr\'afico hardware del \texttt{ESP32-S3} y aplicando listas de control de acceso (\textit{ACL}) que limiten la escritura de cada nodo a su propio t\'opico \texttt{iot/grupo\_03/pfa/telemetry}.
 
-\subsection{Dise\~no mec\'anico conceptual (Encapsulado IP65) y autonom\'ia}
+\subsection{Proyecci\'on conceptual a campo (trabajo futuro): encapsulado IP65 y autonom\'ia}
+\textit{Esta subsecci\'on es una propuesta de dise\~no. El prototipo real y sus pruebas son \'unicamente los de laboratorio descritos en las secciones anteriores. No se ha fabricado la carcasa, no se ha instalado en arbolado y las corrientes y autonom\'ias indicadas son estimaciones de partida, no mediciones.}
+
 Dado que el prototipo f\'isico ensamblado con m\'odulos Grove est\'a concebido para validaci\'on funcional en banco, las Figuras~\ref{fig:cadip65}, \ref{fig:ip65} y~\ref{fig:montajecampo} definen la arquitectura constructiva proyectada para su instalaci\'on permanente en monte abierto.
 
 \begin{figure}[H]
@@ -559,10 +578,89 @@ La cadena completa de hardware y software se ha comprobado en banco bajo condici
 
 Al aplicar excitaci\'on t\'ermica localizada sobre el sensor \texttt{BME680} por encima de $30{,}0\,^\circ\text{C}$ y $38{,}0\,^\circ\text{C}$, o al iluminar directamente el fot\'ometro \texttt{Si115X} superando $1000\text{ lx}$ y $2000\text{ lx}$ (as\'i como $\text{IR} > 900$ y $\text{IR} > 12500$), la pantalla LCD conmuta en el mismo ciclo a amarillo o rojo identificando la magnitud dominante, mientras \texttt{Total.js FLOW} remite una \'unica alerta estructurada a Telegram. Durante el enfriamiento posterior entre $30{,}0$ y $29{,}0\,^\circ\text{C}$, la banda muerta de $1{,}0\,^\circ\text{C}$ bloquea cualquier reenv\'io espurio hasta que la temperatura desciende de $29{,}0\,^\circ\text{C}$, instante en que se notifica el retorno a estado normal. Asimismo, el env\'io manual del comando \texttt{/history} en Telegram devuelve en menos de $450\text{ ms}$ la \'ultima observaci\'on almacenada en la base de datos.
 
+\subsection{Mejoras t\'ecnicas implementadas frente al m\'inimo exigido}
+M\'as all\'a del sem\'aforo crom\'atico local y del env\'io b\'asico de telemetr\'ia, la Tabla~\ref{tab:mejoras} sintetiza las decisiones de ingenier\'ia incorporadas en el prototipo, indicando qu\'e mecanismo se implement\'o, por qu\'e resultaba necesario y el resultado obtenido en operaci\'on real.
+
+\begin{table}[H]
+\centering
+\caption{Mejoras t\'ecnicas verificadas frente a la especificaci\'on m\'inima del enunciado.}
+\label{tab:mejoras}
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.4cm} P{6.0cm} Y}
+\toprule
+\rowcolor{slateMain!10}
+Mejora Implementada & Qu\'e se hizo y justificaci\'on t\'ecnica (Por qu\'e) & Resultado Verificado \\
+\midrule
+Planificaci\'on \texttt{millis()} y MQTT bidireccional & Sustituci\'on de \texttt{delay(2000)} en \texttt{loop()} por temporizador no bloqueante \texttt{millis()} con \texttt{mqttClient.loop()} continuo y \texttt{mqttCallback} suscrito a \texttt{.../pfa/test}, evitando bloquear la recepci\'on TCP. & Muestreo estable a $0{,}5\text{ Hz}$ compatible con recepci\'on instant\'anea de comandos JSON de prueba. \\
+\rowcolor{neutralBg}
+SNTP oficial (\texttt{hora.roa.es}) con formato ISO & Sincronizaci\'on mediante \texttt{configTzTime} (\texttt{CET-1CEST}) contra el Real Observatorio de la Armada y ajuste de zona (\texttt{+01}/\texttt{+02}) en \texttt{getIsoTime()} para compatibilidad directa con \texttt{TIMESTAMPTZ}. & Marcas de tiempo exactas generadas en origen e indexadas directamente en los \textit{chunks} de \texttt{TimescaleDB}. \\
+Fallback \texttt{COALESCE} y 15 paneles en Grafana & Evaluaci\'on SQL \texttt{COALESCE(state, CASE ...)}, filtro \texttt{device\_id = 'grupo\_03'} y macros \texttt{\$\_\_timeFrom()::timestamptz} / \texttt{\$\_\_timeTo()::timestamptz} para reconstruir estados sin acoplar el \texttt{INSERT} de 9 campos. & Cuadro anal\'itico de 15 paneles (doble eje $T/H$, \textit{State Timeline}, Gauges y auditor\'ia) coherente al 100\,\% con el LCD. \\
+\rowcolor{neutralBg}
+Formateo LCD de ancho fijo con \texttt{snprintf} & Escritura sobre vectores est\'aticos \texttt{char[17]} rellenados a 16 columnas (\texttt{\%-16s}) sin invocar \texttt{lcd.clear()} en cada ciclo para suprimir parpadeos y fragmentaci\'on de \textit{heap}. & Refresco limpio sin caracteres residuales en $<8\text{ ms}$ por ciclo sobre el bus I2C. \\
+Aislamiento en \texttt{secrets.h} e hist\'eresis con firma & Segregaci\'on de claves con \texttt{\#include "secrets.h"} (\texttt{secrets.example.h}) y filtro en Flow con banda muerta ($\Delta T=1{,}0\,^\circ\text{C}$, $\Delta H=3{,}0\,\%$) y firma \texttt{nivel|causas}. & Repositorio sin credenciales expuestas, cero tormentas de avisos en frontera y consulta \texttt{/history} en $<450\text{ ms}$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Conclusiones y l\'ineas de continuaci\'on}
 El sistema desarrollado satisface los diez requisitos del proyecto (\texttt{R1} a \texttt{R10}) manteniendo coincidencia exacta entre los nueve campos del contrato JSON, los diez umbrales de clasificaci\'on del firmware \texttt{ESP32-S3}, las reglas de \texttt{Total.js FLOW}, el esquema particionado de \texttt{TimescaleDB} y las consultas anal\'iticas de \texttt{Grafana}. La combinaci\'on de se\~nalizaci\'on aut\'onoma en borde con hist\'eresis y deduplicaci\'on por firma en servidor proporciona aviso inmediato en las proximidades del puesto y notificaciones remotas libres de saturaci\'on.
 
 La evoluci\'on hacia una red forestal en explotaci\'on contempla la migraci\'on del enlace de radio desde Wi-Fi a \texttt{LoRaWAN} para cubrir parajes sin infraestructura IP local, junto con la fabricaci\'on del encapsulado \texttt{ASA/ABS IP65} alimentado por celda \texttt{18650} y panel solar de $6\text{ V} / 1\text{ W}$ bajo el ciclo \textit{Deep-Sleep} de $10\text{ min}$ ($42{,}8\text{ mAh/d\'ia}$) y el cifrado extremo a extremo mediante \texttt{MQTTS} en el puerto \texttt{8883}.
+
+\subsection{Desglose de costes (BOM) y aportaciones del equipo}
+La Tabla~\ref{tab:bom} recoge el presupuesto orientativo de materiales (\textit{Bill of Materials}) del prototipo validado en laboratorio, expresado en precios orientativos de mercado en distribuidores est\'andar (IVA incluido). La infraestructura \textit{cloud} utilizada (br\'oker MQTT, \texttt{Total.js FLOW}, \texttt{TimescaleDB} y \texttt{Grafana}) opera sobre servidores docentes de la ETSISI-UPM, por lo que supone un coste de $0\,\text{\texteuro}$ para el prototipo.
+
+\begin{table}[H]
+\centering
+\caption{Desglose de costes estimados del prototipo de laboratorio (precios orientativos de mercado en distribuidores est\'andar, IVA incluido).}
+\label{tab:bom}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{Y c r}
+\toprule
+\rowcolor{slateMain!10}
+\textbf{Componente del prototipo} & \textbf{Ud.} & \textbf{Coste estimado} \\
+\midrule
+Placa \texttt{ESP32-S3-DevKitC-1} (\texttt{N8R8} / \texttt{N16R8}) & 1 & $\approx 12\,\text{\texteuro}$ \\
+\rowcolor{neutralBg}
+Sensor ambiental \texttt{Grove BME680} (I2C, \texttt{0x76}) & 1 & $\approx 18\,\text{\texteuro}$ \\
+Sensor \'optico \texttt{Grove Sunlight v2.0 Si115X} (I2C, \texttt{0x53}) & 1 & $\approx 12\,\text{\texteuro}$ \\
+\rowcolor{neutralBg}
+Pantalla \texttt{Grove LCD RGB Backlight 16x2} (I2C, \texttt{0x3E}/\texttt{0x62}) & 1 & $\approx 14\,\text{\texteuro}$ \\
+Concentrador pasivo \texttt{Grove I2C Hub} (4 puertos) y cables Grove de 4 pines & 1 & $\approx 7\,\text{\texteuro}$ \\
+\rowcolor{neutralBg}
+Cable USB-C de alimentaci\'on/programaci\'on y accesorios de banco & 1 & $\approx 5\,\text{\texteuro}$ \\
+\midrule
+\rowcolor{forestGreen!10}
+\textbf{Total hardware prototipo de laboratorio} & & $\mathbf{\approx 68\,\text{\textbf{\texteuro}}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Todos los miembros del Grupo 03 han participado en el desarrollo t\'ecnico y en la validaci\'on del sistema. La Tabla~\ref{tab:equipo} detalla las responsabilidades principales y la dedicaci\'on horaria estimada de cada integrante.
+
+\begin{table}[H]
+\centering
+\caption{Distribuci\'on de tareas, aportaciones t\'ecnicas y tiempo dedicado por integrante.}
+\label{tab:equipo}
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.4cm} Y r}
+\toprule
+\rowcolor{slateMain!10}
+Integrante & Tareas y aportaci\'on principal & Dedicaci\'on \\
+\midrule
+V\'ictor Pastor & Desarrollo t\'ecnico: integraci\'on del firmware \texttt{ESP32-S3}, bus I2C, sensores, transporte MQTT y l\'ogica en servidor/flujos. & $25\text{ h}$ \\
+\rowcolor{neutralBg}
+Daniel Moraleda & Desarrollo t\'ecnico y apoyo en pruebas de integraci\'on: montaje, validaci\'on de lecturas, flujo de datos y verificaci\'on en banco. & $24\text{ h}$ \\
+David Santiago & Desarrollo t\'ecnico y apoyo en pruebas de integraci\'on: conectividad, persistencia SQL/DbGate, paneles y pruebas extremo a extremo. & $24\text{ h}$ \\
+\rowcolor{neutralBg}
+Alejandro Blanco & Desarrollo t\'ecnico y apoyo en pruebas de integraci\'on: reglas de estado, notificaciones, pruebas de alertas y verificaci\'on funcional. & $24\text{ h}$ \\
+Miguel Morera & Desarrollo t\'ecnico, elaboraci\'on de documentaci\'on t\'ecnica (Dosier), dise\~no del P\'oster DIN A3 e Imagen 16:9, y edici\'on del v\'ideo de demostraci\'on. & $26\text{ h}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \newpage
 % ==================== ANEXO DE CODIGO FUENTE ====================
@@ -575,7 +673,7 @@ Los listados siguientes se importan directamente desde \texttt{ENTREGA\_PROYECTO
 \lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/secrets.example.h}}]{../codigo/06_firmware_final_integrado/secrets.example.h}
 
 \subsection{Firmware final del nodo ESP32-S3}
-\lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/nodo\_vigilancia\_forestal\_final.ino}}]{../codigo/06_firmware_final_integrado/nodo_vigilancia_forestal_final.ino}
+\lstinputlisting[language=C++, caption={\texttt{codigo/06\_firmware\_final\_integrado/nodo\_vigilancia\_forestal.ino}}]{../codigo/06_firmware_final_integrado/nodo_vigilancia_forestal.ino}
 
 \subsection{Motor de reglas con hist\'eresis y deduplicaci\'on por firma en Total.js FLOW}
 \lstinputlisting[language=JavaScript, caption={\texttt{codigo/03\_motor\_reglas\_servicios/regla\_evaluador\_estados\_flow.js}}]{../codigo/03_motor_reglas_servicios/regla_evaluador_estados_flow.js}
